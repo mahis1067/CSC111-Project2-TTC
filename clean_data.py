@@ -78,7 +78,7 @@ class TTCGraph:
 
             # Add the new edge
             v1.neighbours.update({id1: (v2, distance, type, id1_id2_direction)})
-            v2.neighbours.update({id1: (v2, distance, type, id2_id1_direction)})
+            v2.neighbours.update({id1: (v1, distance, type, id2_id1_direction)})
         else:
             raise ValueError
 
@@ -95,33 +95,49 @@ class TTCGraph:
         else:
             raise ValueError
 
-    def add_all_edges(self, edges: set[tuple[Any, Any]]) -> None:
-        """Add all given edges to this graph.
+    def find_shortest_path_all(self, start: int, visited, unvisited) -> tuple[dict[int, float], dict[int, int]]:
 
-        Each element of edges is a tuple (x, y), representing the edge {x, y}.
-        If an object in a given edge isn't represented by a vertex in this graph,
-        add a new vertex containing the object to this graph before adding the edge.
-        We strongly encourage you to make use of the Graph methods defined above.
+        """
+        Finds the shortest path
+        Output will be
+        ({vertex id: distance from start}, {next vertex id: previous vertex id})
 
-        This method should NOT raise any ValueErrors.
-
-        Preconditions:
-        - all(edge[0] != edge[1] for edge in edges)
-
-        >>> example_graph = TTCGraph()
-        >>> example_edges = {(1, 2), (1, 3), (3, 4)}
-        >>> example_graph.add_all_edges(example_edges)
-        >>> example_graph.get_neighbours(1) == {2, 3}
-        True
-        >>> example_graph.get_neighbours(3) == {1, 4}
-        True
         """
 
-        for x, y in edges:
+        all_distance = {v: float("inf") for v in self._vertices}
+        # collects a dictionary all of all the stations in the graph, as placeholder keeping infinity as the current unknown shortest distance
 
-            if x not in self._vertices:
-                self.add_vertex(x)
-            if y not in self._vertices:
-                self.add_vertex(y)
+        path = {}
+        visited = set()
+        unvisited = {v for v in self._vertices}
 
-            self.add_edge(x,y)
+        all_distance[start] = 0
+        # distance between start and start is 0
+
+        while len(visited) < len(self._vertices):   # while the length of visited is less than the number of vertices
+
+            current_vertex = None
+            min_dist = float("inf")
+
+            for v in unvisited:
+                assert v not in visited
+                if all_distance[v] < min_dist:
+                    min_dist = all_distance[v]
+                    current_vertex = v
+
+            if current_vertex is None:
+                break
+            # find the closest neighbour to current
+
+            visited.add(current_vertex)
+            unvisited.remove(current_vertex)
+
+            for neighbour_id, (neighbour, distance, type, _) in curr
+
+
+
+
+
+
+
+
