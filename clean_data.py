@@ -9,7 +9,7 @@ class _Vertex:
         - id: The id of the vertex.
         - name: The name of the station or stop attributed with the vertex.
         - type: The type of the vertex, either subway station for street car stop.
-        - neighbours: A dictionary mapping (distance between vertices: (type of connection, direction)) to another vertex
+        - neighbours: A dictionary mapping the id of another vertex to (_Vertex, distance, type, direction)
 
     Representation Invariants:
         - self not in self.neighbours
@@ -20,12 +20,13 @@ class _Vertex:
     id: int
     name: str
     type: str
-    neighbours: dict[tuple[int, tuple[str, str]], _Vertex]
+    neighbours: dict[int, tuple[_Vertex, int, str, str]]
 
     def __init__(self, id: int, name: str, type: str) -> None:
         self.id = id
         self.name = name
         self.type = type
+        self.neighbours = {}
 
 class TTCGraph:
     """
@@ -44,4 +45,83 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
+    def add_vertex(self, id: int, name: str, type: str) -> None:
+        """Add a vertex with the given item to this graph.
 
+        The new vertex is not adjacent to any other vertices.
+        """
+        self._vertices[id] = _Vertex(id, name, type)
+
+    def add_edge(self, id1: Any, id2: Any, type: str, id1_id2_direction: str, distance: int) -> None:
+        """Add an edge between the two vertices with the given items in this graph.
+
+        Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
+
+        Preconditions:
+            - item1 != item2
+        """
+
+        if id1_id2_direction == "W":
+            id2_id1_direction = "E"
+        elif id1_id2_direction == "S":
+            id2_id1_direction = "N"
+        elif id1_id2_direction == "N":
+            id2_id1_direction = "S"
+        elif id1_id2_direction == "E":
+            id2_id1_direction = "W"
+        else:
+            id2_id1_direction = None
+
+        if id1 in self._vertices and id2 in self._vertices:
+            v1 = self._vertices[id1]
+            v2 = self._vertices[id2]
+
+            # Add the new edge
+            v1.neighbours.update({id1: (v2, distance, type, id1_id2_direction)})
+            v2.neighbours.update({id1: (v2, distance, type, id2_id1_direction)})
+        else:
+            raise ValueError
+
+    def get_neighbours_names(self, id: Any) -> set:
+        """Return a set of the neighbours of the given item.
+
+        Note that the *items* are returned, not the _Vertex objects themselves.
+
+        Raise a ValueError if item does not appear as a vertex in this graph.
+        """
+        if id in self._vertices:
+            v = self._vertices[id]
+            return {info[0].name for _, info in v.neighbours.values()}
+        else:
+            raise ValueError
+
+    def add_all_edges(self, edges: set[tuple[Any, Any]]) -> None:
+        """Add all given edges to this graph.
+
+        Each element of edges is a tuple (x, y), representing the edge {x, y}.
+        If an object in a given edge isn't represented by a vertex in this graph,
+        add a new vertex containing the object to this graph before adding the edge.
+        We strongly encourage you to make use of the Graph methods defined above.
+
+        This method should NOT raise any ValueErrors.
+
+        Preconditions:
+        - all(edge[0] != edge[1] for edge in edges)
+
+        >>> example_graph = TTCGraph()
+        >>> example_edges = {(1, 2), (1, 3), (3, 4)}
+        >>> example_graph.add_all_edges(example_edges)
+        >>> example_graph.get_neighbours(1) == {2, 3}
+        True
+        >>> example_graph.get_neighbours(3) == {1, 4}
+        True
+        """
+
+        for x, y in edges:
+
+            if x not in self._vertices:
+                self.add_vertex(x)
+            if y not in self._vertices:
+                self.add_vertex(y)
+
+            self.add_edge(x,y)
