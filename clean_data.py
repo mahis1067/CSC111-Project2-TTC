@@ -121,6 +121,7 @@ class TTCGraph:
         """
 
         all_distance = {v: float("inf") for v in self._vertices}
+        # Sets the default distance of all the vertices to infinity
 
         path = {}
 
@@ -128,11 +129,12 @@ class TTCGraph:
         unvisited = set(self._vertices.keys())
 
         all_distance[start] = 0
+        # Distance from start to start is 0
 
-        while len(visited) < len(self._vertices):
+        while len(visited) < len(self._vertices):   #Go through until all vertices have been visted
 
-            current_vertex = None
-            min_dist = float("inf")
+            current_vertex = None    #Set current vertex as None
+            min_dist = float("inf")  #default min distance is infinity
 
             # Find closest unvisited node
             for v in unvisited:
@@ -145,6 +147,7 @@ class TTCGraph:
                 break
 
             for neighbour_id, (neighbour, distance, edge_type, _) in self._vertices[current_vertex].neighbours.items():
+                #loop through the current vertex's neighbours
 
                 # Skip avoided nodes/types
                 if neighbour_id in avoid_vertices or edge_type in avoid_types:
@@ -157,7 +160,7 @@ class TTCGraph:
                 # Calculate new distance
                 new_distance = all_distance[current_vertex] + distance
 
-                if new_distance < all_distance[neighbour_id]:
+                if new_distance < all_distance[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_distance[neighbour_id] = new_distance
                     path[neighbour_id] = current_vertex
 
