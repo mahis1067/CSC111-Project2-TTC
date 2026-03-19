@@ -9,24 +9,34 @@ class _Vertex:
         - id: The id of the vertex.
         - name: The name of the station or stop attributed with the vertex.
         - type: The type of the vertex, either subway station for street car stop.
-        - neighbours: A dictionary mapping the id of another vertex to (_Vertex, distance, type, direction)
+        - neighbours: A dictionary mapping the id of another vertex to (_Vertex, _Edge)
 
     Representation Invariants:
         - self not in self.neighbours
         - all(self in u.neighbours for u in self.neighbours)
-        - type == "subway" or type == "street car"
     """
 
     id: int
     name: str
-    type: str
-    neighbours: dict[int, tuple[_Vertex, int, str, str]]
+    neighbours: dict[int, tuple[_Vertex, _Edge]]
 
     def __init__(self, id: int, name: str) -> None:
         self.id = id
         self.name = name
-        self.type = ""
         self.neighbours = {}
+
+class _Edge:
+
+    direction: str
+    distance: int
+    type: str
+    line: int
+
+    def __init__(self, direction: str, distance: int, type: str, line: int) -> None:
+        self.direction = direction
+        self.distance = distance
+        self.type = type
+        self.line = line
 
 class TTCGraph:
     """
