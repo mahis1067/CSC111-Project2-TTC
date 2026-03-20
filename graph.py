@@ -22,11 +22,11 @@ class _Vertex:
     lon: float
     neighbours: dict[int, tuple[_Vertex, _Edge]]
 
-    def __init__(self, id: int, name: str, lat: float = 0.0, lan: float - 0.0) -> None:
+    def __init__(self, id: int, name: str, lat: float = 0.0, lon: float - 0.0) -> None:
         self.id = id
         self.name = name
         self.lat = lat
-        self.lan = lan
+        self.lon = lon
         self.neighbours = {}
 
 class _Edge:
@@ -119,7 +119,7 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return {info[0].name for _, info in v.neighbours.values()}
+            return {info[0].name for info in v.neighbours.values()}
         else:
             raise ValueError
 
@@ -196,6 +196,11 @@ class TTCGraph:
             unvisited.remove(current_vertex)
 
         return all_distance, path
+
+    def reconstruct_path(self, prev: dict[int, _Vertex], start: int, end: int) -> list[int]:
+
+    def get_three_shortest_paths(self, start: int, avoid_vertices: set[int], avoid_types: set[str]):
+
 
 
 
