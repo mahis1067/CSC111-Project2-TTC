@@ -22,9 +22,11 @@ class _Vertex:
     lon: float
     neighbours: dict[int, tuple[_Vertex, _Edge]]
 
-    def __init__(self, id: int, name: str) -> None:
+    def __init__(self, id: int, name: str, lat: float = 0.0, lan: float - 0.0) -> None:
         self.id = id
         self.name = name
+        self.lat = lat
+        self.lan = lan
         self.neighbours = {}
 
 class _Edge:
@@ -172,11 +174,11 @@ class TTCGraph:
             if current_vertex is None:
                 break
 
-            for neighbour_id, (neighbour, distance, edge_type, _) in self._vertices[current_vertex].neighbours.items():
+            for neighbour_id, (neighbour, edge) in self._vertices[current_vertex].neighbours.items():
                 #loop through the current vertex's neighbours
 
                 # Skip avoided nodes/types
-                if neighbour_id in avoid_vertices or edge_type in avoid_types:
+                if neighbour_id in avoid_vertices or edge.type in avoid_types:
                     continue
 
                 # Skip already visited nodes
@@ -184,7 +186,7 @@ class TTCGraph:
                     continue
 
                 # Calculate new distance
-                new_distance = all_distance[current_vertex] + distance
+                new_distance = all_distance[current_vertex] + edge.distance
 
                 if new_distance < all_distance[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_distance[neighbour_id] = new_distance
