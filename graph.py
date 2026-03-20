@@ -198,8 +198,20 @@ class TTCGraph:
         return all_distance, path
 
     def reconstruct_path(self, prev: dict[int, _Vertex], start: int, end: int) -> list[int]:
+        path = []
+        current = end
 
-    def get_three_shortest_paths(self, start: int, avoid_vertices: set[int], avoid_types: set[str]):
+        while current != start:
+            path.append(current)
+            current = prev[current]
+            if current is None:
+                return []
+
+        path.append(start)
+        path.reverse()
+        return path
+
+
 
 
 
