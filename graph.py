@@ -18,6 +18,8 @@ class _Vertex:
 
     id: int
     name: str
+    lat: float
+    lon: float
     neighbours: dict[int, tuple[_Vertex, _Edge]]
 
     def __init__(self, id: int, name: str) -> None:
@@ -62,7 +64,29 @@ class TTCGraph:
         """
         self._vertices[id] = _Vertex(id, name)
 
-    def add_edge(self, id1: Any, id2: Any, type: str, id1_id2_direction: str, distance: int) -> None:
+    def get_direction(self, id1: int, id2: int) -> str:
+        """Returns the direction to go from the vertex attributed to id1 to vertex attributed to id2.
+        """
+
+        v1 = self._vertices[id1]
+        v2 = self._vertices[id2]
+
+        delta_lat = v1.lat - v2.lat
+        delta_lon = v1.lon - v2.lon
+
+        if abs(delta_lat) > abs(delta_lon):
+            if delta_lat > 0:
+                return "northbound"
+            else:
+                return "southbound"
+        else:
+            if delta_lon > 0:
+                return "eastbound"
+            else:
+                return "westbound"
+
+
+    def add_edge(self, id1: Any, id2: Any, type: str, distance: int, line: int) -> None:
         """Add an edge between the two vertices with the given items in this graph.
 
         Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
@@ -71,24 +95,16 @@ class TTCGraph:
             - item1 != item2
         """
 
-        if id1_id2_direction == "W":
-            id2_id1_direction = "E"
-        elif id1_id2_direction == "S":
-            id2_id1_direction = "N"
-        elif id1_id2_direction == "N":
-            id2_id1_direction = "S"
-        elif id1_id2_direction == "E":
-            id2_id1_direction = "W"
-        else:
-            id2_id1_direction = None
-
         if id1 in self._vertices and id2 in self._vertices:
             v1 = self._vertices[id1]
             v2 = self._vertices[id2]
 
+            e1 = _Edge(type, self.get_direction(id1, id2), distance, type, line)
+            e2 = _Edge(type, self.get_direction(id2, id1), distance, type, line)
+
             # Add the new edge
-            v1.neighbours.update({id2: (v2, distance, type, id1_id2_direction)})
-            v2.neighbours.update({id1: (v1, distance, type, id2_id1_direction)})
+            v1.neighbours.update({id2: (v2, e1)})
+            v2.neighbours.update({id1: (v1, e2)})
         else:
             raise ValueError
 
