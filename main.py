@@ -8,25 +8,42 @@ def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar
         with open(file, "r") as s:
             data = json.load(s)
 
-            for i_data in data.get('vertices', []):
-                graph.add_vertex(i_data['id'],
-                                    i_data['name'],
-                                    i_data['lat'],
-                                    i_data['lon'])
+            for vertex_group in data.get('vertices', []):
+                graph.add_vertex(vertex_group['id'],
+                                    vertex_group['name'],
+                                    vertex_group['lat'],
+                                    vertex_group['lon'])
 
 
 
 def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
 
     for file in [subway_file, lrt_file, streetcar_file]:
+        if file == subway_file:
+            type = "subway"
+        elif file == lrt_file:
+            type = "lrt"
+        else:
+            type = "streetcar"
+
         with open(file, "r") as s:
             data = json.load(s)
 
-            for i_data in data.get('edges', []):
-                for stops in range(len(i_data)):
-                    if stops.islist():
-                        for i in range(stops[0], stops[1]-1):
-                            graph.add_edge(i, i+1)
-                    else:
+            for edge_group in data.get('edges', []):
+                for line, stops in edge_group.items():
+
+                    prev = None
+
+                    for item in stops:
+                        if isinstance(item, list):
+                            for i in range(item[0], item[1]):
+                                distance = graph.get_distance(i, i+1)
+                                graph.add_edge(i, i+1, type, distance, line)
+                        else:
+                            if prev is not None:
+                                distance = graph.get_distance(prev, i)
+                                graph.add_edge(prev, i, type, distance, line)
+
+                            prev = item
 
 

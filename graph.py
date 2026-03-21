@@ -34,9 +34,9 @@ class _Edge:
     direction: str
     distance: int
     type: str
-    line: int
+    line: str
 
-    def __init__(self, direction: str, distance: int, type: str, line: int) -> None:
+    def __init__(self, direction: str, distance: int, type: str, line: str) -> None:
         self.direction = direction
         self.distance = distance
         self.type = type
@@ -87,8 +87,11 @@ class TTCGraph:
             else:
                 return "westbound"
 
+    def get_distance(self, id1: int, id2: int) -> int:
+        ...
 
-    def add_edge(self, id1: Any, id2: Any, type: str, distance: int, line: int) -> None:
+
+    def add_edge(self, id1: Any, id2: Any, type: str, distance: int, line: str) -> None:
         """Add an edge between the two vertices with the given items in this graph.
 
         Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
