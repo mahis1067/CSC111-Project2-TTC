@@ -112,8 +112,8 @@ class TTCGraph:
                 v1.neighbours[id2][1].append(e1)
                 v2.neighbours[id1][1].append(e2)
 
-            v1.neighbours.update({id2: [v2, e1]})
-            v2.neighbours.update({id1: [v1, e2]})
+            v1.neighbours.update({id2: [v2, [e1]]})
+            v2.neighbours.update({id1: [v1, [e2]]})
         else:
             raise ValueError
 
@@ -126,7 +126,7 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return {(n[0].name, e.direction) for n in v.neighbours.values() for e in n}
+            return {(n[0].name, e.direction) for n in v.neighbours.values() for e in n[1]}
         else:
             raise ValueError
 
