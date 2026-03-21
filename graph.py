@@ -59,7 +59,7 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
-    def add_vertex(self, id: int, name: str, lat: int, lon: int) -> None:
+    def add_vertex(self, id: int, name: str, lat: float, lon: float) -> None:
         """Add a vertex with the given item to this graph.
 
         The new vertex is not adjacent to any other vertices.
