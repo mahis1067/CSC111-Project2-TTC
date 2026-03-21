@@ -1,73 +1,73 @@
 {
   "vertices": [
     {
-      "id": 71,
+      "id": 1,
       "name": "VAUGHAN MC STATION",
       "lat": 43.7946,
       "lon": -79.5271
     },
     {
-      "id": 70,
+      "id": 2,
       "name": "HIGHWAY 407 STATION",
       "lat": 43.783,
       "lon": -79.5236
     },
     {
-      "id": 69,
+      "id": 3,
       "name": "PIONEER VILLAGE STATION",
       "lat": 43.7768,
       "lon": -79.5097
     },
     {
-      "id": 68,
+      "id": 4,
       "name": "YORK UNIVERSITY STATION",
       "lat": 43.7725,
       "lon": -79.4994
     },
     {
-      "id": 67,
+      "id": 5,
       "name": "FINCH WEST STATION",
       "lat": 43.7648,
       "lon": -79.4912
     },
     {
-      "id": 66,
+      "id": 6,
       "name": "DOWNSVIEW PARK STATION",
       "lat": 43.7496,
       "lon": -79.4627
     },
     {
-      "id": 65,
+      "id": 7,
       "name": "SHEPPARD WEST STATION",
       "lat": 43.749,
       "lon": -79.4619
     },
     {
-      "id": 64,
+      "id": 8,
       "name": "WILSON STATION",
       "lat": 43.7344,
       "lon": -79.4507
     },
     {
-      "id": 63,
+      "id": 9,
       "name": "YORKDALE STATION",
       "lat": 43.7253,
       "lon": -79.447
     },
     {
-      "id": 62,
+      "id": 10,
       "name": "LAWRENCE WEST STATION",
       "lat": 43.7168,
       "lon": -79.444
     },
     {
-      "id": 61,
+      "id": 11,
       "name": "GLENCAIRN STATION",
       "lat": 43.709,
       "lon": -79.4408
     },
     {
-      "id": 60,
+      "id": 12,
       "name": "CEDARVALE STATION",
       "lat": 43.6978,
       "lon": -79.4281
