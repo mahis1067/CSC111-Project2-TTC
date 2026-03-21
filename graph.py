@@ -203,7 +203,10 @@ class TTCGraph:
     def reconstruct_path(self, prev: dict[int, _Vertex], start: int, end: int) -> list[int]:
         path = []
         current = end
-
+        
+        if end not in prev and end != start:
+            return []
+        
         while current != start:
             path.append(current)
             current = prev[current]
