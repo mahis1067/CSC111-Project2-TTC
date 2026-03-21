@@ -128,7 +128,7 @@ class TTCGraph:
             v = self._vertices[id]
             return [(n[0].name, e.direction, e.line) for n in v.neighbours.values() for e in n[1]]
         else:
-            raise ValueError
+            return []
 
     def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str]) -> tuple[dict[int, float], dict[int, int]]:
         """
