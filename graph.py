@@ -22,7 +22,7 @@ class _Vertex:
     lon: float
     neighbours: dict[int, tuple[_Vertex, _Edge]]
 
-    def __init__(self, id: int, name: str, lat: float = 0.0, lon: float - 0.0) -> None:
+    def __init__(self, id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
         self.id = id
         self.name = name
         self.lat = lat
