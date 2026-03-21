@@ -28,6 +28,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
         with open(file, "r") as s:
             data = json.load(s)
+            print(type)
 
             for edge_group in data.get('edges', []):
                 for line, stops in edge_group.items():
@@ -36,14 +37,24 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
                     for item in stops:
                         if isinstance(item, list):
-                            for i in range(item[0], item[1]):
+                            for i in range(item[0], item[1]-1):
+                                print(i)
+                                print(i+1)
                                 distance = graph.get_distance(i, i+1)
                                 graph.add_edge(i, i+1, type, distance, line)
                         else:
                             if prev is not None:
+                                print(prev)
+                                print(item)
                                 distance = graph.get_distance(prev, item)
                                 graph.add_edge(prev, item, type, distance, line)
 
                             prev = item
+
+
+
+graph = TTCGraph()
+add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 

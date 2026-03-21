@@ -20,7 +20,7 @@ class _Vertex:
     name: str
     lat: float
     lon: float
-    neighbours: dict[int, tuple[_Vertex, _Edge]]
+    neighbours: dict[int, list[_Vertex, list[_Edge]]]
 
     def __init__(self, id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
         self.id = id
@@ -108,12 +108,14 @@ class TTCGraph:
             e2 = _Edge(self.get_direction(id2, id1), distance, type, line)
 
             # Add the new edge
+            if v1.neighbours[id2][1] != None and v2.neighbours.get(id1) != None:
+
             v1.neighbours.update({id2: (v2, e1)})
             v2.neighbours.update({id1: (v1, e2)})
         else:
             raise ValueError
 
-    def get_neighbours_names(self, id: Any) -> set:
+    def get_neighbours_names(self, id: Any) -> set[tuple]:
         """Return a set of the neighbours of the given item.
 
         Note that the *items* are returned, not the _Vertex objects themselves.
@@ -122,7 +124,7 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return {info[0].name for info in v.neighbours.values()}
+            return {(info[0].name, info[1].direction) for info in v.neighbours.values()}
         else:
             raise ValueError
 
@@ -203,10 +205,10 @@ class TTCGraph:
     def reconstruct_path(self, prev: dict[int, int], start: int, end: int) -> list[int]:
         path = []
         current = end
-        
+
         if end not in prev and end != start:
             return []
-        
+
         while current != start:
             path.append(current)
             if current not in prev:
