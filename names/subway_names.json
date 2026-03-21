@@ -1,0 +1,728 @@
+{
+  "vertices": [
+    {
+      "id": 1,
+      "name": "VAUGHAN MC STATION",
+      "lat": 43.7946,
+      "lon": -79.5271
+    },
+    {
+      "id": 2,
+      "name": "HIGHWAY 407 STATION",
+      "lat": 43.783,
+      "lon": -79.5236
+    },
+    {
+      "id": 3,
+      "name": "PIONEER VILLAGE STATION",
+      "lat": 43.7734,
+      "lon": -79.5169
+    },
+    {
+      "id": 4,
+      "name": "YORK UNIVERSITY STATION",
+      "lat": 43.7725,
+      "lon": -79.4994
+    },
+    {
+      "id": 5,
+      "name": "FINCH WEST STATION",
+      "lat": 43.7648,
+      "lon": -79.4912
+    },
+    {
+      "id": 6,
+      "name": "DOWNSVIEW PARK STATION",
+      "lat": 43.7496,
+      "lon": -79.4627
+    },
+    {
+      "id": 7,
+      "name": "SHEPPARD WEST STATION",
+      "lat": 43.749,
+      "lon": -79.4619
+    },
+    {
+      "id": 8,
+      "name": "WILSON STATION",
+      "lat": 43.7344,
+      "lon": -79.4507
+    },
+    {
+      "id": 9,
+      "name": "YORKDALE STATION",
+      "lat": 43.7253,
+      "lon": -79.447
+    },
+    {
+      "id": 10,
+      "name": "LAWRENCE WEST STATION",
+      "lat": 43.7168,
+      "lon": -79.444
+    },
+    {
+      "id": 11,
+      "name": "GLENCAIRN STATION",
+      "lat": 43.709,
+      "lon": -79.4408
+    },
+    {
+      "id": 12,
+      "name": "CEDARVALE STATION",
+      "lat": 43.6994,
+      "lon": -79.4362
+    },
+    {
+      "id": 13,
+      "name": "ST CLAIR WEST STATION",
+      "lat": 43.6849,
+      "lon": -79.4169
+    },
+    {
+      "id": 14,
+      "name": "DUPONT STATION",
+      "lat": 43.6757,
+      "lon": -79.4076
+    },
+    {
+      "id": 15,
+      "name": "SPADINA STATION",
+      "lat": 43.6673,
+      "lon": -79.4038
+    },
+    {
+      "id": 16,
+      "name": "ST GEORGE STATION",
+      "lat": 43.6682,
+      "lon": -79.399
+    },
+    {
+      "id": 17,
+      "name": "MUSEUM STATION",
+      "lat": 43.6679,
+      "lon": -79.3948
+    },
+    {
+      "id": 18,
+      "name": "QUEEN'S PARK STATION",
+      "lat": 43.664,
+      "lon": -79.3924
+    },
+    {
+      "id": 19,
+      "name": "ST PATRICK STATION",
+      "lat": 43.6548,
+      "lon": -79.3883
+    },
+    {
+      "id": 20,
+      "name": "OSGOODE STATION",
+      "lat": 43.6508,
+      "lon": -79.3869
+    },
+    {
+      "id": 21,
+      "name": "ST ANDREW STATION",
+      "lat": 43.6478,
+      "lon": -79.3825
+    },
+    {
+      "id": 22,
+      "name": "UNION STATION",
+      "lat": 43.6453,
+      "lon": -79.3806
+    },
+    {
+      "id": 23,
+      "name": "KING STATION",
+      "lat": 43.6492,
+      "lon": -79.3778
+    },
+    {
+      "id": 24,
+      "name": "QUEEN STATION",
+      "lat": 43.6537,
+      "lon": -79.379
+    },
+    {
+      "id": 25,
+      "name": "TMU STATION",
+      "lat": 43.6561,
+      "lon": -79.3808
+    },
+    {
+      "id": 26,
+      "name": "COLLEGE STATION",
+      "lat": 43.6614,
+      "lon": -79.3837
+    },
+    {
+      "id": 27,
+      "name": "WELLESLEY STATION",
+      "lat": 43.6657,
+      "lon": -79.3847
+    },
+    {
+      "id": 28,
+      "name": "BLOOR STATION",
+      "lat": 43.671,
+      "lon": -79.385
+    },
+    {
+      "id": 29,
+      "name": "ROSEDALE STATION",
+      "lat": 43.6772,
+      "lon": -79.3888
+    },
+    {
+      "id": 30,
+      "name": "SUMMERHILL STATION",
+      "lat": 43.6824,
+      "lon": -79.3904
+    },
+    {
+      "id": 31,
+      "name": "ST CLAIR STATION",
+      "lat": 43.6885,
+      "lon": -79.392
+    },
+    {
+      "id": 32,
+      "name": "DAVISVILLE STATION",
+      "lat": 43.6977,
+      "lon": -79.3972
+    },
+    {
+      "id": 33,
+      "name": "EGLINTON STATION",
+      "lat": 43.7069,
+      "lon": -79.3989
+    },
+    {
+      "id": 34,
+      "name": "LAWRENCE STATION",
+      "lat": 43.7255,
+      "lon": -79.402
+    },
+    {
+      "id": 35,
+      "name": "YORK MILLS STATION",
+      "lat": 43.7445,
+      "lon": -79.4068
+    },
+    {
+      "id": 36,
+      "name": "SHEPPARD STATION",
+      "lat": 43.7614,
+      "lon": -79.411
+    },
+    {
+      "id": 37,
+      "name": "NORTH YORK STATION",
+      "lat": 43.7698,
+      "lon": -79.4126
+    },
+    {
+      "id": 38,
+      "name": "FINCH STATION",
+      "lat": 43.7806,
+      "lon": -79.4146
+    },
+    {
+      "id": 39,
+      "name": "KIPLING STATION",
+      "lat": 43.6371,
+      "lon": -79.5362
+    },
+    {
+      "id": 40,
+      "name": "ISLINGTON STATION",
+      "lat": 43.6454,
+      "lon": -79.5246
+    },
+    {
+      "id": 41,
+      "name": "ROYAL YORK STATION",
+      "lat": 43.6484,
+      "lon": -79.5115
+    },
+    {
+      "id": 42,
+      "name": "OLD MILL STATION",
+      "lat": 43.6492,
+      "lon": -79.4959
+    },
+    {
+      "id": 43,
+      "name": "JANE STATION",
+      "lat": 43.6491,
+      "lon": -79.4839
+    },
+    {
+      "id": 45,
+      "name": "RUNNYMEDE STATION",
+      "lat": 43.6518,
+      "lon": -79.4752
+    },
+    {
+      "id": 46,
+      "name": "HIGH PARK STATION",
+      "lat": 43.653,
+      "lon": -79.4661
+    },
+    {
+      "id": 47,
+      "name": "KEELE STATION",
+      "lat": 43.6555,
+      "lon": -79.4598
+    },
+    {
+      "id": 48,
+      "name": "DUNDAS WEST STATION",
+      "lat": 43.6569,
+      "lon": -79.4522
+    },
+    {
+      "id": 49,
+      "name": "LANSDOWNE STATION",
+      "lat": 43.6594,
+      "lon": -79.4422
+    },
+    {
+      "id": 50,
+      "name": "DUFFERIN STATION",
+      "lat": 43.6607,
+      "lon": -79.4353
+    },
+    {
+      "id": 51,
+      "name": "OSSINGTON STATION",
+      "lat": 43.662,
+      "lon": -79.4269
+    },
+    {
+      "id": 52,
+      "name": "CHRISTIE STATION",
+      "lat": 43.6641,
+      "lon": -79.4184
+    },
+    {
+      "id": 53,
+      "name": "BATHURST STATION",
+      "lat": 43.6662,
+      "lon": -79.4113
+    },
+    {
+      "id": 54,
+      "name": "BAY STATION",
+      "lat": 43.67,
+      "lon": -79.39
+    },
+    {
+      "id": 55,
+      "name": "SHERBOURNE STATION",
+      "lat": 43.6724,
+      "lon": -79.3764
+    },
+    {
+      "id": 56,
+      "name": "CASTLE FRANK STATION",
+      "lat": 43.6738,
+      "lon": -79.3685
+    },
+    {
+      "id": 57,
+      "name": "BROADVIEW STATION",
+      "lat": 43.6768,
+      "lon": -79.3588
+    },
+    {
+      "id": 58,
+      "name": "CHESTER STATION",
+      "lat": 43.6784,
+      "lon": -79.3526
+    },
+    {
+      "id": 59,
+      "name": "PAPE STATION",
+      "lat": 43.6801,
+      "lon": -79.3448
+    },
+    {
+      "id": 60,
+      "name": "DONLANDS STATION",
+      "lat": 43.6819,
+      "lon": -79.3379
+    },
+    {
+      "id": 61,
+      "name": "GREENWOOD STATION",
+      "lat": 43.6833,
+      "lon": -79.3306
+    },
+    {
+      "id": 62,
+      "name": "COXWELL STATION",
+      "lat": 43.6849,
+      "lon": -79.3231
+    },
+    {
+      "id": 63,
+      "name": "WOODBINE STATION",
+      "lat": 43.6864,
+      "lon": -79.3127
+    },
+    {
+      "id": 64,
+      "name": "MAIN STREET STATION",
+      "lat": 43.689,
+      "lon": -79.3018
+    },
+    {
+      "id": 65,
+      "name": "VICTORIA PARK STATION",
+      "lat": 43.6948,
+      "lon": -79.288
+    },
+    {
+      "id": 66,
+      "name": "WARDEN STATION",
+      "lat": 43.7118,
+      "lon": -79.2792
+    },
+    {
+      "id": 67,
+      "name": "KENNEDY STATION",
+      "lat": 43.7325,
+      "lon": -79.2646
+    },
+    {
+      "id": 68,
+      "name": "BAYVIEW STATION",
+      "lat": 43.7667,
+      "lon": -79.3868
+    },
+    {
+      "id": 69,
+      "name": "BESSARION STATION",
+      "lat": 43.7692,
+      "lon": -79.3763
+    },
+    {
+      "id": 70,
+      "name": "LESLIE STATION",
+      "lat": 43.7714,
+      "lon": -79.3673
+    },
+    {
+      "id": 71,
+      "name": "DON MILLS STATION",
+      "lat": 43.7756,
+      "lon": -79.3456
+    }
+  ],
+  "edges": [
+    {
+      "1": [[1, 38]],
+      "2": [[39,43], [45,52], 52, 15, 16 , 53, [53, 67]],
+      "4": [68, 71]
+    }
+  ],
+  "delay_types": [
+    {
+      "type": "EMERGANCY ALARM ACTIVATION",
+      "street_code": [
+        28,
+        73
+      ],
+      "subway_code": [
+        28,
+        53,
+        81,
+        113,
+        115
+      ]
+    },
+    {
+      "type": "INJURY",
+      "street_code": [
+        39,
+        44,
+        55,
+        56,
+        80,
+        82
+      ],
+      "subway_code": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        58,
+        73,
+        75
+      ]
+    },
+    {
+      "type": "FIRE",
+      "street_code": [
+        48
+      ],
+      "subway_code": [
+        41,
+        55,
+        56,
+        57
+      ]
+    },
+    {
+      "type": "MECHANICAL ISSUE",
+      "street_code": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        43,
+        61,
+        63,
+        65,
+        66,
+        67,
+        68
+      ],
+      "subway_code": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        52,
+        80,
+        31,
+        65,
+        66,
+        67,
+        68,
+        69,
+        76,
+        77,
+        78,
+        79,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        92,
+        94,
+        105,
+        54,
+        70,
+        71,
+        72,
+        91,
+        93,
+        95,
+        96,
+        97,
+        98,
+        99,
+        103,
+        104,
+        106,
+        107,
+        108,
+        109,
+        122
+      ]
+    },
+    {
+      "type": "RUSH",
+      "street_code": [
+        57
+      ],
+      "subway_code": [
+        135
+      ]
+    },
+    {
+      "type": "OFF TRACK",
+      "street_code": [
+        31,
+        47,
+        52
+      ],
+      "subway_code": [
+        127
+      ]
+    },
+    {
+      "type": "POLICE INVESTIGATION",
+      "street_code": [
+        45,
+        69,
+        70,
+        71,
+        72,
+        75,
+        76
+      ],
+      "subway_code": [
+        110,
+        111,
+        112,
+        114,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    {
+      "type": "OTHER",
+      "street_code": [
+        16,
+        17,
+        18,
+        32,
+        33,
+        34,
+        35,
+        38,
+        42,
+        46,
+        49,
+        50,
+        51,
+        58,
+        59,
+        60,
+        62,
+        64,
+        74,
+        77,
+        78,
+        79,
+        81,
+        83,
+        84
+      ],
+      "subway_code": [
+        32,
+        33,
+        35,
+        38,
+        40,
+        42,
+        51,
+        59,
+        61,
+        62,
+        63,
+        74,
+        84,
+        100,
+        101,
+        132,
+        138,
+        16,
+        20,
+        60,
+        102,
+        123,
+        124,
+        125,
+        126,
+        128,
+        133,
+        134,
+        136,
+        137,
+        139,
+        140
+      ]
+    },
+    {
+      "type": "DISPUTE",
+      "street_code": [
+        37,
+        40,
+        53,
+        54
+      ],
+      "subway_code": [
+        36,
+        37,
+        48,
+        64
+      ]
+    },
+    {
+      "type": "NO CREW",
+      "street_code": [
+        36,
+        41,
+        85
+      ],
+      "subway_code": [
+        34,
+        39,
+        49,
+        50,
+        129,
+        130,
+        131
+      ]
+    }
+  ]
+}
