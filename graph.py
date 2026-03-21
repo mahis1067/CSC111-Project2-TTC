@@ -33,11 +33,11 @@ class _Vertex:
 class _Edge:
 
     direction: str
-    distance: int
+    distance: float
     type: str
     line: str
 
-    def __init__(self, direction: str, distance: int, type: str, line: str) -> None:
+    def __init__(self, direction: str, distance: float, type: str, line: str) -> None:
         self.direction = direction
         self.distance = distance
         self.type = type
