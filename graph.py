@@ -21,7 +21,7 @@ class _Vertex:
     name: str
     lat: float
     lon: float
-    neighbours: dict[int, list[_Vertex, list[_Edge]]]
+    neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
     def __init__(self, id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
         self.id = id
@@ -112,12 +112,15 @@ class TTCGraph:
             e2 = _Edge(d2, distance, type, line)
 
             # Add the new edge
-            if v2 in v1.neighbours and v1 in v2.neighbours:
+            if id2 in v1.neighbours:
                 v1.neighbours[id2][1].append(e1)
-                v2.neighbours[id1][1].append(e2)
+            else:
+                v1.neighbours[id2] = (v2, [e1])
 
-            v1.neighbours.update({id2: [v2, [e1]]})
-            v2.neighbours.update({id1: [v1, [e2]]})
+            if id1 in v2.neighbours:
+                v2.neighbours[id1][1].append(e2)
+            else:
+                v2.neighbours[id1] = (v1, [e2])
         else:
             raise ValueError
 
@@ -167,19 +170,30 @@ class TTCGraph:
             if current_vertex is None:
                 break
 
-            for neighbour_id, (neighbour, edge) in self._vertices[current_vertex].neighbours.items():
+            for neighbour_id, (_, edges) in self._vertices[current_vertex].neighbours.items():
                 #loop through the current vertex's neighbours
 
-                # Skip avoided nodes/types
-                if neighbour_id in avoid_vertices or edge.type in avoid_types:
+                # Skip avoided nodes
+                if neighbour_id in avoid_vertices:
                     continue
 
                 # Skip already visited nodes
                 if neighbour_id in visited:
                     continue
 
-                # Calculate new distance
-                new_times = all_times[current_vertex] + (edge.distance/speeds[edge.type])
+                # Calculate best travel time among all allowed edge types
+                best_edge_time = float("inf")
+                for edge in edges:
+                    if edge.type in avoid_types:
+                        continue
+                    edge_time = edge.distance / speeds[edge.type]
+                    if edge_time < best_edge_time:
+                        best_edge_time = edge_time
+
+                if best_edge_time == float("inf"):
+                    continue
+
+                new_times = all_times[current_vertex] + best_edge_time
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
@@ -206,7 +220,6 @@ class TTCGraph:
         path.append(start)
         path.reverse()
         return path
-
 
 
 
