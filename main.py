@@ -56,8 +56,12 @@ add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "name
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 for i in range(110):
-    print(f"{i} : {graph.get_neighbours_names(i)}" )
+    print(f"{i} : {graph.get_neighbours_names(i)}")
 
 for i in range(5001, 5011):
-    print(f"{i} : {graph.get_neighbours_names(i)}" )
+    print(f"{i} : {graph.get_neighbours_names(i)}")
 
+speeds = {"subway": 30.0, "lrt": 20.0, "streetcar": 10.0}
+
+a = graph.find_shortest_path_all(1, set(), set(), speeds)
+print(graph.reconstruct_path(a))
