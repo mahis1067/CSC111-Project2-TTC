@@ -104,8 +104,8 @@ class TTCGraph:
             v1 = self._vertices[id1]
             v2 = self._vertices[id2]
 
-            e1 = _Edge(type, self.get_direction(id1, id2), distance, type, line)
-            e2 = _Edge(type, self.get_direction(id2, id1), distance, type, line)
+            e1 = _Edge(self.get_direction(id1, id2), distance, type, line)
+            e2 = _Edge(self.get_direction(id2, id1), distance, type, line)
 
             # Add the new edge
             v1.neighbours.update({id2: (v2, e1)})
