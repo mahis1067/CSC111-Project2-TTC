@@ -66,40 +66,6 @@ class TTCGraph:
         """
         self._vertices[id] = _Vertex(id, name, lat, lon)
 
-    def get_direction(self, id1: int, id2: int, line: str) -> str:
-        """Returns the direction to go from the vertex attributed to id1 to vertex attributed to id2.
-        """
-
-        v1 = self._vertices[id1]
-        v2 = self._vertices[id2]
-
-        delta_lat = v2.lat - v1.lat
-        delta_lon = v2.lon - v1.lon
-
-        if line in [1]:
-            if abs(delta_lat) < abs(delta_lon):
-                if delta_lat > 0:
-                    return "northbound"
-                else:
-                    return "southbound"
-            else:
-                if delta_lon > 0:
-                    return "eastbound"
-                else:
-                    return "westbound"
-        else:
-            if abs(delta_lat) > abs(delta_lon):
-                if delta_lat > 0:
-                    return "northbound"
-                else:
-                    return "southbound"
-            else:
-                if delta_lon > 0:
-                    return "eastbound"
-                else:
-                    return "westbound"
-
-
     def get_distance(self, id1: int, id2: int) -> int:
         ...
 
@@ -117,8 +83,15 @@ class TTCGraph:
             v1 = self._vertices[id1]
             v2 = self._vertices[id2]
 
-            e1 = _Edge(self.get_direction(id1, id2, line), distance, type, line)
-            e2 = _Edge(self.get_direction(id2, id1, line), distance, type, line)
+            if line == "1":
+                d1 = "southbound"
+                d2 = "northbound"
+            else:
+                d1 = "westbound"
+                d2 = "eastbound"
+
+            e1 = _Edge(d1, distance, type, line)
+            e2 = _Edge(d2, distance, type, line)
 
             # Add the new edge
             if v2 in v1.neighbours and v1 in v2.neighbours:
