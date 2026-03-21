@@ -137,7 +137,7 @@ class TTCGraph:
         else:
             return []
 
-    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
+    def _find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
         """
         Finds the shortest path from start to all other vertices.
 
@@ -205,6 +205,17 @@ class TTCGraph:
             unvisited.remove(current_vertex)
 
         return all_times, path
+
+    def find_shortest_path_walk(self):
+
+        """
+        print details of the shortest path aswell as the walk version of the path which is done by reconstructing the path
+        but instead comparing the distance last in the path compared to the distance
+        between the current stop and the destination
+        if the path between is shorter than wheterve was left in that shortest path
+        make the alternative route to just walk the rest of the way
+
+        """
 
     def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> list[int]:
         path = []
