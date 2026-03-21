@@ -63,6 +63,8 @@ for i in range(5001, 5011):
 speeds = {"subway": 30.0, "lrt": 20.0, "streetcar": 10.0}
 
 all_times, prev = graph.find_shortest_path_all(1, set(), set(), speeds)
+# print(all_times)
+# print(prev)
 destination = 5003
 print(graph.reconstruct_path(prev, 1, destination))
 print(all_times[destination])

@@ -137,7 +137,7 @@ class TTCGraph:
         else:
             return []
 
-    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, int]]:
+    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
         """
         Finds the shortest path from start to all other vertices.
 
@@ -183,12 +183,14 @@ class TTCGraph:
 
                 # Calculate best travel time among all allowed edge types
                 best_edge_time = float("inf")
+                best_edge = None
                 for edge in edges:
                     if edge.type in avoid_types:
                         continue
                     edge_time = edge.distance / speeds[edge.type]
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
+                        best_edge = edge
 
                 if best_edge_time == float("inf"):
                     continue
@@ -197,14 +199,14 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = current_vertex
+                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
 
         return all_times, path
 
-    def reconstruct_path(self, prev: dict[int, int], start: int, end: int) -> list[int]:
+    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> list[int]:
         path = []
         current = end
 
@@ -212,12 +214,11 @@ class TTCGraph:
             return []
 
         while current != start:
-            path.append(current)
+            path.append(prev[current])
             if current not in prev:
                 return []
-            current = prev[current]
+            current = prev[current][0]
 
-        path.append(start)
         path.reverse()
         return path
 
