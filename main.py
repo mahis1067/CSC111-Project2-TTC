@@ -41,8 +41,8 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                                 graph.add_edge(i, i+1, type, distance, line)
                         else:
                             if prev is not None:
-                                distance = graph.get_distance(prev, i)
-                                graph.add_edge(prev, i, type, distance, line)
+                                distance = graph.get_distance(prev, item)
+                                graph.add_edge(prev, item, type, distance, line)
 
                             prev = item
 
