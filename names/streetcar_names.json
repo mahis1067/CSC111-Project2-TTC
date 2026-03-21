@@ -77,7 +77,6 @@
       "512": [5010, 13, 31]
     }
   ],
-  "edges": [],
   "delay_types": [
     {
       "type": "EMERGANCY ALARM ACTIVATION",

@@ -20,36 +20,34 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
     for file in [subway_file, lrt_file, streetcar_file]:
         if file == subway_file:
-            type = "subway"
+            transit_type = "subway"
         elif file == lrt_file:
-            type = "lrt"
+            transit_type = "lrt"
         else:
-            type = "streetcar"
+            transit_type = "streetcar"
 
         with open(file, "r") as s:
             data = json.load(s)
-            print(type)
 
             for edge_group in data.get('edges', []):
-                prev = None
                 for line, stops in edge_group.items():
+
+                    expanded_stops = []
 
                     for item in stops:
                         if isinstance(item, list):
-                            for i in range(item[0], item[1]):
-                                print(i)
-                                print(i+1)
-                                distance = graph.get_distance(i, i+1)
-                                graph.add_edge(i, i+1, type, distance, line)
-                                prev = i+1
+                            expanded_stops.extend(range(item[0], item[1]+1))
                         else:
-                            if prev is not None:
-                                print(prev)
-                                print(item)
-                                distance = graph.get_distance(prev, item)
-                                graph.add_edge(prev, item, type, distance, line)
+                            expanded_stops.append(item)
 
-                            prev = item
+                    for i in range(len(expanded_stops) - 1):
+                        a = expanded_stops[i]
+                        b = expanded_stops[i + 1]
+
+                        distance = graph.get_distance(a, b)
+
+                        graph.add_edge(a, b, transit_type, distance, line)
+                        graph.add_edge(b, a, transit_type, distance, line)
 
 
 
@@ -58,5 +56,8 @@ add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "name
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 for i in range(110):
+    print(f"{i} : {graph.get_neighbours_names(i)}" )
+
+for i in range(5001, 5011):
     print(f"{i} : {graph.get_neighbours_names(i)}" )
 
