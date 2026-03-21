@@ -126,7 +126,7 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return [(n[0].name, e.direction) for n in v.neighbours.values() for e in n[1]]
+            return [(n[0].name, e.direction, e.line) for n in v.neighbours.values() for e in n[1]]
         else:
             raise ValueError
 
