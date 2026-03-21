@@ -59,12 +59,12 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
-    def add_vertex(self, id: int, name: str) -> None:
+    def add_vertex(self, id: int, name: str, lat: int, lon: int) -> None:
         """Add a vertex with the given item to this graph.
 
         The new vertex is not adjacent to any other vertices.
         """
-        self._vertices[id] = _Vertex(id, name)
+        self._vertices[id] = _Vertex(id, name, lat, lon)
 
     def get_direction(self, id1: int, id2: int) -> str:
         """Returns the direction to go from the vertex attributed to id1 to vertex attributed to id2.
