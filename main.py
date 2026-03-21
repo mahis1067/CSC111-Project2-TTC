@@ -47,7 +47,6 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                         distance = graph.get_distance(a, b)
 
                         graph.add_edge(a, b, transit_type, distance, line)
-                        graph.add_edge(b, a, transit_type, distance, line)
 
 
 
@@ -63,5 +62,7 @@ for i in range(5001, 5011):
 
 speeds = {"subway": 30.0, "lrt": 20.0, "streetcar": 10.0}
 
-a = graph.find_shortest_path_all(1, set(), set(), speeds)
-print(graph.reconstruct_path(a))
+all_times, prev = graph.find_shortest_path_all(1, set(), set(), speeds)
+destination = 38
+print(graph.reconstruct_path(prev, 1, destination))
+print(all_times[destination])
