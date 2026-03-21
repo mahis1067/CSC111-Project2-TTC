@@ -73,8 +73,8 @@ class TTCGraph:
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
 
-        delta_lat = v1.lat - v2.lat
-        delta_lon = v1.lon - v2.lon
+        delta_lat = v2.lat - v1.lat
+        delta_lon = v2.lon - v1.lon
 
         if abs(delta_lat) > abs(delta_lon):
             if delta_lat > 0:
