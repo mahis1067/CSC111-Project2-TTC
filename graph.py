@@ -87,8 +87,8 @@ class TTCGraph:
                 d1 = "southbound"
                 d2 = "northbound"
             else:
-                d1 = "westbound"
-                d2 = "eastbound"
+                d1 = "eastbound"
+                d2 = "westbound"
 
             e1 = _Edge(d1, distance, type, line)
             e2 = _Edge(d2, distance, type, line)

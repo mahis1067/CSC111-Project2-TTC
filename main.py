@@ -58,5 +58,5 @@ add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "name
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 for i in range(110):
-    print(f"{i} : {graph.get_neighbours_names(i)}" )
+    print(f"{i} : {graph.get_neighbours_names(i)}")
 
