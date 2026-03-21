@@ -206,7 +206,7 @@ class TTCGraph:
 
         return all_times, path
 
-    def find_shortest_path_walk(self):
+    def reconstruct_path_walk(self):
 
         """
         print details of the shortest path aswell as the walk version of the path which is done by reconstructing the path
@@ -215,6 +215,11 @@ class TTCGraph:
         if the path between is shorter than wheterve was left in that shortest path
         make the alternative route to just walk the rest of the way
 
+        """
+
+    def print_path_details(self):
+        """
+        show better
         """
 
     def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> list[int]:
