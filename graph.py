@@ -20,7 +20,7 @@ class _Vertex:
     name: str
     lat: float
     lon: float
-    neighbours: dict[int, tuple[_Vertex, _Edge]]
+    neighbours: dict[int, list[_Vertex, list[_Edge]]]
 
     def __init__(self, id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
         self.id = id
@@ -34,9 +34,9 @@ class _Edge:
     direction: str
     distance: int
     type: str
-    line: int
+    line: str
 
-    def __init__(self, direction: str, distance: int, type: str, line: int) -> None:
+    def __init__(self, direction: str, distance: int, type: str, line: str) -> None:
         self.direction = direction
         self.distance = distance
         self.type = type
@@ -47,7 +47,7 @@ class TTCGraph:
     A graph mapping all TTC subway and stree car routes.
 
         Representation Invariants:
-            - all(item == self._vertices[item].item for item in self._vertices)
+            - all(v_id == self._vertices[v_id].id for v_id in self._vertices)
         """
     # Private Instance Attributes:
     #     - _vertices:
@@ -59,36 +59,52 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
-    def add_vertex(self, id: int, name: str) -> None:
+    def add_vertex(self, id: int, name: str, lat: float, lon: float) -> None:
         """Add a vertex with the given item to this graph.
 
         The new vertex is not adjacent to any other vertices.
         """
-        self._vertices[id] = _Vertex(id, name)
+        self._vertices[id] = _Vertex(id, name, lat, lon)
 
-    def get_direction(self, id1: int, id2: int) -> str:
+    def get_direction(self, id1: int, id2: int, line: str) -> str:
         """Returns the direction to go from the vertex attributed to id1 to vertex attributed to id2.
         """
 
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
 
-        delta_lat = v1.lat - v2.lat
-        delta_lon = v1.lon - v2.lon
+        delta_lat = v2.lat - v1.lat
+        delta_lon = v2.lon - v1.lon
 
-        if abs(delta_lat) > abs(delta_lon):
-            if delta_lat > 0:
-                return "northbound"
+        if line in [1]:
+            if abs(delta_lat) < abs(delta_lon):
+                if delta_lat > 0:
+                    return "northbound"
+                else:
+                    return "southbound"
             else:
-                return "southbound"
+                if delta_lon > 0:
+                    return "eastbound"
+                else:
+                    return "westbound"
         else:
-            if delta_lon > 0:
-                return "eastbound"
+            if abs(delta_lat) > abs(delta_lon):
+                if delta_lat > 0:
+                    return "northbound"
+                else:
+                    return "southbound"
             else:
-                return "westbound"
+                if delta_lon > 0:
+                    return "eastbound"
+                else:
+                    return "westbound"
 
 
-    def add_edge(self, id1: Any, id2: Any, type: str, distance: int, line: int) -> None:
+    def get_distance(self, id1: int, id2: int) -> int:
+        ...
+
+
+    def add_edge(self, id1: Any, id2: Any, type: str, distance: int, line: str) -> None:
         """Add an edge between the two vertices with the given items in this graph.
 
         Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
@@ -101,16 +117,20 @@ class TTCGraph:
             v1 = self._vertices[id1]
             v2 = self._vertices[id2]
 
-            e1 = _Edge(type, self.get_direction(id1, id2), distance, type, line)
-            e2 = _Edge(type, self.get_direction(id2, id1), distance, type, line)
+            e1 = _Edge(self.get_direction(id1, id2, line), distance, type, line)
+            e2 = _Edge(self.get_direction(id2, id1, line), distance, type, line)
 
             # Add the new edge
-            v1.neighbours.update({id2: (v2, e1)})
-            v2.neighbours.update({id1: (v1, e2)})
+            if v2 in v1.neighbours and v1 in v2.neighbours:
+                v1.neighbours[id2][1].append(e1)
+                v2.neighbours[id1][1].append(e2)
+
+            v1.neighbours.update({id2: [v2, [e1]]})
+            v2.neighbours.update({id1: [v1, [e2]]})
         else:
             raise ValueError
 
-    def get_neighbours_names(self, id: Any) -> set:
+    def get_neighbours_names(self, id: Any) -> list[tuple]:
         """Return a set of the neighbours of the given item.
 
         Note that the *items* are returned, not the _Vertex objects themselves.
@@ -119,9 +139,9 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return {info[0].name for info in v.neighbours.values()}
+            return [(n[0].name, e.direction, e.line) for n in v.neighbours.values() for e in n[1]]
         else:
-            raise ValueError
+            return []
 
     def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str]) -> tuple[dict[int, float], dict[int, int]]:
         """
@@ -136,15 +156,15 @@ class TTCGraph:
         graph.add_vertex(40, "D")
         graph.add_vertex(50, "E")
         graph.add_vertex(60, "F")
-        graph.add_edge(10, 20, "subway", "W", 2)
-        graph.add_edge(10, 40, "subway", "W", 8)
-        graph.add_edge(20, 50, "subway", "W", 6)
-        graph.add_edge(50, 30, "subway", "W", 9)
-        graph.add_edge(40, 60, "subway", "W", 2)
-        graph.add_edge(60, 30, "subway", "W", 3)
-        graph.add_edge(20, 40, "street", "W", 5)
-        graph.add_edge(40, 50, "street", "W", 3)
-        graph.add_edge(50, 60, "street", "W", 1)
+        graph.add_edge(10, 20, "subway", 2, "W")
+        graph.add_edge(10, 40, "subway", 8, "W")
+        graph.add_edge(20, 50, "subway", 6, "W")
+        graph.add_edge(50, 30, "subway", 9, "W")
+        graph.add_edge(40, 60, "subway", 2, "W")
+        graph.add_edge(60, 30, "subway", 3, "W")
+        graph.add_edge(20, 40, "street", 5, "W")
+        graph.add_edge(40, 50, "street", 3, "W")
+        graph.add_edge(50, 60, "street", 1, "W")
         graph.find_shortest_path_all(10, set(), set())
         """
 
@@ -197,15 +217,18 @@ class TTCGraph:
 
         return all_distance, path
 
-    def reconstruct_path(self, prev: dict[int, _Vertex], start: int, end: int) -> list[int]:
+    def reconstruct_path(self, prev: dict[int, int], start: int, end: int) -> list[int]:
         path = []
         current = end
 
+        if end not in prev and end != start:
+            return []
+
         while current != start:
             path.append(current)
-            current = prev[current]
-            if current is None:
+            if current not in prev:
                 return []
+            current = prev[current]
 
         path.append(start)
         path.reverse()

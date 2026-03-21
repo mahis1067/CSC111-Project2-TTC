@@ -50,7 +50,7 @@
     },
     {
       "id": 80,
-      "name": "DUNCANWOODS STOP",
+      "name": "DUNCANWOODS",
       "lat": 43.7621,
       "lon": -79.532
     },
@@ -98,9 +98,9 @@
     },
     {
       "id": 88,
-      "name": "SENTINEL STOP",
-      "lat": 43.7647,
-      "lon": -79.4702
+      "name": "SENTENTIAL STOP",
+      "lat": 43.7628,
+      "lon": -79.4996
     },
     {
       "id": 89,
@@ -176,7 +176,7 @@
     },
     {
       "id": 101,
-      "name": "DON VALLEY STOP",
+      "name": "DON VELLEY STOP",
       "lat": 43.7156,
       "lon": -79.329
     },
@@ -206,7 +206,7 @@
     },
     {
       "id": 106,
-      "name": "PHARMACY STOP",
+      "name": "PHARMACY",
       "lat": 43.723,
       "lon": -79.2706
     },
@@ -237,9 +237,8 @@
   ],
   "edges": [
     {
-      "5": [
-        "Mount dennis"
-      ]
+      "5": [[89, 93], 93, 12, 94, [94, 96], 96, 33, 97, [97, 110], 110, 67],
+      "6": [[72, 88], 88, 5]
     }
   ],
   "delay_types": [
