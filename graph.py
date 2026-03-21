@@ -108,10 +108,12 @@ class TTCGraph:
             e2 = _Edge(self.get_direction(id2, id1), distance, type, line)
 
             # Add the new edge
-            if v1.neighbours[id2][1] != None and v2.neighbours.get(id1) != None:
+            if v2 in v1.neighbours and v1 in v2.neighbours:
+                v1.neighbours[id2][1].append(e1)
+                v2.neighbours[id1][1].append(e2)
 
-            v1.neighbours.update({id2: (v2, e1)})
-            v2.neighbours.update({id1: (v1, e2)})
+            v1.neighbours.update({id2: [v2, e1]})
+            v2.neighbours.update({id1: [v1, e2]})
         else:
             raise ValueError
 
@@ -124,7 +126,7 @@ class TTCGraph:
         """
         if id in self._vertices:
             v = self._vertices[id]
-            return {(info[0].name, info[1].direction) for info in v.neighbours.values()}
+            return {(n[0].name, e.direction) for n in v.neighbours.values() for e in n}
         else:
             raise ValueError
 
