@@ -31,17 +31,17 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
             print(type)
 
             for edge_group in data.get('edges', []):
+                prev = None
                 for line, stops in edge_group.items():
-
-                    prev = None
 
                     for item in stops:
                         if isinstance(item, list):
-                            for i in range(item[0], item[1]-1):
+                            for i in range(item[0], item[1]):
                                 print(i)
                                 print(i+1)
                                 distance = graph.get_distance(i, i+1)
                                 graph.add_edge(i, i+1, type, distance, line)
+                                prev = i+1
                         else:
                             if prev is not None:
                                 print(prev)
