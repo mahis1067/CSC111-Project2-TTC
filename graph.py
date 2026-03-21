@@ -47,7 +47,7 @@ class TTCGraph:
     A graph mapping all TTC subway and stree car routes.
 
         Representation Invariants:
-            - all(item == self._vertices[item].item for item in self._vertices)
+            - all(v_id == self._vertices[v_id].id for v_id in self._vertices)
         """
     # Private Instance Attributes:
     #     - _vertices:
