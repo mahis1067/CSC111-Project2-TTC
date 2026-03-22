@@ -67,4 +67,4 @@ all_times, prev = graph.find_shortest_path_all(1, set(), set(), speeds)
 # print(prev)
 destination = 5003
 print(graph.reconstruct_path(prev, 1, destination))
-print(all_times[destination])
+print(all_times)

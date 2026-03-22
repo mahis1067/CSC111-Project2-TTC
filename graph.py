@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import Any
 import math
+import haversine as hs
+from haversine import Unit
 
 class _Vertex:
     """
@@ -72,20 +74,7 @@ class TTCGraph:
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
 
-        lat1 = math.radians(v1.lat)
-        lon1 = math.radians(v1.lon)
-        lat2 = math.radians(v2.lat)
-        lon2 = math.radians(v2.lon)
-
-        dlat = lat2 - lat1
-        dlon = lon2 - lon1
-
-        a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
-        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-        distance = 6371 * c
-
-        return distance
+        return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
 
 
     def add_edge(self, id1: Any, id2: Any, type: str, distance: float, line: str) -> None:
@@ -137,7 +126,7 @@ class TTCGraph:
         else:
             return []
 
-    def _find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
+    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str, int]]]:
         """
         Finds the shortest path from start to all other vertices.
 
@@ -187,7 +176,7 @@ class TTCGraph:
                 for edge in edges:
                     if edge.type in avoid_types:
                         continue
-                    edge_time = edge.distance / speeds[edge.type]
+                    edge_time = (edge.distance / speeds[edge.type])*60
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
                         best_edge = edge
@@ -199,14 +188,15 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line)
+                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line, new_times)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
 
         return all_times, path
 
-    def reconstruct_path_walk(self):
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, int]], start: int, end: int,
+                              all_times: dict[int, float], walk_speed: float = 3.0) -> dict[str, Any]:
 
         """
         print details of the shortest path aswell as the walk version of the path which is done by reconstructing the path
@@ -215,28 +205,39 @@ class TTCGraph:
         if the path between is shorter than wheterve was left in that shortest path
         make the alternative route to just walk the rest of the way
 
+        this should be done recontructing the path, calculating the total
+        time after each step and comparing it to the distance straight to the destination and
+        somparing the walking time (3km/h)
+
+        if the walking time is faster, stop reconstucting the path and just say (walk the rest of the way)
+
         """
+
 
     def print_path_details(self):
         """
         show better
         """
 
-    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> list[int]:
+    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> tuple[list[int], float]:
+
         path = []
+        total_time = 0
         current = end
 
         if end not in prev and end != start:
-            return []
+            return ([], total_time)
 
         while current != start:
             path.append(prev[current])
             if current not in prev:
-                return []
+                return ([], total_time)
             current = prev[current][0]
+            total_time += prev[current][1]
 
         path.reverse()
-        return path
+        return (path, total_time)
+
 
 
 
