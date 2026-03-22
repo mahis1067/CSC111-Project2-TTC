@@ -1,6 +1,5 @@
 from __future__ import annotations
 from typing import Any
-import math
 import haversine as hs
 from haversine import Unit
 
@@ -34,16 +33,15 @@ class _Vertex:
 
 class _Edge:
 
-    direction: str
-    distance: float
     type: str
     line: str
+    direction: str
 
-    def __init__(self, direction: str, distance: float, type: str, line: str) -> None:
-        self.direction = direction
-        self.distance = distance
+    def __init__(self, direction: str, type: str, line: str) -> None:
         self.type = type
         self.line = line
+        self.direction = direction
+
 
 class TTCGraph:
     """
@@ -73,9 +71,7 @@ class TTCGraph:
 
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
-
         return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
-
 
     def add_edge(self, id1: Any, id2: Any, type: str, distance: float, line: str) -> None:
         """Add an edge between the two vertices with the given items in this graph.
@@ -91,14 +87,12 @@ class TTCGraph:
             v2 = self._vertices[id2]
 
             if line == "1":
-                d1 = "southbound"
-                d2 = "northbound"
+                d1, d2 = "southbound", "northbound"
             else:
-                d1 = "westbound"
-                d2 = "eastbound"
+                d1, d2 = "westbound", "eastbound"
 
-            e1 = _Edge(d1, distance, type, line)
-            e2 = _Edge(d2, distance, type, line)
+            e1 = _Edge(d1, type, line)
+            e2 = _Edge(d2, type, line)
 
             # Add the new edge
             if id2 in v1.neighbours:
@@ -126,7 +120,7 @@ class TTCGraph:
         else:
             return []
 
-    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
+    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str, int]]]:
         """
         Finds the shortest path from start to all other vertices.
 
@@ -176,7 +170,10 @@ class TTCGraph:
                 for edge in edges:
                     if edge.type in avoid_types:
                         continue
-                    edge_time = (edge.distance / speeds[edge.type])*60
+
+                    distance = self.get_distance(current_vertex, neighbour_id)
+                    edge_time = (distance / speeds[edge.type])*60
+
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
                         best_edge = edge
@@ -188,16 +185,40 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line)
+                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line, best_edge_time)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
 
         return all_times, path
 
-    def get_total_time(self, path: list[tuple[int, str, str, float]]) -> float:
-        """Return the total travel time from a reconstructed path."""
-        return sum(step[3] for step in path)
+    def reconstruct_path(self, prev: dict[int, tuple[int, str, str, float]], start: int,
+                         end: int) -> tuple[list[tuple[int, int, str, str, float]], float]:
+        """Reconstruct the shortest path from start to end.
+
+        Return (path, total_time), where path is a list of
+        (from_id, to_id, type, line, step_time_minutes).
+        """
+        if end == start or end not in prev:
+            return ([], 0.0)
+
+
+        reversed_path = []
+        current = end
+        total_time = 0.0
+
+        while current != start:
+            if current not in prev:
+                return ([], 0.0)
+
+            parent, edge_type, line, edge_time = prev[current]
+
+            reversed_path.append((parent, current, edge_type, line, edge_time))
+            total_time += edge_time
+            current = parent
+
+        reversed_path.reverse()
+        return (reversed_path, total_time)
 
     def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, float]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 3.0) -> dict[str, Any]:
@@ -210,18 +231,19 @@ class TTCGraph:
             - walk_time: walking time in minutes after walk_from (or 0.0)
             - total_time: total time in minutes including walking if used
         """
+
         path, total_transit_time = self.reconstruct_path(prev, start, end)
         if not path:
             return {'path': [], 'walk_from': None, 'walk_time': 0.0, 'total_time': 0.0}
 
-        built_path: list[tuple[int, int, str, str, float]] = []
-        running_time = 0.0
+        built_path = []
+        total_time = 0.0
 
         for from_id, to_id, edge_type, line, edge_time in path:
             built_path.append((from_id, to_id, edge_type, line, edge_time))
-            running_time += edge_time
+            total_time += edge_time
 
-            remaining_transit = all_times[end] - running_time
+            remaining_transit = all_times[end] - total_time
             walk_distance = self.get_distance(to_id, end)
             walk_time = (walk_distance / walk_speed) * 60
 
@@ -230,7 +252,7 @@ class TTCGraph:
                     'path': built_path,
                     'walk_from': to_id,
                     'walk_time': walk_time,
-                    'total_time': running_time + walk_time
+                    'total_time': total_time + walk_time
                 }
 
         return {
@@ -240,43 +262,10 @@ class TTCGraph:
             'total_time': total_transit_time
         }
 
-    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int,
-                         end: int) -> tuple[list[tuple[int, int, str, str, float]], float]:
-        """Reconstruct the shortest path from start to end.
+    def get_total_time(self, path: list[tuple[int, str, str, float]]) -> float:
+        """Return the total travel time from a reconstructed path."""
+        return sum(step[3] for step in path)
 
-        Return (path, total_time), where path is a list of
-        (from_id, to_id, type, line, step_time_minutes).
-        """
-        if end == start:
-            return ([], 0.0)
-
-        if end not in prev:
-            return ([], 0.0)
-
-        reversed_path: list[tuple[int, int, str, str, float]] = []
-        current = end
-        total_time = 0.0
-
-        while current != start:
-            if current not in prev:
-                return ([], 0.0)
-
-            parent, edge_type, line = prev[current]
-            edge_distance = self.get_distance(parent, current)
-            if edge_type == "subway":
-                speed = 30.0
-            elif edge_type == "lrt":
-                speed = 20.0
-            else:
-                speed = 10.0
-            edge_time = (edge_distance / speed) * 60
-
-            reversed_path.append((parent, current, edge_type, line, edge_time))
-            total_time += edge_time
-            current = parent
-
-        reversed_path.reverse()
-        return (reversed_path, total_time)
 
 
 
