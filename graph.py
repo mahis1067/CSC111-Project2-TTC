@@ -126,7 +126,7 @@ class TTCGraph:
         else:
             return []
 
-    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str, int]]]:
+    def find_shortest_path_all(self, start: int, avoid_vertices: set[int], avoid_types: set[str], speeds: dict[str, float]) -> tuple[dict[int, float], dict[int, tuple[int, str, str]]]:
         """
         Finds the shortest path from start to all other vertices.
 
@@ -188,12 +188,15 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line, new_times)
+                    path[neighbour_id] = (current_vertex, best_edge.type, best_edge.line)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
 
         return all_times, path
+
+    def get_total_time(self, path):
+        ...
 
     def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, int]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 3.0) -> dict[str, Any]:
@@ -213,13 +216,7 @@ class TTCGraph:
 
         """
 
-
-    def print_path_details(self):
-        """
-        show better
-        """
-
-    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int, end: int) -> tuple[list[int], float]:
+    def reconstruct_path(self, all_time: prev: dict[int, tuple[int, str, str]], start: int, end: int) -> tuple[list[int], float]:
 
         path = []
         total_time = 0
@@ -233,10 +230,12 @@ class TTCGraph:
             if current not in prev:
                 return ([], total_time)
             current = prev[current][0]
-            total_time += prev[current][1]
+            total_time += int(prev[current][1])
 
         path.reverse()
         return (path, total_time)
+
+
 
 
 
