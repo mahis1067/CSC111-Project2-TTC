@@ -47,6 +47,10 @@ def get_category(code: str) -> str:
     if prefix in ("ET", "EU", "EX", "PT", "PU", "PX"):
         return "mechanical"
 
+    # Emergency Alarm Activated
+    elif code in ("STEAS", "SUEAS", "SXEAS"):
+        return "alarm"
+
     # Secuity Incident
     elif prefix in ("ST", "SU", "SX"):
         return "security"
