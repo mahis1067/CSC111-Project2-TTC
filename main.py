@@ -1,22 +1,25 @@
-
 from graph import TTCGraph
 import json
 
+
 def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
+    """
+    Adds all vertices to a TTCGraph from three json files for subways, lrts and streetcars
+    """
 
     for file in [subway_file, lrt_file, streetcar_file]:
         with open(file, "r") as s:
             data = json.load(s)
 
             for vertex_group in data.get('vertices', []):
-                graph.add_vertex(vertex_group['id'],
-                                    vertex_group['name'],
-                                    vertex_group['lat'],
-                                    vertex_group['lon'])
-
+                graph.add_vertex(vertex_group['id'], vertex_group['name'], vertex_group['lat'], vertex_group['lon'])
 
 
 def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
+
+    """
+    Adds all edges to a TTCgraph from three json files for subways, lrts and streetcars
+    """
 
     for file in [subway_file, lrt_file, streetcar_file]:
         if file == subway_file:
@@ -43,7 +46,6 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                     for i in range(len(expanded_stops) - 1):
                         a = expanded_stops[i]
                         b = expanded_stops[i + 1]
-
 
                         graph.add_edge(a, b, transit_type, line)
 
