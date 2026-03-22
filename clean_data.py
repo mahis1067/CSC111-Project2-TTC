@@ -1,0 +1,91 @@
+import csv
+
+
+def load_data(file_name: str) -> list[list]:
+    """
+    Loads a delay CSV file, and returns a list of the rows, where each row is a list, with the following format:
+    [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
+    """
+    rows = []
+    with open(file_name) as file:
+        reader = csv.reader(file)
+        header = next(reader)
+
+        # To accomodate files that are structured diffrently
+        for i in range(len(header)):
+            if header[i] == "Station":
+                station_id = i
+            elif header[i] == "Code":
+                code_id = i
+            elif header[i] == "Time":
+                time_id = i
+            elif header[i] == "Min Delay":
+                delay_id = i
+
+        for row in reader:
+            rows.append([row[station_id], row[code_id], get_category(row[code_id]), is_rush_hour(row[time_id]),
+                         int(row[delay_id])])
+    return rows
+
+
+def is_rush_hour(time: str) -> bool:
+    """
+    Returns whether the given time is in rush hour or not
+    Rush hours are defined by the TTC as 6:00 - 9:00 AM and 3:00 - 7:00 PM
+    """
+    hour = int(time.split(":")[0])
+    return (6 <= hour <= 9) or (15 <= hour <= 19)
+
+
+def get_category(code: str) -> str:
+    """
+    Returns the category of the given code, based on commonly used prefixes
+    """
+    prefix = code[:2]
+
+    # Mechanical Issues
+    if prefix in ("ET", "EU", "EX", "PT", "PU", "PX"):
+        return "mechanical"
+
+    # Emergency Alarm Activated
+    elif code in ("STEAS", "SUEAS", "SXEAS"):
+        return "alarm"
+
+    # Secuity Incident
+    elif prefix in ("ST", "SU", "SX"):
+        return "security"
+
+    # Weather Issues
+    elif code in ("MTWEA", "MUWEA", "MXWEA"):
+        return "weather"
+
+    # Medical Emergencies
+    elif code in ("MUPR1", "MXPR1", "MTUI", "MTUIR", "MTUIS", "MUI", "MUIR", "MUIS", "MXI", "MXIR", "MXIRS"):
+        return "medical"
+
+    # Operational problem
+    elif prefix in ("MT", "MU", "MX", "TT", "TU", "TX"):
+        return "operational"
+
+    else:
+        return "other"
+
+
+def calculate_average(rows: list[list]) -> dict[tuple, float]:
+    """
+    Calculates the average delay time for each delay category, depending on whether it is rush hour
+    Returns a dictionary which maps a tuple containing the delay category and whether it's rush hour to the average
+    delay time, rounded to 2 decimal points
+    """
+    totals = {}
+    counts = {}
+
+    for row in rows:
+        key = (row[2], row[3])  # (category, is_rush_hour)
+        if key not in totals:
+            totals[key] = 0
+            counts[key] = 0
+        totals[key] += row[4]  # min_delay
+        counts[key] += 1
+
+    return {key: round(totals[key] / counts[key], 2) for key in totals}
