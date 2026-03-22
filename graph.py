@@ -267,6 +267,9 @@ class TTCGraph:
         return sum(step[3] for step in path)
 
 
+class Path(TTCGraph):
+
+    ...
 
 
 
