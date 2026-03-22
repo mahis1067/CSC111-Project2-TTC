@@ -44,9 +44,8 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                         a = expanded_stops[i]
                         b = expanded_stops[i + 1]
 
-                        distance = graph.get_distance(a, b)
 
-                        graph.add_edge(a, b, transit_type, distance, line)
+                        graph.add_edge(a, b, transit_type, line)
 
 
 
@@ -60,9 +59,28 @@ for i in range(110):
 for i in range(5001, 5011):
     print(f"{i} : {graph.get_neighbours_names(i)}")
 
-speeds = {"subway": 30.0, "lrt": 20.0, "streetcar": 10.0}
+speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
 
-all_times, prev = graph.find_shortest_path_all(1, set(), set(), speeds)
-destination = 38
-print(graph.reconstruct_path(prev, 1, destination))
-print(all_times[destination])
+all_times, prev = graph.find_shortest_path_all(39, {18}, {"lrt"}, speeds)
+
+start = 39
+destination = 22
+normal_path = graph.reconstruct_path(prev, start, destination)
+walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
+
+print("NORMAL PATH")
+print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+print(f"Lines used: {normal_path.lines_used()}")
+print(f"Number of transfers: {normal_path.num_transfers()}")
+print(f"Total time: {normal_path.total_time()}")
+
+print("-------------")
+print("WALKING PATH")
+print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+print(f"Lines used: {walk_path.lines_used()}")
+print(f"Number of transfers: {walk_path.num_transfers()}")
+print(f"Total time: {walk_path.total_time()}")
+print(f"Start walking from: {walk_path.walk_from_id}")
+print(f"Walking time: {walk_path.walk_time}")
+
+
