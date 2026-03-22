@@ -195,46 +195,88 @@ class TTCGraph:
 
         return all_times, path
 
-    def get_total_time(self, path):
-        ...
+    def get_total_time(self, path: list[tuple[int, str, str, float]]) -> float:
+        """Return the total travel time from a reconstructed path."""
+        return sum(step[3] for step in path)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, int]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, float]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 3.0) -> dict[str, Any]:
 
+        """Reconstruct a route and stop early if walking to destination is faster.
+
+        Return a dictionary with:
+            - path: list of (from_id, to_id, type, line, time_minutes)
+            - walk_from: stop id where walking should begin (or None)
+            - walk_time: walking time in minutes after walk_from (or 0.0)
+            - total_time: total time in minutes including walking if used
         """
-        print details of the shortest path aswell as the walk version of the path which is done by reconstructing the path
-        but instead comparing the distance last in the path compared to the distance
-        between the current stop and the destination
-        if the path between is shorter than wheterve was left in that shortest path
-        make the alternative route to just walk the rest of the way
+        path, total_transit_time = self.reconstruct_path(prev, start, end)
+        if not path:
+            return {'path': [], 'walk_from': None, 'walk_time': 0.0, 'total_time': 0.0}
 
-        this should be done recontructing the path, calculating the total
-        time after each step and comparing it to the distance straight to the destination and
-        somparing the walking time (3km/h)
+        built_path: list[tuple[int, int, str, str, float]] = []
+        running_time = 0.0
 
-        if the walking time is faster, stop reconstucting the path and just say (walk the rest of the way)
+        for from_id, to_id, edge_type, line, edge_time in path:
+            built_path.append((from_id, to_id, edge_type, line, edge_time))
+            running_time += edge_time
 
+            remaining_transit = all_times[end] - running_time
+            walk_distance = self.get_distance(to_id, end)
+            walk_time = (walk_distance / walk_speed) * 60
+
+            if walk_time < remaining_transit:
+                return {
+                    'path': built_path,
+                    'walk_from': to_id,
+                    'walk_time': walk_time,
+                    'total_time': running_time + walk_time
+                }
+
+        return {
+            'path': built_path,
+            'walk_from': None,
+            'walk_time': 0.0,
+            'total_time': total_transit_time
+        }
+
+    def reconstruct_path(self, prev: dict[int, tuple[int, str, str]], start: int,
+                         end: int) -> tuple[list[tuple[int, int, str, str, float]], float]:
+        """Reconstruct the shortest path from start to end.
+
+        Return (path, total_time), where path is a list of
+        (from_id, to_id, type, line, step_time_minutes).
         """
+        if end == start:
+            return ([], 0.0)
 
-    def reconstruct_path(self, all_time: prev: dict[int, tuple[int, str, str]], start: int, end: int) -> tuple[list[int], float]:
+        if end not in prev:
+            return ([], 0.0)
 
-        path = []
-        total_time = 0
+        reversed_path: list[tuple[int, int, str, str, float]] = []
         current = end
-
-        if end not in prev and end != start:
-            return ([], total_time)
+        total_time = 0.0
 
         while current != start:
-            path.append(prev[current])
             if current not in prev:
-                return ([], total_time)
-            current = prev[current][0]
-            total_time += int(prev[current][1])
+                return ([], 0.0)
 
-        path.reverse()
-        return (path, total_time)
+            parent, edge_type, line = prev[current]
+            edge_distance = self.get_distance(parent, current)
+            if edge_type == "subway":
+                speed = 30.0
+            elif edge_type == "lrt":
+                speed = 20.0
+            else:
+                speed = 10.0
+            edge_time = (edge_distance / speed) * 60
 
+            reversed_path.append((parent, current, edge_type, line, edge_time))
+            total_time += edge_time
+            current = parent
+
+        reversed_path.reverse()
+        return (reversed_path, total_time)
 
 
 
