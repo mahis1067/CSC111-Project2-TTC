@@ -65,8 +65,8 @@ speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
 
 all_times, prev = graph.find_shortest_path_all(39, {18}, {"lrt"}, speeds)
 
-start = 39
-destination = 22
+start = 32
+destination = 16
 normal_path = graph.reconstruct_path(prev, start, destination)
 walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
 
