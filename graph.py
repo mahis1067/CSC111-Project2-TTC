@@ -205,6 +205,9 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
+    def get_vertex_coordinate(self, id) -> list[float]:
+        return [self._vertices[id].lat, self._vertices[id].lon]
+
     def get_vertex_name(self, id) -> str:
 
         if id not in self._vertices:
