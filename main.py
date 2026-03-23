@@ -81,32 +81,32 @@ for i in range(5001, 5011):
 
 speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
 
-while True:
-    start = int(input("Start of the shortest route found: "))
-    destination = int(input("Destination: "))
-    avoid_vertex = set()
-    avoid_edge = set()
-
-    all_times, prev = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds)
-
-    normal_path = graph.reconstruct_path(prev, start, destination)
-    normal_path.print_instruction(graph)
-    walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
-    walk_path.print_instruction(graph)
-
-    print("NORMAL PATH")
-    print(f"Stops: {[i.to_id for i in normal_path.steps]}")
-    print(f"Lines used: {normal_path.lines_used()}")
-    print(f"Number of transfers: {normal_path.num_transfers()}")
-    print(f"Total time: {normal_path.total_time()}")
-
-    print("-------------")
-    print("WALKING PATH")
-    print(f"Stops: {[i.to_id for i in walk_path.steps]}")
-    print(f"Lines used: {walk_path.lines_used()}")
-    print(f"Number of transfers: {walk_path.num_transfers()}")
-    print(f"Total time: {walk_path.total_time()}")
-    print(f"Start walking from: {walk_path.walk_from_id}")
-    print(f"Walking time: {walk_path.walk_time}")
-
-
+# while True:
+#     start = int(input("Start of the shortest route found: "))
+#     destination = int(input("Destination: "))
+#     avoid_vertex = set()
+#     avoid_edge = set()
+#
+#     all_times, prev = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds)
+#
+#     normal_path = graph.reconstruct_path(prev, start, destination)
+#     normal_path.print_instruction(graph)
+#     walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
+#     walk_path.print_instruction(graph)
+#
+#     print("NORMAL PATH")
+#     print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     print(f"Lines used: {normal_path.lines_used()}")
+#     print(f"Number of transfers: {normal_path.num_transfers()}")
+#     print(f"Total time: {normal_path.total_time()}")
+#
+#     print("-------------")
+#     print("WALKING PATH")
+#     print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     print(f"Lines used: {walk_path.lines_used()}")
+#     print(f"Number of transfers: {walk_path.num_transfers()}")
+#     print(f"Total time: {walk_path.total_time()}")
+#     print(f"Start walking from: {walk_path.walk_from_id}")
+#     print(f"Walking time: {walk_path.walk_time}")
+#
+#
