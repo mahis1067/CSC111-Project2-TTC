@@ -195,7 +195,10 @@ class TTCGraph:
         v2 = self._vertices[id2]
 
         if line == "1":
-            d1, d2 = "southbound", "northbound"
+            if 1 <= id1 <= 22 and 1 <= id2 <= 22:
+                d1, d2 = "southbound", "northbound"
+            else:
+                d1, d2 = "northbound", "southbound"
         else:
             d1, d2 = "westbound", "eastbound"
 
