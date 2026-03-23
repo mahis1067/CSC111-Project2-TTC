@@ -1,4 +1,5 @@
 from __future__ import annotations
+import haversine as hs
 from typing import Any
 from haversine import Unit
 from dataclasses import dataclass
