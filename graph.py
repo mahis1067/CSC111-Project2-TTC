@@ -52,6 +52,7 @@ class Step:
     edge_type: str
     line: str
     time: float
+    direction: str
 
 
 @dataclass
@@ -113,6 +114,24 @@ class Path:
             if self.steps[i].line != self.steps[i - 1].line:
                 count += 1
         return count
+
+    def print_instruction(self, graph: TTCGraph) -> None:
+
+        prev_line = None
+        for s in self.steps:
+
+            current_line = s.line
+            last_step = graph.get_vertex_name(s.to_id)
+
+            if prev_line is None:
+                print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
+                print(f"Keep going until {last_step}")
+            elif prev_line != current_line:
+                print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
+                print(f"Keep going until {last_step}")
+
+            prev_line = current_line
+
 
 
 class _Vertex:
@@ -186,6 +205,12 @@ class TTCGraph:
     def __init__(self) -> None:
         self._vertices = {}
 
+    def get_vertex_name(self, id) -> str:
+
+        if id not in self._vertices:
+            raise ValueError
+        return self._vertices[id].name
+
     def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
         """Add a vertex with the given item to this graph.
 
@@ -252,7 +277,7 @@ class TTCGraph:
                                avoid_vertices: set[int],
                                avoid_types: set[str],
                                speeds: dict[str, float]) -> tuple[dict[int, float],
-                                                                  dict[int, tuple[int, str, str, int]]]:
+                                                                  dict[int, tuple[int, str, str, str, int]]]:
         """
         Finds the shortest path from start to all other vertices.
         """
@@ -316,7 +341,7 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge_time)
+                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge.direction, best_edge_time)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
@@ -324,7 +349,7 @@ class TTCGraph:
         return all_times, path
 
     @staticmethod
-    def reconstruct_path(prev: dict[int, tuple[int, str, str, float]], start: int,
+    def reconstruct_path(prev: dict[int, tuple[int, str, str, str, float]], start: int,
                          end: int) -> Path:
         """
         Reconstruct the shortest path, returns as Path
@@ -339,15 +364,15 @@ class TTCGraph:
             if current not in prev:
                 return Path([])
 
-            previous, edge_type, line, edge_time = prev[current]
+            previous, edge_type, line, direction, edge_time = prev[current]
 
-            steps.append(Step(previous, current, edge_type, line, edge_time))
+            steps.append(Step(previous, current, edge_type, line, edge_time, direction))
             current = previous
 
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, float]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, str, float]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
