@@ -1,8 +1,9 @@
-import haversine as hs
 from __future__ import annotations
 from typing import Any
 from haversine import Unit
 from dataclasses import dataclass
+import haversine as hs
+
 
 
 @dataclass
@@ -215,7 +216,7 @@ class TTCGraph:
         """
         Return a set of the neighbours of the given item.
         """
-        if id in self._vertices:
+        if vertex_id in self._vertices:
             v = self._vertices[vertex_id]
             return [(n[0].name, e.direction, e.line) for n in v.neighbours.values() for e in n[1]]
         else:

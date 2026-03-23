@@ -63,7 +63,7 @@ for i in range(5001, 5011):
 
 speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
 
-all_times, prev = graph.find_shortest_path_all(39, {18}, {"lrt"}, speeds)
+all_times, prev = graph.find_shortest_path_all(39, {18}, {"lrt", "streetcar"}, speeds)
 
 start = 39
 destination = 22
