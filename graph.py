@@ -231,6 +231,9 @@ class TTCGraph:
         Finds the shortest path from start to all other vertices.
         """
 
+        normalized_avoid_types = {transit_type.strip().lower() for transit_type in avoid_types}
+        normalized_speeds = {transit_type.strip().lower(): speed for transit_type, speed in speeds.items()}
+
         all_times = {v: float("inf") for v in self._vertices}
         # Sets the default distance of all the vertices to infinity
 
@@ -272,12 +275,16 @@ class TTCGraph:
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
+                    edge_type = edge.edge_type.lower()
 
-                    if edge.edge_type in avoid_types:
+                    if edge_type in normalized_avoid_types:
+                        continue
+
+                    if edge_type not in normalized_speeds:
                         continue
 
                     distance = self.get_distance(current_vertex, neighbour_id)
-                    edge_time = (distance / speeds[edge.edge_type])*60
+                    edge_time = (distance / normalized_speeds[edge_type])*60
 
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
