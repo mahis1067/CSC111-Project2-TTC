@@ -1,3 +1,20 @@
+"""
+CSC111 Winter 2026 Project 2: Main
+
+Instructions (READ THIS FIRST!)
+===============================
+This Python module contains functions to run the entire program.
+The start the project, simply run this file
+
+Copyright and Usage Information
+===============================
+
+This file is provided solely for the personal and private use of Mahi Shah, Iman Imran, Jasmine Bui
+and the TA that marks this project.
+
+This file is Copyright (c) Mahi Shah
+"""
+
 from graph import TTCGraph
 import json
 
@@ -64,8 +81,8 @@ for i in range(5001, 5011):
 
 speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
 
-start = 9
-destination = 64
+start = 18
+destination = 9
 
 all_times, prev = graph.find_shortest_path_all(start, {19}, set(), speeds)
 

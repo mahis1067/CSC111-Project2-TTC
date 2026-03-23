@@ -1,3 +1,20 @@
+"""
+CSC111 Winter 2026 Project 2: Data Cleaning
+
+Instructions (READ THIS FIRST!)
+===============================
+This Python module contains functions which loads the delay data and cleans it
+Do not run this file, nothing will happen
+
+Copyright and Usage Information
+===============================
+
+This file is provided solely for the personal and private use of Mahi Shah, Iman Imran, Jasmine Bui
+and the TA that marks this project.
+
+This file is Copyright (c) Iman Imran
+"""
+
 import csv
 
 
