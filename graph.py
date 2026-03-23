@@ -273,7 +273,7 @@ class TTCGraph:
                 best_edge = None
                 for edge in edges:
 
-                    if edge.edge_type not in avoid_types:
+                    if edge.edge_type in avoid_types:
                         continue
 
                     distance = self.get_distance(current_vertex, neighbour_id)
