@@ -3,6 +3,8 @@ import haversine as hs
 from typing import Any
 from haversine import Unit
 from dataclasses import dataclass
+import haversine as hs
+
 
 
 @dataclass
@@ -194,7 +196,10 @@ class TTCGraph:
         v2 = self._vertices[id2]
 
         if line == "1":
-            d1, d2 = "southbound", "northbound"
+            if 1 <= id1 <= 22 and 1 <= id2 <= 22:
+                d1, d2 = "southbound", "northbound"
+            else:
+                d1, d2 = "northbound", "southbound"
         else:
             d1, d2 = "westbound", "eastbound"
 
@@ -215,7 +220,7 @@ class TTCGraph:
         """
         Return a set of the neighbours of the given item.
         """
-        if id in self._vertices:
+        if vertex_id in self._vertices:
             v = self._vertices[vertex_id]
             return [(n[0].name, e.direction, e.line) for n in v.neighbours.values() for e in n[1]]
         else:
@@ -325,11 +330,14 @@ class TTCGraph:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
         """
+        if start == end:
+            return Path([])
 
         base_path = self.reconstruct_path(prev, start, end)
 
         if not base_path.steps:
-            return Path([])
+            walk_time = (self.get_distance(start, end) / walk_speed) * 60
+            return Path(steps=[], walk_from_id=start, walk_time=walk_time)
 
         new_path = []
         total_time = 0.0
