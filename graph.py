@@ -326,11 +326,14 @@ class TTCGraph:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
         """
+        if start == end:
+            return Path([])
 
         base_path = self.reconstruct_path(prev, start, end)
 
         if not base_path.steps:
-            return Path([])
+            walk_time = (self.get_distance(start, end) / walk_speed) * 60
+            return Path(steps=[], walk_from_id=start, walk_time=walk_time)
 
         new_path = []
         total_time = 0.0
