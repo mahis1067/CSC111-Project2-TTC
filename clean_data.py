@@ -39,10 +39,12 @@ def load_csv(file_name: str) -> list[list]:
                 time_id = i
             elif header[i] == "Min Delay":
                 delay_id = i
+            elif header[i] == "Line":
+                line_id = i
 
         for row in reader:
             rows.append([row[station_id], row[code_id], get_category(row[code_id]),
-                         get_rush_hour_category(row[time_id]), int(row[delay_id])])
+                         get_rush_hour_category(row[time_id]), int(row[delay_id]), row[line_id]])
     return rows
 
 
@@ -53,7 +55,7 @@ def load_xlsx(file_name: str) -> list[list]:
     """
     data = []
     rows = []
-    station_id, code_id, time_id, delay_id = 0, 0, 0, 0
+    station_id, code_id, time_id, delay_id, line_id = 0, 0, 0, 0, 0
     workbook = openpyxl.load_workbook(file_name)
     sheet = workbook.active
 
@@ -70,6 +72,8 @@ def load_xlsx(file_name: str) -> list[list]:
             time_id = i
         elif header[i] == "Min Delay":
             delay_id = i
+        elif header[i] == "Line":
+            line_id = i
 
     for row in data[1:]:
         rows.append([
@@ -77,7 +81,8 @@ def load_xlsx(file_name: str) -> list[list]:
             row[code_id],
             get_category(row[code_id]),
             get_rush_hour_category(str(row[time_id])),
-            int(row[delay_id])
+            int(row[delay_id]),
+            row[line_id]
         ])
 
     return rows
