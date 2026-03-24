@@ -130,6 +130,10 @@ class Path:
                 print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
                 print(f"Keep going until {last_step}")
 
+            # if current_line == 5:
+            #     print("wrong")
+            print(prev_line)
+            print(current_line)
             prev_line = current_line
 
 
@@ -214,7 +218,7 @@ class TTCGraph:
     def get_vertex_name(self, id) -> str:
 
         if id not in self._vertices:
-            raise ValueError
+            return "no vertex"
         return self._vertices[id].name
 
     def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
