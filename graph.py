@@ -18,7 +18,7 @@ Copyright and Usage Information
 This file is provided solely for the personal and private use of Mahi Shah, Iman Imran, Jasmine Bui
 and the TA that marks this project.
 
-This file is Copyright (c) Mahi Shah
+This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
 from __future__ import annotations
@@ -69,6 +69,7 @@ class Path:
 
     steps: list[Step]
     walk_from_id: int | None = None
+    walk_to_id: int | None = None
     walk_time: float = 0.0
 
     def total_time(self) -> float:
@@ -115,23 +116,44 @@ class Path:
                 count += 1
         return count
 
-    def print_instruction(self, graph: TTCGraph) -> None:
+    def print_instruction(self, graph: TTCGraph, walk: bool) -> None:
+
+        if not self.steps:
+            print("No steps found")
+            return
 
         prev_line = None
-        for s in self.steps:
+        prev_step = None
 
+        for i in range(len(self.steps)):
+            s = self.steps[i]
             current_line = s.line
-            last_step = graph.get_vertex_name(s.to_id)
 
-            if prev_line is None:
+            if walk and s.to_id == self.walk_from_id:
+
+                if prev_step is not None:
+                    print(f"Keep going until {graph.get_vertex_name(s.to_id)}")
+
+                if self.walk_to_id is not None:
+                    dest_id = self.walk_to_id
+                else:
+                    dest_id = self.steps[-1].to_id
+
+
+                print(f"Start walking from {graph.get_vertex_name(self.walk_from_id)} until {graph.get_vertex_name(dest_id)}")
+                return
+
+            if prev_step is None:
                 print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
-                print(f"Keep going until {last_step}")
-            elif prev_line != current_line:
+
+            elif current_line != prev_line:
+                print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
                 print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
-                print(f"Keep going until {last_step}")
 
             prev_line = current_line
+            prev_step = s
 
+        print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
 
 
 class _Vertex:
@@ -214,7 +236,7 @@ class TTCGraph:
     def get_vertex_name(self, id) -> str:
 
         if id not in self._vertices:
-            raise ValueError
+            return "no vertex"
         return self._vertices[id].name
 
     def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
@@ -254,7 +276,7 @@ class TTCGraph:
             else:
                 d1, d2 = "northbound", "southbound"
         else:
-            d1, d2 = "westbound", "eastbound"
+            d1, d2 = "eastbound", "westbound"
 
         e1 = _Edge(d1, edge_type, line)
         e2 = _Edge(d2, edge_type, line)
@@ -394,7 +416,7 @@ class TTCGraph:
 
         if base_path is None:
             walk_time = (self.get_distance(start, end) / walk_speed) * 60
-            return Path(steps=[], walk_from_id=start, walk_time=walk_time)
+            return Path(steps=[], walk_from_id=start, walk_to_id=end, walk_time=walk_time)
 
         if not base_path.steps:
             return base_path
@@ -407,7 +429,7 @@ class TTCGraph:
             remaining_time = all_times[end] - all_times[step.to_id]
 
             if walk_time < remaining_time:
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_time=walk_time)
+                return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=walk_time)
 
         return Path(steps=new_path)
 
