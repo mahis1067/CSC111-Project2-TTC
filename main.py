@@ -67,10 +67,11 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                         graph.add_edge(a, b, transit_type, line)
 
 
-
 graph = TTCGraph()
-add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json",
+                 "names/streetcar_names.json")
+add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json",
+              "names/streetcar_names.json")
 
 
 for i in range(110):

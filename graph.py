@@ -28,7 +28,6 @@ from dataclasses import dataclass
 import haversine as hs
 
 
-
 @dataclass
 class Step:
     """
@@ -201,6 +200,11 @@ class TTCGraph:
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
         return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
+
+    def get_all_vertices(self) -> dict:
+        """Return a set of all vertex items in this graph.
+        """
+        return self._vertices
 
     def add_edge(self, id1: Any, id2: Any, edge_type: str, line: str) -> None:
         """Add an edge between the two vertices with the given items in this graph.
