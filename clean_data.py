@@ -19,6 +19,16 @@ import csv
 import openpyxl
 
 
+def load_data(file_name: str) -> list[list]:
+    """
+    Calls a helper function to load data, based on the file type.
+    """
+    if file_name[-5:] == "csv":
+        return load_csv(file_name)
+    else:
+        return load_csv(file_name)
+
+
 def load_csv(file_name: str) -> list[list]:
     """
     Loads a delay CSV file, and returns a list of the rows, where each row is a list, with the following format:
