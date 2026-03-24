@@ -64,8 +64,8 @@ def average_delay(rows: list[list]) -> float:
     """
     total_so_far = 0
     for row in rows:
-        # Add the delay time (rows[5] is the delay time)
-        total_so_far += rows[5]
+        # Add the delay time (row[5] is the delay time)
+        total_so_far += row[5]
 
     return total_so_far / len(rows)
 
@@ -112,9 +112,9 @@ def best_feature(rows: list[list], features: list[str]) -> str:
 
     return best
 
+
 def build_tree(rows: list[list], features: list[str],
                min_size: int = 20, max_depth: int = 4, depth: int = 0) -> DecisionNode:
-
     """
     Recursively builds a DecisionTree from the data in rows, and features
     """
@@ -135,8 +135,8 @@ def build_tree(rows: list[list], features: list[str],
             groups[key] = []
         groups[key].append(row)
 
-    # only split by station if every group has enough data (as according to min_size)
-     if feature == "station":
+        # only split by station if every group has enough data (as according to min_size)
+    if feature == "station":
         if any(len(g) < min_size for g in groups.values()):
             other_features = [f for f in features if f != "station"]
             return build_tree(rows, other_features, min_size, max_depth, depth)
@@ -152,4 +152,3 @@ def build_tree(rows: list[list], features: list[str],
         )
 
     return node
-
