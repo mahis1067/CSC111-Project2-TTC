@@ -432,15 +432,3 @@ class TTCGraph:
                 return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=walk_time)
 
         return Path(steps=new_path)
-
-        for step in base_path.steps:
-            new_path.append(step)
-            total_time += step.time
-
-            remaining_time = all_times[end] - total_time
-            walk_time = (self.get_distance(step.to_id, end)/walk_speed)*60
-
-            if walk_time < remaining_time:
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_time=walk_time)
-
-        return Path(steps=new_path)
