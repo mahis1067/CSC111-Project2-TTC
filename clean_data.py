@@ -41,8 +41,8 @@ def load_csv(file_name: str) -> list[list]:
                 delay_id = i
 
         for row in reader:
-            rows.append([row[station_id], row[code_id], get_category(row[code_id]), is_rush_hour(row[time_id]),
-                         int(row[delay_id])])
+            rows.append([row[station_id], row[code_id], get_category(row[code_id]),
+                         get_rush_hour_category(row[time_id]), int(row[delay_id])])
     return rows
 
 
@@ -76,20 +76,28 @@ def load_xlsx(file_name: str) -> list[list]:
             row[station_id],
             row[code_id],
             get_category(row[code_id]),
-            is_rush_hour(str(row[time_id])),
+            get_rush_hour_category(str(row[time_id])),
             int(row[delay_id])
         ])
 
     return rows
 
 
-def is_rush_hour(time: str) -> bool:
+def get_rush_hour_category(time: str) -> str:
     """
-    Returns whether the given time is in rush hour or not
-    Rush hours are defined by the TTC as 6:00 - 9:00 AM and 3:00 - 7:00 PM
+    Returns what rush hour category the time is in.
+    Rush hours are defined by the TTC as 6:00 - 9:00 AM and 3:00 - 7:00 PM, and other times
+    are considered as off-peak.
     """
     hour = int(time.split(":")[0])
-    return (6 <= hour <= 9) or (15 <= hour <= 19)
+    if 6 <= hour < 9:
+        return "morning_rush"
+    elif 9 <= hour < 16:
+        return "afternoon"
+    elif 16 <= hour < 19:
+        return "evening_rush"
+    else:
+        return "night"
 
 
 def get_category(code: str) -> str:
