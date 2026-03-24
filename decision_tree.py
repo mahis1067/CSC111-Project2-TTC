@@ -34,7 +34,6 @@ weather_multiplier = {
 }
 
 
-@dataclass
 class DecisionNode:
     """
     A node in the DecisionTree
@@ -62,12 +61,12 @@ def average_delay(rows: list[list]) -> float:
     """
     Returns the average delay time for the given rows
     """
-    total_so_far = 0
+    total = 0
+    total_weight = 0
     for row in rows:
-        # Add the delay time (row[5] is the delay time)
-        total_so_far += row[5]
-
-    return total_so_far / len(rows)
+        total += row[5] * row[6]  # delay * weight
+        total_weight += row[6]
+    return total / total_weight
 
 
 def sse(rows: list[list]) -> float:
@@ -76,10 +75,8 @@ def sse(rows: list[list]) -> float:
     """
     avg = average_delay(rows)
     total_so_far = 0
-
     for row in rows:
-        total_so_far += (row[5] - avg) ** 2
-
+        total_so_far += row[6] * (row[5] - avg) ** 2
     return total_so_far
 
 
@@ -124,7 +121,13 @@ def build_tree(rows: list[list], features: list[str],
         leaf.size = len(rows)
         return leaf
 
-    feature = best_feature(rows, features)
+    if depth == 0:
+        available_features = [f for f in features if f != "station"]
+
+    else:
+        available_features = features
+
+    feature = best_feature(rows, available_features)
     i = feature_indexes[feature]
 
     # build the groups based on best feature
@@ -152,3 +155,42 @@ def build_tree(rows: list[list], features: list[str],
         )
 
     return node
+
+
+def predict(node: DecisionNode, data: dict, weather: str) -> float:
+    """ Predict the delay time by traversing the tree.
+    Falls back to weighted average if value not found.
+    """
+    if node.value is not None:
+        return node.value
+
+    feature = node.feature
+    value = data[feature]
+
+    if value in node.children:
+        return predict(node.children[value], data, weather)
+
+    total = sum(child.size for child in node.children.values())
+    weighted_sum = 0
+    for child in node.children.values():
+        weighted_sum += (child.size / total) * predict(child, data, weather)
+    return weighted_sum * weather_multiplier[weather]
+
+
+if __name__ == "__main__":
+    print("")
+    # Test the code
+    rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+    rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
+
+    # test a prediction
+    sample = {
+        "category": "weather",
+        "rush_hour_category": "afternoon",
+        "station": "ST GEORGE STATION"
+    }
+    print("Predicted delay:", predict(tree, sample, "snow"), "min")
+
+
+
