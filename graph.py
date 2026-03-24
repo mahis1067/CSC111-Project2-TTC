@@ -208,6 +208,9 @@ class TTCGraph:
     def get_vertex_obj(self, id: int) -> _Vertex:
         return self._vertices[id]
 
+    def get_all_vertex_obj(self) -> set[_Vertex]:
+        return {i for i in self._vertices.values()}
+
     def get_vertex_name(self, id) -> str:
 
         if id not in self._vertices:
