@@ -18,6 +18,35 @@ This file is Copyright (c) Mahi Shah
 from graph import TTCGraph, Path
 import json
 
+def main():
+    """
+
+    make graph
+    ask user for the following information
+     - start
+     - destination
+     - delay type
+     - delay from
+     - delay to
+     - weather
+     - route preferences (walk or stay inside, allow which vehicles)
+
+    information we collect
+     - time
+
+
+    1. find shortest path, time changing the speed of vehicles, avoiding delay areas
+    2. find shortest path, without delay effect
+
+    run prediction model for time to find time it takes for delay to end around that area
+
+    compare time from route 1. vs delay time ending + route 2
+    give answer to user
+    """
+    ...
+
+
+
 
 def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
     """
