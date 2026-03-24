@@ -69,6 +69,7 @@ class Path:
 
     steps: list[Step]
     walk_from_id: int | None = None
+    walk_to_id: int | None = None
     walk_time: float = 0.0
 
     def total_time(self) -> float:
@@ -131,12 +132,9 @@ class Path:
             if walk and s.to_id == self.walk_from_id:
 
                 if prev_step is not None:
-                    print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
+                    print(f"Keep going until {graph.get_vertex_name(s.to_id)}")
 
-                if i == len(self.steps) - 1:
-                    dest_id = s.to_id
-                else:
-                    dest_id = self.steps[-1].to_id
+                dest_id = self.walk_to_id if self.walk_to_id is not None else self.steps[-1].to_id
 
                 print(f"Start walking from {graph.get_vertex_name(self.walk_from_id)} until {graph.get_vertex_name(dest_id)}")
                 return
@@ -414,7 +412,7 @@ class TTCGraph:
 
         if base_path is None:
             walk_time = (self.get_distance(start, end) / walk_speed) * 60
-            return Path(steps=[], walk_from_id=start, walk_time=walk_time)
+            return Path(steps=[], walk_from_id=start, walk_to_id=end, walk_time=walk_time)
 
         if not base_path.steps:
             return base_path
@@ -427,7 +425,7 @@ class TTCGraph:
             remaining_time = all_times[end] - all_times[step.to_id]
 
             if walk_time < remaining_time:
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_time=walk_time)
+                return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=walk_time)
 
         return Path(steps=new_path)
 
