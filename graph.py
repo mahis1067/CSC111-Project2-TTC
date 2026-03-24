@@ -3,7 +3,7 @@ CSC111 Winter 2026 Project 2: Graph Entities
 
 Instructions (READ THIS FIRST!)
 ===============================
-This Python module contains class and methods for the TTC program
+This  module contains class and methods for the TTC program
  - _Vertex
  - _Edge
  - Step
