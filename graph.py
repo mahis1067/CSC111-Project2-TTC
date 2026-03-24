@@ -18,7 +18,7 @@ Copyright and Usage Information
 This file is provided solely for the personal and private use of Mahi Shah, Iman Imran, Jasmine Bui
 and the TA that marks this project.
 
-This file is Copyright (c) Mahi Shah
+This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
 from __future__ import annotations
