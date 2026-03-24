@@ -45,7 +45,10 @@ def main():
     compare time from route 1. vs delay time ending + route 2
     give answer to user
     """
-    ...
+
+    graph = TTCGraph()
+    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 
 

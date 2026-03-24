@@ -134,7 +134,11 @@ class Path:
                 if prev_step is not None:
                     print(f"Keep going until {graph.get_vertex_name(s.to_id)}")
 
-                dest_id = self.walk_to_id if self.walk_to_id is not None else self.steps[-1].to_id
+                if self.walk_to_id is not None:
+                    dest_id = self.walk_to_id
+                else:
+                    dest_id = self.steps[-1].to_id
+
 
                 print(f"Start walking from {graph.get_vertex_name(self.walk_from_id)} until {graph.get_vertex_name(dest_id)}")
                 return
