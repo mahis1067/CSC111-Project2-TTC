@@ -43,7 +43,7 @@ class Step:
 
     Representation Invariants:
      - self.edge_type in ["subway", "lrt", "streetcar", "walking"]
-     - self.time <= 0.0
+     - self.time >= 0.0
 
     """
 
@@ -157,7 +157,7 @@ class _Vertex:
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
     def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
-        self.id = vertex_id
+        self.vertex_id = vertex_id
         self.name = name
         self.lat = lat
         self.lon = lon
@@ -193,7 +193,7 @@ class TTCGraph:
     A graph mapping all TTC subway and stree car routes.
 
         Representation Invariants:
-            - all(v_id == self._vertices[v_id].id for v_id in self._vertices)
+            - all(v_id == self._vertices[v_id].vertex_id for v_id in self._vertices)
         """
     # Private Instance Attributes:
     #     - _vertices:
@@ -283,7 +283,7 @@ class TTCGraph:
                                avoid_vertices: set[int],
                                avoid_types: set[str],
                                speeds: dict[str, float]) -> tuple[dict[int, float],
-                                                                  dict[int, tuple[int, str, str, str, int]]]:
+                                                                  dict[int, tuple[int, str, str, float, str]]]:
         """
         Finds the shortest path from start to all other vertices.
         """
@@ -347,7 +347,7 @@ class TTCGraph:
 
                 if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
                     all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge.direction, best_edge_time)
+                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge_time, best_edge.direction)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
@@ -355,30 +355,34 @@ class TTCGraph:
         return all_times, path
 
     @staticmethod
-    def reconstruct_path(prev: dict[int, tuple[int, str, str, str, float]], start: int,
-                         end: int) -> Path:
+    def reconstruct_path(prev: dict[int, tuple[int, str, str, float, str]], start: int,
+                         end: int) -> Path | None:
         """
-        Reconstruct the shortest path, returns as Path
+        Reconstruct the shortest path, returns as Path if a path is found, an empty path if the
+        user is already there, and None if no path exists.
         """
-        if end == start or end not in prev:
+
+        if end == start:
             return Path([])
+
+        elif end not in prev:
+            return None
 
         steps = []
         current = end
 
         while current != start:
             if current not in prev:
-                return Path([])
+                return None
 
-            previous, edge_type, line, direction, edge_time = prev[current]
-
+            previous, edge_type, line, edge_time, direction = prev[current]
             steps.append(Step(previous, current, edge_type, line, edge_time, direction))
             current = previous
 
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, str, float]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, float, str]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
@@ -388,12 +392,24 @@ class TTCGraph:
 
         base_path = self.reconstruct_path(prev, start, end)
 
-        if not base_path.steps:
+        if base_path is None:
             walk_time = (self.get_distance(start, end) / walk_speed) * 60
             return Path(steps=[], walk_from_id=start, walk_time=walk_time)
 
+        if not base_path.steps:
+            return base_path
+
         new_path = []
-        total_time = 0.0
+        for step in base_path.steps:
+            new_path.append(step)
+
+            walk_time = (self.get_distance(step.to_id, end) / walk_speed) * 60
+            remaining_time = all_times[end] - all_times[step.to_id]
+
+            if walk_time < remaining_time:
+                return Path(steps=new_path, walk_from_id=step.to_id, walk_time=walk_time)
+
+        return Path(steps=new_path)
 
         for step in base_path.steps:
             new_path.append(step)
