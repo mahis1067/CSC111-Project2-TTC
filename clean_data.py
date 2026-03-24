@@ -17,14 +17,28 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 
 import csv
 import openpyxl
+# import random
+from datetime import datetime
 
 
-def load_csv(file_name: str) -> list[list]:
+def load_data(file_name: str, transportation: str) -> list[list]:
+    """
+    Calls a helper function to load data, based on the file type, where transpotation
+    is the type of public transport the user is on (subway or lrt)
+    """
+    if file_name[-4:] == ".csv":
+        return load_csv(file_name, transportation)
+    else:
+        return load_xlsx(file_name, transportation)
+
+
+def load_csv(file_name: str, transportation: str) -> list[list]:
     """
     Loads a delay CSV file, and returns a list of the rows, where each row is a list, with the following format:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
     """
     rows = []
+    station_id, code_id, time_id, date_id, delay_id = 0, 0, 0, 0, 0
     with open(file_name) as file:
         reader = csv.reader(file)
         header = next(reader)
@@ -39,21 +53,31 @@ def load_csv(file_name: str) -> list[list]:
                 time_id = i
             elif header[i] == "Min Delay":
                 delay_id = i
+            elif header[i] == "Date":
+                date_id = i
 
         for row in reader:
-            rows.append([row[station_id], row[code_id], get_category(row[code_id]), is_rush_hour(row[time_id]),
-                         int(row[delay_id])])
+            rows.append([
+                row[station_id],
+                row[code_id],
+                get_category(row[code_id]),
+                get_rush_hour_category(row[time_id]),
+                transportation,
+                int(row[delay_id]),
+                get_weight(row[date_id])
+            ])
+
     return rows
 
 
-def load_xlsx(file_name: str) -> list[list]:
+def load_xlsx(file_name: str, transportation: str) -> list[list]:
     """
     Loads a delay XLSX file, and returns a list of rows, where each row is in the following format:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
     """
     data = []
     rows = []
-    station_id, code_id, time_id, delay_id = 0, 0, 0, 0
+    station_id, code_id, time_id, delay_id, date_id = 0, 0, 0, 0, 0
     workbook = openpyxl.load_workbook(file_name)
     sheet = workbook.active
 
@@ -70,26 +94,52 @@ def load_xlsx(file_name: str) -> list[list]:
             time_id = i
         elif header[i] == "Min Delay":
             delay_id = i
+        elif header[i] == "Date":
+            date_id = i
 
     for row in data[1:]:
         rows.append([
             row[station_id],
             row[code_id],
             get_category(row[code_id]),
-            is_rush_hour(str(row[time_id])),
-            int(row[delay_id])
+            get_rush_hour_category(str(row[time_id])),
+            transportation,
+            int(float(str(row[delay_id]))),
+            get_weight(row[date_id])
+
         ])
 
     return rows
 
 
-def is_rush_hour(time: str) -> bool:
+def get_rush_hour_category(time: str) -> str:
     """
-    Returns whether the given time is in rush hour or not
-    Rush hours are defined by the TTC as 6:00 - 9:00 AM and 3:00 - 7:00 PM
+    Returns what rush hour category the time is in.
+    Rush hours are defined by the TTC as 6:00 - 9:00 AM and 3:00 - 7:00 PM, and other times
+    are considered as off-peak.
     """
     hour = int(time.split(":")[0])
-    return (6 <= hour <= 9) or (15 <= hour <= 19)
+    if 6 <= hour < 9:
+        return "morning_rush"
+    elif 9 <= hour < 16:
+        return "afternoon"
+    elif 16 <= hour < 19:
+        return "evening_rush"
+    else:
+        return "night"
+
+
+def get_weight(date_str) -> float:
+    """
+    Returns a weight based on how recent the date is.
+    More recent dates get higher weight.
+    """
+    if isinstance(date_str, str):
+        date = datetime.strptime(date_str, "%Y-%m-%d")
+    else:
+        date = date_str  # already a datetime object
+    years_ago = (datetime.today() - date).days / 365
+    return 1 / (1 + years_ago)
 
 
 def get_category(code: str) -> str:
@@ -101,6 +151,14 @@ def get_category(code: str) -> str:
     # Mechanical Issues
     if prefix in ("ET", "EU", "EX", "PT", "PU", "PX"):
         return "mechanical"
+
+    # Police at station
+    elif code in ("MTPOL", "SUPOL", "SXPOL"):
+        return "police"
+
+    # Trespasser on tracks
+    elif code in ("SUUT", "SXUEG"):
+        return "trespasser"
 
     # Emergency Alarm Activated
     elif code in ("STEAS", "SUEAS", "SXEAS"):
@@ -144,3 +202,19 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}
+
+
+# def split_data(rows: list[list], train_ratio: float = 0.8) -> tuple[list, list]:
+#     """
+#     Shuffles the rows and splits them to create a training and test dataset.
+#     By default, the ratio of training to test rows are 80% to 20%
+#     """
+#
+#     data_copy = rows.copy()
+#     random.shuffle(data_copy)
+#     split_index = int(len(data_copy) * train_ratio)
+#     training = data_copy[:split_index]
+#     testing = data_copy[split_index:]
+#     return training, testing
+
+
