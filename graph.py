@@ -50,9 +50,9 @@ class Step:
     from_id: int
     to_id: int
     edge_type: str
-    line: str
+    line: str | None
     time: float
-    direction: str
+    direction: str | None
 
 
 @dataclass
@@ -68,9 +68,9 @@ class Path:
     """
 
     steps: list[Step]
-    walk_from_id: int | None = None
-    walk_to_id: int | None = None
-    walk_time: float = 0.0
+    # walk_from_id: int | None = None
+    # walk_to_id: int | None = None
+    # walk_time: float = 0.0
 
     def total_time(self) -> float:
         """
@@ -433,14 +433,13 @@ class TTCGraph:
 
         return Path(steps=new_path)
 
-        for step in base_path.steps:
-            new_path.append(step)
-            total_time += step.time
+    def making_walking_path(self, start_id: int, end_id: int) -> Path:
 
-            remaining_time = all_times[end] - total_time
-            walk_time = (self.get_distance(step.to_id, end)/walk_speed)*60
+        distance = self.get_distance(start_id, end_id)
+        total_time = (distance/5)*60
 
-            if walk_time < remaining_time:
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_time=walk_time)
+        step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
 
-        return Path(steps=new_path)
+        return Path([step])
+
+
