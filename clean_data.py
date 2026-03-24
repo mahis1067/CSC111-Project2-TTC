@@ -16,9 +16,10 @@ This file is Copyright (c) Iman Imran
 """
 
 import csv
+import openpyxl
 
 
-def load_data(file_name: str) -> list[list]:
+def load_csv(file_name: str) -> list[list]:
     """
     Loads a delay CSV file, and returns a list of the rows, where each row is a list, with the following format:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
@@ -42,6 +43,43 @@ def load_data(file_name: str) -> list[list]:
         for row in reader:
             rows.append([row[station_id], row[code_id], get_category(row[code_id]), is_rush_hour(row[time_id]),
                          int(row[delay_id])])
+    return rows
+
+
+def load_xlsx(file_name: str) -> list[list]:
+    """
+    Loads a delay XLSX file, and returns a list of rows, where each row is in the following format:
+    [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
+    """
+    data = []
+    rows = []
+    station_id, code_id, time_id, delay_id = 0, 0, 0, 0
+    workbook = openpyxl.load_workbook(file_name)
+    sheet = workbook.active
+
+    for row in sheet:
+        data.append([cell.value for cell in row])
+
+    header = data[0]
+    for i in range(len(header)):
+        if header[i] == "Station":
+            station_id = i
+        elif header[i] == "Code":
+            code_id = i
+        elif header[i] == "Time":
+            time_id = i
+        elif header[i] == "Min Delay":
+            delay_id = i
+
+    for row in data[1:]:
+        rows.append([
+            row[station_id],
+            row[code_id],
+            get_category(row[code_id]),
+            is_rush_hour(str(row[time_id])),
+            int(row[delay_id])
+        ])
+
     return rows
 
 
