@@ -17,25 +17,27 @@ This file is Copyright (c) Iman Imran
 
 import csv
 import openpyxl
+import random
 
 
-def load_data(file_name: str) -> list[list]:
+def load_data(file_name: str, transportation: str) -> list[list]:
     """
-    Calls a helper function to load data, based on the file type.
+    Calls a helper function to load data, based on the file type, where transpotation
+    is the type of public transport the user is on (subway or lrt)
     """
     if file_name[-4:] == ".csv":
-        return load_csv(file_name)
+        return load_csv(file_name, transportation)
     else:
-        return load_xlsx(file_name)
+        return load_xlsx(file_name, transportation)
 
 
-def load_csv(file_name: str) -> list[list]:
+def load_csv(file_name: str, transportation: str) -> list[list]:
     """
     Loads a delay CSV file, and returns a list of the rows, where each row is a list, with the following format:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
     """
     rows = []
-    station_id, code_id, time_id, delay_id, line_id = 0, 0, 0, 0, 0
+    station_id, code_id, time_id, delay_id = 0, 0, 0, 0
     with open(file_name) as file:
         reader = csv.reader(file)
         header = next(reader)
@@ -55,18 +57,18 @@ def load_csv(file_name: str) -> list[list]:
 
         for row in reader:
             rows.append([row[station_id], row[code_id], get_category(row[code_id]),
-                         get_rush_hour_category(row[time_id]), row[line_id], int(row[delay_id])])
+                         get_rush_hour_category(row[time_id]), transportation, int(row[delay_id])])
     return rows
 
 
-def load_xlsx(file_name: str) -> list[list]:
+def load_xlsx(file_name: str, transportation: str) -> list[list]:
     """
     Loads a delay XLSX file, and returns a list of rows, where each row is in the following format:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
     """
     data = []
     rows = []
-    station_id, code_id, time_id, delay_id, line_id = 0, 0, 0, 0, 0
+    station_id, code_id, time_id, delay_id = 0, 0, 0, 0
     workbook = openpyxl.load_workbook(file_name)
     sheet = workbook.active
 
@@ -92,8 +94,8 @@ def load_xlsx(file_name: str) -> list[list]:
             row[code_id],
             get_category(row[code_id]),
             get_rush_hour_category(str(row[time_id])),
-            row[line_id],
-            int(row[delay_id])
+            transportation,
+            int(float(str(row[delay_id])))  # safe cast for xlsx
         ])
 
     return rows
@@ -168,3 +170,19 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}
+
+
+def split_data(rows: list[list], train_ratio: float = 0.8) -> tuple[list, list]:
+    """
+    Shuffles the rows and splits them to create a training and test dataset.
+    By default, the ratio of training to test rows are 80% to 20%
+    """
+
+    data_copy = rows.copy()
+    random.shuffle(data_copy)
+    split_index = int(len(data_copy) * train_ratio)
+    training = data_copy[:split_index]
+    testing = data_copy[split_index:]
+    return training, testing
+
+
