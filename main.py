@@ -34,6 +34,8 @@ def main():
     information we collect
      - time
 
+     three paths for walking
+
 
     1. find shortest path, time changing the speed of vehicles, avoiding delay areas
     2. find shortest path, without delay effect
