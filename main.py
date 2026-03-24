@@ -1,55 +1,70 @@
+"""
+CSC111 Winter 2026 Project 2: Main
 
-from graph import TTCGraph
+Instructions (READ THIS FIRST!)
+===============================
+This Python module contains functions to run the entire program.
+The start the project, simply run this file
+
+Copyright and Usage Information
+===============================
+
+This file is provided solely for the personal and private use of Mahi Shah, Iman Imran, Jasmine Bui
+and the TA that marks this project.
+
+This file is Copyright (c) Mahi Shah
+"""
+
+from graph import TTCGraph, Path
 import json
 
+
 def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
+    """
+    Adds all vertices to a TTCGraph from three json files for subways, lrts and streetcars
+    """
 
     for file in [subway_file, lrt_file, streetcar_file]:
         with open(file, "r") as s:
             data = json.load(s)
 
             for vertex_group in data.get('vertices', []):
-                graph.add_vertex(vertex_group['id'],
-                                    vertex_group['name'],
-                                    vertex_group['lat'],
-                                    vertex_group['lon'])
-
+                graph.add_vertex(vertex_group['id'], vertex_group['name'], vertex_group['lat'], vertex_group['lon'])
 
 
 def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
 
+    """
+    Adds all edges to a TTCgraph from three json files for subways, lrts and streetcars
+    """
+
     for file in [subway_file, lrt_file, streetcar_file]:
         if file == subway_file:
-            type = "subway"
+            transit_type = "subway"
         elif file == lrt_file:
-            type = "lrt"
+            transit_type = "lrt"
         else:
-            type = "streetcar"
+            transit_type = "streetcar"
 
         with open(file, "r") as s:
             data = json.load(s)
-            print(type)
 
             for edge_group in data.get('edges', []):
                 for line, stops in edge_group.items():
 
-                    prev = None
+                    expanded_stops = []
 
                     for item in stops:
                         if isinstance(item, list):
-                            for i in range(item[0], item[1]-1):
-                                print(i)
-                                print(i+1)
-                                distance = graph.get_distance(i, i+1)
-                                graph.add_edge(i, i+1, type, distance, line)
+                            expanded_stops.extend(range(item[0], item[1]+1))
                         else:
-                            if prev is not None:
-                                print(prev)
-                                print(item)
-                                distance = graph.get_distance(prev, item)
-                                graph.add_edge(prev, item, type, distance, line)
+                            expanded_stops.append(item)
 
-                            prev = item
+                    for i in range(len(expanded_stops) - 1):
+                        a = expanded_stops[i]
+                        b = expanded_stops[i + 1]
+
+                        graph.add_edge(a, b, transit_type, line)
 
 
 
@@ -57,6 +72,41 @@ graph = TTCGraph()
 add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
+
 for i in range(110):
     print(f"{i} : {graph.get_neighbours_names(i)}")
 
+for i in range(5001, 5011):
+    print(f"{i} : {graph.get_neighbours_names(i)}")
+
+speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
+
+# while True:
+#     start = int(input("Start of the shortest route found: "))
+#     destination = int(input("Destination: "))
+#     avoid_vertex = set()
+#     avoid_edge = set()
+#
+#     all_times, prev = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds)
+#
+#     normal_path = graph.reconstruct_path(prev, start, destination)
+#     normal_path.print_instruction(graph)
+#     walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
+#     walk_path.print_instruction(graph)
+#
+#     print("NORMAL PATH")
+#     print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     print(f"Lines used: {normal_path.lines_used()}")
+#     print(f"Number of transfers: {normal_path.num_transfers()}")
+#     print(f"Total time: {normal_path.total_time()}")
+#
+#     print("-------------")
+#     print("WALKING PATH")
+#     print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     print(f"Lines used: {walk_path.lines_used()}")
+#     print(f"Number of transfers: {walk_path.num_transfers()}")
+#     print(f"Total time: {walk_path.total_time()}")
+#     print(f"Start walking from: {walk_path.walk_from_id}")
+#     print(f"Walking time: {walk_path.walk_time}")
+#
+#
