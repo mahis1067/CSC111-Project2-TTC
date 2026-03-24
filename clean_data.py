@@ -23,10 +23,10 @@ def load_data(file_name: str) -> list[list]:
     """
     Calls a helper function to load data, based on the file type.
     """
-    if file_name[-5:] == "csv":
+    if file_name[-4:] == ".csv":
         return load_csv(file_name)
     else:
-        return load_csv(file_name)
+        return load_xlsx(file_name)
 
 
 def load_csv(file_name: str) -> list[list]:
@@ -35,6 +35,7 @@ def load_csv(file_name: str) -> list[list]:
     [station: str, code: str, category: str, is_rush_hour: bool, delay: int]
     """
     rows = []
+    station_id, code_id, time_id, delay_id, line_id = 0, 0, 0, 0, 0
     with open(file_name) as file:
         reader = csv.reader(file)
         header = next(reader)
@@ -54,7 +55,7 @@ def load_csv(file_name: str) -> list[list]:
 
         for row in reader:
             rows.append([row[station_id], row[code_id], get_category(row[code_id]),
-                         get_rush_hour_category(row[time_id]), int(row[delay_id]), row[line_id]])
+                         get_rush_hour_category(row[time_id]), row[line_id], int(row[delay_id])])
     return rows
 
 
@@ -91,8 +92,8 @@ def load_xlsx(file_name: str) -> list[list]:
             row[code_id],
             get_category(row[code_id]),
             get_rush_hour_category(str(row[time_id])),
-            int(row[delay_id]),
-            row[line_id]
+            row[line_id],
+            int(row[delay_id])
         ])
 
     return rows
@@ -163,7 +164,7 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         if key not in totals:
             totals[key] = 0
             counts[key] = 0
-        totals[key] += row[4]  # min_delay
+        totals[key] += row[5]  # min_delay
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}
