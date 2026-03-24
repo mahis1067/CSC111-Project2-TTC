@@ -56,9 +56,9 @@ def main():
     rush_hour = _is_rush_hour_current()
 
     if rush_hour:
-        speeds = {"subway": 20, "lrt": 5, "streetcar": 5}
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
-        speeds = {"subway": 30, "lrt": 10, "streetcar": 10}
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
 
     current_station = 1
     destination_station = 1
@@ -153,7 +153,7 @@ for i in range(110):
 for i in range(5001, 5011):
     print(f"{i} : {graph.get_neighbours_names(i)}")
 
-speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
+speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 
 while True:
     start = int(input("Start of the shortest route found: "))
@@ -185,5 +185,4 @@ while True:
     # print(f"Total time: {walk_path.total_time()}")
     # print(f"Start walking from: {walk_path.walk_from_id}")
     # print(f"Walking time: {walk_path.walk_time}")
-
 

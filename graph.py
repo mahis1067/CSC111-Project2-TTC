@@ -68,9 +68,9 @@ class Path:
     """
 
     steps: list[Step]
-    # walk_from_id: int | None = None
-    # walk_to_id: int | None = None
-    # walk_time: float = 0.0
+    walk_from_id: int | None = None
+    walk_to_id: int | None = None
+    walk_time: float = 0.0
 
     def total_time(self) -> float:
         """
@@ -102,7 +102,7 @@ class Path:
         """
         lines = []
         for step in self.steps:
-            if not lines or lines[-1] != step.line:
+            if step.line is not None and (not lines or lines[-1] != step.line):
                 lines.append(step.line)
         return lines
 
@@ -129,7 +129,11 @@ class Path:
             s = self.steps[i]
             current_line = s.line
 
-            if walk and s.to_id == self.walk_from_id:
+            if s.edge_type == "walking":
+                print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
+                continue
+
+            if walk and self.walk_from_id is not None and s.to_id == self.walk_from_id:
 
                 if prev_step is not None:
                     print(f"Keep going until {graph.get_vertex_name(s.to_id)}")
@@ -152,6 +156,9 @@ class Path:
 
             prev_line = current_line
             prev_step = s
+
+        if prev_step is None:
+            return
 
         print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
 
@@ -196,15 +203,15 @@ class _Edge:
             - direction: direction of the connection
 
         Representation Invariants:
-            - self.edge_type in ["subway", "lrt", "streetcar"]
-            - self.direction in ["northbound", "southbound", "eastbound", "westbound"]
+            - self.edge_type in ["subway", "lrt", "streetcar", "walking"]
+            - self.direction in ["northbound", "southbound", "eastbound", "westbound", None]
         """
 
     edge_type: str
-    line: str
-    direction: str
+    line: str | None
+    direction: str | None
 
-    def __init__(self, direction: str, edge_type: str, line: str) -> None:
+    def __init__(self, direction: str | None, edge_type: str, line: str | None) -> None:
         self.edge_type = edge_type
         self.line = line
         self.direction = direction
@@ -270,7 +277,9 @@ class TTCGraph:
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
 
-        if line == "1":
+        if edge_type == "walking":
+            d1, d2 = None, None
+        elif line == "1":
             if 1 <= id1 <= 22 and 1 <= id2 <= 22:
                 d1, d2 = "southbound", "northbound"
             else:
@@ -305,7 +314,7 @@ class TTCGraph:
                                avoid_vertices: set[int],
                                avoid_types: set[str],
                                speeds: dict[str, float]) -> tuple[dict[int, float],
-                                                                  dict[int, tuple[int, str, str, float, str]]]:
+                                                                  dict[int, tuple[int, str, str | None, float, str | None]]]:
         """
         Finds the shortest path from start to all other vertices.
         """
@@ -356,7 +365,8 @@ class TTCGraph:
                         continue
 
                     distance = self.get_distance(current_vertex, neighbour_id)
-                    edge_time = (distance / speeds[edge.edge_type])*60
+                    speed = speeds.get(edge.edge_type, 5.0)
+                    edge_time = (distance / speed)*60
 
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
@@ -377,7 +387,7 @@ class TTCGraph:
         return all_times, path
 
     @staticmethod
-    def reconstruct_path(prev: dict[int, tuple[int, str, str, float, str]], start: int,
+    def reconstruct_path(prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
                          end: int) -> Path | None:
         """
         Reconstruct the shortest path, returns as Path if a path is found, an empty path if the
@@ -404,7 +414,7 @@ class TTCGraph:
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str, float, str]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int, end: int,
                               all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
@@ -415,8 +425,7 @@ class TTCGraph:
         base_path = self.reconstruct_path(prev, start, end)
 
         if base_path is None:
-            walk_time = (self.get_distance(start, end) / walk_speed) * 60
-            return Path(steps=[], walk_from_id=start, walk_to_id=end, walk_time=walk_time)
+            return self.making_walking_path(start, end, walk_speed)
 
         if not base_path.steps:
             return base_path
@@ -429,17 +438,17 @@ class TTCGraph:
             remaining_time = all_times[end] - all_times[step.to_id]
 
             if walk_time < remaining_time:
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=walk_time)
+                new_path.append(Step(from_id=step.to_id, to_id=end, direction=None, edge_type="walking",
+                                     line=None, time=walk_time))
+                return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=0.0)
 
         return Path(steps=new_path)
 
-    def making_walking_path(self, start_id: int, end_id: int) -> Path:
+    def making_walking_path(self, start_id: int, end_id: int, walk_speed: float = 5.0) -> Path:
 
         distance = self.get_distance(start_id, end_id)
-        total_time = (distance/5)*60
+        total_time = (distance/walk_speed)*60
 
         step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
 
         return Path([step])
-
-
