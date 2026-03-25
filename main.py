@@ -53,7 +53,7 @@ def main():
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
-    rush_hour = _is_rush_hour_current()
+    rush_hour = get_current_hour_category()
 
     if rush_hour:
         speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
@@ -83,10 +83,10 @@ def main():
 
 
 
-def _is_rush_hour_current() -> bool:
+def get_current_hour_category() -> str:
 
     current_time = datetime.now().strftime("%H:%M")
-    return clean_data.is_rush_hour(current_time)
+    return clean_data.get_rush_hour_category(current_time)
 
 
 
