@@ -119,7 +119,7 @@ class Path:
     def print_instruction(self, graph: TTCGraph, walk: bool) -> None:
 
         if not self.steps:
-            print("No steps found")
+            print("No alternate path found")
             return
 
         prev_line = None
@@ -398,14 +398,14 @@ class TTCGraph:
             return Path([])
 
         elif end not in prev:
-            return None
+            return Path([])
 
         steps = []
         current = end
 
         while current != start:
             if current not in prev:
-                return None
+                return Path([])
 
             previous, edge_type, line, edge_time, direction = prev[current]
             steps.append(Step(previous, current, edge_type, line, edge_time, direction))
