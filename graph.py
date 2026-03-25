@@ -323,6 +323,17 @@ class TTCGraph:
         all_times[start] = 0.0
         # Distance from start to start is 0
 
+        if start in avoid_vertices:
+            nearest = self.get_nearest_non_avoided(start, avoid_vertices) #call for walking
+            if nearest is None:
+                return all_times, path
+
+            walk_time = (self.get_distance(start, nearest) / speeds.get("walking", 5.0)) * 60
+            all_times[nearest] = walk_time
+            path[nearest] = (start, "walking", None, walk_time, None)
+            visited.add(start)
+            unvisited.remove(start)
+
         while unvisited:
             # Find the unvisited vertex with the shortest travel time
             current_vertex = None
