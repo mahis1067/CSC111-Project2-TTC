@@ -16,7 +16,10 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
 from graph import TTCGraph, Path
+from datetime import datetime
 import json
+import clean_data
+
 
 def main():
     """
@@ -49,6 +52,42 @@ def main():
     graph = TTCGraph()
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+
+    rush_hour = _is_rush_hour_current()
+
+    if rush_hour:
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
+    else:
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+
+    current_station = 1
+    destination_station = 1
+
+    avoid_vertex = set()
+    avoid_edge = set()
+
+    _, prev_NoDelay = graph.find_shortest_path_all(start, set(), set(), speeds)
+    _, prev_Delay = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds)
+
+    NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, destination)
+    Delay_path = graph.reconstruct_path(prev_Delay, start, destination)
+    DelayWalk_path = graph.reconstruct_path_walk(prev_Delay, start, destination)
+    JustWalk_path = graph.making_walking_path(current_station, destination, speeds["walking"])
+
+    # delay_time = get from decision tree
+
+    # wait_for_delay_time = delay_time + NoDelay_path.total_time()
+    alternate_path_time = Delay_path.total_time()
+    alternate_path_walk__time = DelayWalk_path.total_time()
+    just_walking_time = JustWalk_path.total_time()
+
+
+
+def _is_rush_hour_current() -> bool:
+
+    current_time = datetime.now().strftime("%H:%M")
+    return clean_data.is_rush_hour(current_time)
+
 
 
 
@@ -115,7 +154,7 @@ for i in range(110):
 for i in range(5001, 5011):
     print(f"{i} : {graph.get_neighbours_names(i)}")
 
-speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0}
+speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 
 while True:
     start = int(input("Start of the shortest route found: "))
@@ -128,10 +167,19 @@ while True:
     normal_path = graph.reconstruct_path(prev, start, destination)
     # print(normal_path.steps)
     normal_path.print_instruction(graph, False)
+    print(f"Total Time: {round(normal_path.total_time())} min")
+    print("======================================================")
     print("PATH WITH WALKING")
     walk_path = graph.reconstruct_path_walk(prev, start, destination, all_times)
     # print(walk_path.steps)
     walk_path.print_instruction(graph, True)
+    print(f"Total Time: {round(walk_path.total_time())} min")
+    print("======================================================")
+    print("PATH ONLY WALKING")
+    only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
+    only_walk_path.print_instruction(graph, True)
+    print(f"Total Time: {round(only_walk_path.total_time())} min")
+    print("======================================================")
 #
     # print("NORMAL PATH")
     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
@@ -147,5 +195,4 @@ while True:
     # print(f"Total time: {walk_path.total_time()}")
     # print(f"Start walking from: {walk_path.walk_from_id}")
     # print(f"Walking time: {walk_path.walk_time}")
-
 
