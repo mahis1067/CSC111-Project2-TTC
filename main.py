@@ -159,8 +159,19 @@ speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 while True:
     start = int(input("Start of the shortest route found: "))
     destination = int(input("Destination: "))
+
     avoid_vertex = set()
-    avoid_edge = {"streetcar"}
+    avoid_edge = set()
+    v = None
+
+    while v != 999:
+        v = int(input("Enter vertex id (Enter 999 to stop): "))
+        avoid_vertex.add(v)
+
+    v = None
+    while v != "STOP":
+        v = input("Enter edge to avoid (Enter STOP to stop): ")
+        avoid_vertex.add(v)
 
     all_times, prev = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds)
     print("NORMAL PATH NO WALKING")
