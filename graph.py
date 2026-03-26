@@ -40,10 +40,13 @@ class Step:
      - edge_type: the method of transport
      - line: line number
      - time: Time in which that step takes in minutes
+     - direction: Direction in which the step is going in, walking steps have no direction
 
     Representation Invariants:
      - self.edge_type in ["subway", "lrt", "streetcar", "walking"]
      - self.time >= 0.0
+     - if self.direction is not None self.direction in ["northbound", "southbound", "westbound", "eastbound"]
+     - self.line in [1,2,4,5,6,501,503,504,505,506,507,508,509,510,511,512]
 
     """
 
@@ -64,6 +67,10 @@ class Path:
      - steps: list of all Steps
      - walk_from_id: the id in which the route should start walking
      - walk_to_id: the id in which the route should walk until
+     - walk_time: the total time for walking in the path
+
+     Representation Invariants:
+      - self.walk_time >= 0.0
 
     """
 
@@ -75,9 +82,6 @@ class Path:
     def total_time(self) -> float:
         """
         Calculates the total time of the Path in minutes
-
-        Preconditions:
-         - self.steps is not None
         """
         return sum(step.time for step in self.steps) + self.walk_time
 
@@ -116,7 +120,13 @@ class Path:
                 count += 1
         return count
 
-    def print_instruction(self, graph: TTCGraph, walk: bool) -> None:
+    def print_instruction(self, graph: TTCGraph) -> None:
+        """
+        Print the user instructions for the given path.
+        If the edge type is walking, print a step specifying the start walking
+        If the path is start, print starting at ___
+        If the user gets of a subway or switches line, its specified in instructions aswell
+        """
         if not self.steps:
             print("No path found")
             return
@@ -228,20 +238,30 @@ class TTCGraph:
         self._vertices = {}
 
     def get_vertex_obj(self, id: int) -> _Vertex:
+        """
+        Return the vertex objects of the given id in the graph
+        """
         return self._vertices[id]
 
     def get_all_vertex_obj(self) -> set[_Vertex]:
+        """
+        Returns a set of all vertex objects in the graph
+        """
+
         return {i for i in self._vertices.values()}
 
     def get_vertex_name(self, id) -> str:
+        """
+        Returns the name of the vertex from given id
+        """
 
         if id not in self._vertices:
             return "no vertex"
         return self._vertices[id].name
 
     def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
-        """Add a vertex with the given item to this graph.
-
+        """
+        Add a vertex with the given item to this graph.
         The new vertex is not adjacent to any other vertices.
         """
         self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon)
@@ -256,9 +276,10 @@ class TTCGraph:
         return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
 
     def add_edge(self, id1: Any, id2: Any, edge_type: str, line: str) -> None:
-        """Add an edge between the two vertices with the given items in this graph.
+        """Add an edge between the two vertices with the given items in this graph. Include direction,
+        line and edge type
 
-        Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
+        Raise a ValueError if id1 or id2 do not appear as vertices in this graph.
 
         Preconditions:
             - item1 != item2
@@ -324,7 +345,7 @@ class TTCGraph:
         # Distance from start to start is 0
 
         if start in avoid_vertices:
-            nearest = self.get_nearest_non_avoided(start, avoid_vertices) #call for walking
+            nearest = self.get_nearest_non_avoided(start, avoid_vertices) # Call for walking
             if nearest is None:
                 return all_times, path
 
@@ -350,28 +371,29 @@ class TTCGraph:
             current_v_obj = self._vertices[current_vertex]
             for neighbour_id, (_, edges) in current_v_obj.neighbours.items():
 
-                # path with walking (walk to its neighbours) if station is delayed
+                # Path with walking (walk to its neighbours) if station is delayed
                 if allow_bypass and neighbour_id in avoid_vertices:
                     delayed_station = self._vertices[neighbour_id]
                     for next_id in delayed_station.neighbours:
-                        #making sure we dont walk back to same station or another delayed one
+
+                        # Making sure we don't walk back to same station or another delayed one
                         if next_id == current_vertex or next_id in avoid_vertices:
                             continue
 
                         dist = self.get_distance(current_vertex, next_id)
                         walk_time = (dist / speeds.get("walking", 5.0)) * 60
 
-                        # updating if its faster than current route
+                        # Updating if it's faster than current route
                         if all_times[current_vertex] + walk_time < all_times[next_id]:
                             all_times[next_id] = all_times[current_vertex] + walk_time
                             path[next_id] = (current_vertex, "walking", None, walk_time, None)
                     continue
 
-                # normal logic using the ttc
+                # Normal logic using the ttc
                 if neighbour_id in avoid_vertices or neighbour_id in visited:
                     continue
 
-                #finding fastest way to get to destination
+                # Finding fastest way to get to destination
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
@@ -397,6 +419,9 @@ class TTCGraph:
         return all_times, path
 
     def check_vertex_in_graph(self, id) -> bool:
+        """
+        Returns True if the given vertex is in the graph.
+        """
         if id in self._vertices:
             return True
         return False
@@ -460,6 +485,9 @@ class TTCGraph:
         return Path(steps=new_path)
 
     def making_walking_path(self, start_id: int, end_id: int, walk_speed: float = 5.0) -> Path:
+        """
+        Returns a path with one step if the user were to only walk from their start id to end id
+        """
 
         distance = self.get_distance(start_id, end_id)
         total_time = (distance/walk_speed)*60
@@ -551,7 +579,7 @@ class TTCGraph:
             walk_in = self.making_walking_path(nearest, destination, speeds["walking"])
             actual_dest = nearest
 
-        # find shortest path between adjusted start and destination
+        # find the shortest path between adjusted start and destination
         all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds)
         transit_path = self.reconstruct_path_walk(prev, actual_start, actual_dest, all_times, speeds["walking"])
 

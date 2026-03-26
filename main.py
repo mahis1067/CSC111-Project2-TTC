@@ -189,7 +189,7 @@ def testing() -> None:
     if not normal_path.steps:
         print("No route is available that only uses the subway.")
     else:
-        normal_path.print_instruction(graph, False)
+        normal_path.print_instruction(graph)
         print(f"Total Time: {round(normal_path.total_time())} min")
 
     print("======================================================")
@@ -197,19 +197,19 @@ def testing() -> None:
     _, prev_with_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=True)
     print("PATH WITH WALKING")
     smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-    smart_path.print_instruction(graph, True)
+    smart_path.print_instruction(graph)
     print(f"Total Time: {round(smart_path.total_time())} min")
 
     print("======================================================")
 
     only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
     print("PATH ONLY WALKING")
-    only_walk_path.print_instruction(graph, True)
+    only_walk_path.print_instruction(graph)
     print(f"Total Time: {round(only_walk_path.total_time())} min")
 
-# while True:
-#     con = input("Next?")
-#     testing()
+while True:
+    con = input("Next?")
+    testing()
 
 
 graph = TTCGraph()
@@ -251,7 +251,7 @@ while True:
         if not normal_path.steps:
             print("No route is available that only uses the subway.")
         else:
-            normal_path.print_instruction(graph, False)
+            normal_path.print_instruction(graph)
             print(f"Total Time: {round(normal_path.total_time())} min")
 
         print("======================================================")
@@ -259,14 +259,14 @@ while True:
         _, prev_with_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=True)
         print("PATH WITH WALKING")
         smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-        smart_path.print_instruction(graph, True)
+        smart_path.print_instruction(graph)
         print(f"Total Time: {round(smart_path.total_time())} min")
 
         print("======================================================")
 
         only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
         print("PATH ONLY WALKING")
-        only_walk_path.print_instruction(graph, True)
+        only_walk_path.print_instruction(graph)
         print(f"Total Time: {round(only_walk_path.total_time())} min")
 
 #
