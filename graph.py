@@ -396,6 +396,11 @@ class TTCGraph:
 
         return all_times, path
 
+    def check_vertex_in_graph(self, id) -> bool:
+        if id in self._vertices:
+            return True
+        return False
+
     @staticmethod
     def reconstruct_path(prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
                          end: int) -> Path | None:

@@ -19,6 +19,7 @@ from graph import TTCGraph, Path
 from datetime import datetime
 import json
 import clean_data
+import random #testing
 
 
 def main():
@@ -112,6 +113,7 @@ def get_current_hour_category() -> str:
     return clean_data.get_rush_hour_category(current_time)
 
 
+
 def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
     """
     Adds all vertices to a TTCGraph from three json files for subways, lrts and streetcars
@@ -159,6 +161,55 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
                         graph.add_edge(a, b, transit_type, line)
 
+def testing() -> None:
+
+    graph = TTCGraph()
+    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+
+    all_ids = [i for i in range(110) if i != 44] + [i for i in range(5001, 5011)]
+    all_edge_types = ["subway", "streetcar","lrt"]
+
+    start = random.choice(all_ids)
+    destination = random.choice(all_ids)
+    avoid_vertex = {random.choice(all_ids) for _ in range(random.randint(0, 10))}
+    avoid_vertex_names = {graph.get_vertex_name(id) for id in avoid_vertex}
+    avoid_edge = {random.choice(all_edge_types) for _ in range(random.randint(0, 4))}
+    speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+
+    print(f"Start: {graph.get_vertex_name(start)}")
+    print(f"Destination: {graph.get_vertex_name(destination)}")
+    print(f"Avoid: {avoid_vertex_names}")
+    print(f"Avoid: {avoid_edge}")
+
+    _, prev_no_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=False)
+    print("NORMAL PATH NO WALKING")
+
+    normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
+    if not normal_path.steps:
+        print("No route is available that only uses the subway.")
+    else:
+        normal_path.print_instruction(graph, False)
+        print(f"Total Time: {round(normal_path.total_time())} min")
+
+    print("======================================================")
+
+    _, prev_with_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=True)
+    print("PATH WITH WALKING")
+    smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
+    smart_path.print_instruction(graph, True)
+    print(f"Total Time: {round(smart_path.total_time())} min")
+
+    print("======================================================")
+
+    only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
+    print("PATH ONLY WALKING")
+    only_walk_path.print_instruction(graph, True)
+    print(f"Total Time: {round(only_walk_path.total_time())} min")
+
+# while True:
+#     con = input("Next?")
+#     testing()
 
 
 graph = TTCGraph()
