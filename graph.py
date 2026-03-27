@@ -326,7 +326,7 @@ class TTCGraph:
 
     def find_shortest_path_all(self, start: int,
                                avoid_vertices: set[int],
-                               avoid_types: set[str],
+                               avoid_lines: set[str],
                                speeds: dict[str, float],
                                allow_bypass: bool = True) -> tuple[dict[int, float],
     dict[int, tuple[int, str, str | None, float, str | None]]]:
@@ -397,7 +397,7 @@ class TTCGraph:
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
-                    if edge.edge_type in avoid_types:
+                    if edge.line in avoid_lines:
                         continue
                     distance = self.get_distance(current_vertex, neighbour_id)
                     speed = speeds.get(edge.edge_type, 5.0)

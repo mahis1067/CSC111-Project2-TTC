@@ -168,21 +168,21 @@ def testing() -> None:
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
     all_ids = [i for i in range(110) if i != 44] + [i for i in range(5001, 5011)]
-    all_edge_types = ["subway", "streetcar","lrt"]
+    all_edge_lines = ["1", "2", "4", "5", "6", "501", "501", "504A", "504B", "505", "506", "507", "508", "509", "510", "511", "512"]
 
     start = random.choice(all_ids)
     destination = random.choice(all_ids)
     avoid_vertex = {random.choice(all_ids) for _ in range(random.randint(0, 10))}
     avoid_vertex_names = {graph.get_vertex_name(id) for id in avoid_vertex}
-    avoid_edge = {random.choice(all_edge_types) for _ in range(random.randint(0, 4))}
+    avoid_line = {random.choice(all_edge_lines) for _ in range(random.randint(0, 4))}
     speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 
     print(f"Start: {graph.get_vertex_name(start)}")
     print(f"Destination: {graph.get_vertex_name(destination)}")
     print(f"Avoid: {avoid_vertex_names}")
-    print(f"Avoid: {avoid_edge}")
+    print(f"Avoid: {avoid_line}")
 
-    _, prev_no_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=False)
+    _, prev_no_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_line, speeds, allow_bypass=False)
     print("NORMAL PATH NO WALKING")
 
     normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
@@ -194,7 +194,7 @@ def testing() -> None:
 
     print("======================================================")
 
-    _, prev_with_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=True)
+    _, prev_with_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_line, speeds, allow_bypass=True)
     print("PATH WITH WALKING")
     smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
     smart_path.print_instruction(graph)
@@ -207,9 +207,9 @@ def testing() -> None:
     only_walk_path.print_instruction(graph)
     print(f"Total Time: {round(only_walk_path.total_time())} min")
 
-while True:
-    con = input("Next?")
-    testing()
+# while True:
+#     con = input("Next?")
+#     testing()
 
 
 graph = TTCGraph()
@@ -242,7 +242,7 @@ while True:
 
     v = None
     while v != "STOP":
-        v = input("Enter edge to avoid (Enter STOP to stop): ")
+        v = input("Enter line to avoid (Enter STOP to stop): ")
         avoid_edge.add(v)
 
         _, prev_no_walk = graph.find_shortest_path_all(start, avoid_vertex, avoid_edge, speeds, allow_bypass=False)
