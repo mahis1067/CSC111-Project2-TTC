@@ -79,6 +79,25 @@ class Path:
     walk_to_id: int | None = None
     walk_time: float = 0.0
 
+    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[_Vertex]:
+        ids = ()
+        for s in self.steps:
+            ids += (graph.get_vertex_obj(s.from_id))
+
+        return ids
+
+    def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
+        lat = []
+        lon = []
+
+        for s in self.steps:
+            lat += graph.get_vertex_coordinates(s.from_id)[0]
+            lon += graph.get_vertex_coordinates(s.from_id)[1]
+
+        return {"lats": lat, "lons": lon}
+
+
+
     def total_time(self) -> float:
         """
         Calculates the total time of the Path in minutes
@@ -248,6 +267,10 @@ class TTCGraph:
         """
 
         return {i for i in self._vertices.values()}
+
+    def get_vertex_coordinates(self, id) -> tuple[float, float]:
+        v = self._vertices[id]
+        return (v.lat, v.lon)
 
     def get_vertex_name(self, id) -> str:
         """

@@ -235,90 +235,90 @@ def testing() -> None:
     only_walk_path.print_instruction(graph)
     print(f"Total Time: {round(only_walk_path.total_time())} min")
 
-while True:
-    con = input("Next?")
-    testing()
-
-
+# while True:
+#     con = input("Next?")
+#     testing()
+#
+#
 graph = TTCGraph()
 add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
-for i in range(71):
-    print(f"{graph.get_vertex_name(i)}: {graph.get_neighbours_names(i)}")
-
-for i in range(110):
-    print(f"{i} : {graph.get_neighbours_names(i)}")
-
-for i in range(5001, 5011):
-    print(f"{i} : {graph.get_neighbours_names(i)}")
-
-speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
-
-while True:
-    start = int(input("Start of the shortest route found: "))
-    destination = int(input("Destination: "))
-
-    avoid_line = set()
-    avoid_edge = set()
-    v = None
-
-    while v != "STOP":
-        v = input("Enter delayed edge start station id (or STOP): ")
-        if v != "STOP":
-            from_id = int(v)
-            to_id = int(input("Enter delayed edge end station id: "))
-            line = input("Enter affected line on that edge: ")
-            edge_obj = graph.get_edge_obj(from_id, to_id, line)
-            if edge_obj is None:
-                print("That edge does not exist. Skipping.")
-            else:
-                avoid_edge.add((from_id, to_id, line))
-
-    v = None
-    while v != "STOP":
-        v = input("Enter line to avoid (Enter STOP to stop): ")
-        if v != "STOP":
-            avoid_line.add(v)
-
-        _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
-                                                       avoid_edges=avoid_edge)
-        print("NORMAL PATH NO WALKING")
-        normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
-        if not normal_path.steps:
-            print("No route is available that only uses the subway.")
-        else:
-            normal_path.print_instruction(graph)
-            print(f"Total Time: {round(normal_path.total_time())} min")
-
-        print("======================================================")
-
-        _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
-                                                         avoid_edges=avoid_edge)
-        print("PATH WITH WALKING")
-        smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-        smart_path.print_instruction(graph)
-        print(f"Total Time: {round(smart_path.total_time())} min")
-
-        print("======================================================")
-
-        only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
-        print("PATH ONLY WALKING")
-        only_walk_path.print_instruction(graph)
-        print(f"Total Time: {round(only_walk_path.total_time())} min")
-
+# for i in range(71):
+#     print(f"{graph.get_vertex_name(i)}: {graph.get_neighbours_names(i)}")
 #
-    # print("NORMAL PATH")
-    # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
-    # print(f"Lines used: {normal_path.lines_used()}")
-    # print(f"Number of transfers: {normal_path.num_transfers()}")
-    # print(f"Total time: {normal_path.total_time()}")
-    #
-    # print("-------------")
-    # print("WALKING PATH")
-    # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
-    # print(f"Lines used: {walk_path.lines_used()}")
-    # print(f"Number of transfers: {walk_path.num_transfers()}")
-    # print(f"Total time: {walk_path.total_time()}")
-    # print(f"Start walking from: {walk_path.walk_from_id}")
-    # print(f"Walking time: {walk_path.walk_time}")
+# for i in range(110):
+#     print(f"{i} : {graph.get_neighbours_names(i)}")
+#
+# for i in range(5001, 5011):
+#     print(f"{i} : {graph.get_neighbours_names(i)}")
+#
+# speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+#
+# while True:
+#     start = int(input("Start of the shortest route found: "))
+#     destination = int(input("Destination: "))
+#
+#     avoid_line = set()
+#     avoid_edge = set()
+#     v = None
+#
+#     while v != "STOP":
+#         v = input("Enter delayed edge start station id (or STOP): ")
+#         if v != "STOP":
+#             from_id = int(v)
+#             to_id = int(input("Enter delayed edge end station id: "))
+#             line = input("Enter affected line on that edge: ")
+#             edge_obj = graph.get_edge_obj(from_id, to_id, line)
+#             if edge_obj is None:
+#                 print("That edge does not exist. Skipping.")
+#             else:
+#                 avoid_edge.add((from_id, to_id, line))
+#
+#     v = None
+#     while v != "STOP":
+#         v = input("Enter line to avoid (Enter STOP to stop): ")
+#         if v != "STOP":
+#             avoid_line.add(v)
+#
+#         _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
+#                                                        avoid_edges=avoid_edge)
+#         print("NORMAL PATH NO WALKING")
+#         normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
+#         if not normal_path.steps:
+#             print("No route is available that only uses the subway.")
+#         else:
+#             normal_path.print_instruction(graph)
+#             print(f"Total Time: {round(normal_path.total_time())} min")
+#
+#         print("======================================================")
+#
+#         _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
+#                                                          avoid_edges=avoid_edge)
+#         print("PATH WITH WALKING")
+#         smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
+#         smart_path.print_instruction(graph)
+#         print(f"Total Time: {round(smart_path.total_time())} min")
+#
+#         print("======================================================")
+#
+#         only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
+#         print("PATH ONLY WALKING")
+#         only_walk_path.print_instruction(graph)
+#         print(f"Total Time: {round(only_walk_path.total_time())} min")
+#
+# #
+#     # print("NORMAL PATH")
+#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     # print(f"Lines used: {normal_path.lines_used()}")
+#     # print(f"Number of transfers: {normal_path.num_transfers()}")
+#     # print(f"Total time: {normal_path.total_time()}")
+#     #
+#     # print("-------------")
+#     # print("WALKING PATH")
+#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     # print(f"Lines used: {walk_path.lines_used()}")
+#     # print(f"Number of transfers: {walk_path.num_transfers()}")
+#     # print(f"Total time: {walk_path.total_time()}")
+#     # print(f"Start walking from: {walk_path.walk_from_id}")
+#     # print(f"Walking time: {walk_path.walk_time}")
