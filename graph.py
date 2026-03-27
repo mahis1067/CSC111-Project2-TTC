@@ -328,13 +328,15 @@ class TTCGraph:
                                avoid_lines: set[str],
                                speeds: dict[str, float],
                                allow_bypass: bool = True,
-                               avoid_line_vertex: dict[int, set[str]]) -> tuple[dict[int, float],
+                               avoid_line_vertex: dict[int, set[str]] | None = None) -> tuple[dict[int, float],
     dict[int, tuple[int, str, str | None, float, str | None]]]:
 
         """
         Finds the shortest path from start to all other vertices.
         Allows for only using the ttc, or walking (if allow_bypass = True)
         """
+
+        avoid_line_vertex = avoid_line_vertex or {}
 
         all_times = {v: float("inf") for v in self._vertices}
         # Sets the default distance of all the vertices to infinity
@@ -343,17 +345,6 @@ class TTCGraph:
         unvisited = set(self._vertices.keys())
         all_times[start] = 0.0
         # Distance from start to start is 0
-
-        if start in avoid_line_vertex:
-            nearest = self.get_nearest_non_avoided(start, avoid_line_vertex) # Call for walking
-            if nearest is None:
-                return all_times, path
-
-            walk_time = (self.get_distance(start, nearest) / speeds.get("walking", 5.0)) * 60
-            all_times[nearest] = walk_time
-            path[nearest] = (start, "walking", None, walk_time, None)
-            visited.add(start)
-            unvisited.remove(start)
 
         while unvisited:
             # Find the unvisited vertex with the shortest travel time
@@ -371,33 +362,21 @@ class TTCGraph:
             current_v_obj = self._vertices[current_vertex]
             for neighbour_id, (_, edges) in current_v_obj.neighbours.items():
 
-                # Path with walking (walk to its neighbours) if station is delayed
-                if allow_bypass and neighbour_id in avoid_vertices:
-                    delayed_station = self._vertices[neighbour_id]
-                    for next_id in delayed_station.neighbours:
-
-                        # Making sure we don't walk back to same station or another delayed one
-                        if next_id == current_vertex or next_id in avoid_vertices:
-                            continue
-
-                        dist = self.get_distance(current_vertex, next_id)
-                        walk_time = (dist / speeds.get("walking", 5.0)) * 60
-
-                        # Updating if it's faster than current route
-                        if all_times[current_vertex] + walk_time < all_times[next_id]:
-                            all_times[next_id] = all_times[current_vertex] + walk_time
-                            path[next_id] = (current_vertex, "walking", None, walk_time, None)
-                    continue
-
-                # Normal logic using the ttc
-                if neighbour_id in avoid_vertices or neighbour_id in visited:
+                # Skip neighbour if already done.
+                if neighbour_id in visited:
                     continue
 
                 # Finding fastest way to get to destination
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
-                    if edge.line in avoid_lines:
+                    current_blocked_lines = avoid_line_vertex.get(current_vertex, set())
+                    neighbour_blocked_lines = avoid_line_vertex.get(neighbour_id, set())
+                    blocked_by_vertex_delay = (
+                        edge.line in current_blocked_lines or edge.line in neighbour_blocked_lines
+                    )
+
+                    if edge.line in avoid_lines or blocked_by_vertex_delay:
                         continue
                     distance = self.get_distance(current_vertex, neighbour_id)
                     speed = speeds.get(edge.edge_type, 5.0)
@@ -412,6 +391,14 @@ class TTCGraph:
                         path[neighbour_id] = (current_vertex, best_edge.edge_type,
                                               best_edge.line, best_edge_time,
                                               best_edge.direction)
+
+                # If no transit line is available for this connection, optionally walk.
+                if allow_bypass and best_edge is None:
+                    distance = self.get_distance(current_vertex, neighbour_id)
+                    walk_time = (distance / speeds.get("walking", 5.0)) * 60
+                    if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
+                        all_times[neighbour_id] = all_times[current_vertex] + walk_time
+                        path[neighbour_id] = (current_vertex, "walking", None, walk_time, None)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
@@ -498,7 +485,8 @@ class TTCGraph:
 
     def get_nearest_non_avoided(self, station_id: int, avoid_line_vertex: dict[int, set[str]]) -> int | None:
         """
-        Returns the id of the nearest neighbour of station_id that is not in avoid_stations.
+        Returns the id of the nearest neighbour of station_id where at least one line can still be
+        used at the neighbour station.
         Returns None if no such neighbour exists.
 
         >>> g = TTCGraph()
@@ -507,9 +495,9 @@ class TTCGraph:
         >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
         >>> g.add_edge(1, 2, 'subway', '1')
         >>> g.add_edge(2, 3, 'subway', '1')
-        >>> g.get_nearest_non_avoided(2, {3})
+        >>> g.get_nearest_non_avoided(2, {3: {'1'}})
         1
-        >>> g.get_nearest_non_avoided(2, {1, 3}) is None
+        >>> g.get_nearest_non_avoided(2, {1: {'1'}, 3: {'1'}}) is None
         True
         """
         vertex = self.get_vertex_obj(station_id)
@@ -518,7 +506,7 @@ class TTCGraph:
 
         for neighbour_id, neighbour_obj in vertex.neighbours.items():
             for edge in neighbour_obj[1]:
-                if edge.line not in avoid_line_vertex[neighbour_id]:
+                if edge.line not in avoid_line_vertex.get(neighbour_id, set()):
                     dist = self.get_distance(station_id, neighbour_id)
                     if dist < best_dist:
                         best_dist = dist
@@ -596,4 +584,3 @@ class TTCGraph:
             full_steps += walk_in.steps
 
         return Path(full_steps)
-
