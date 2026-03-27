@@ -328,13 +328,28 @@ class TTCGraph:
                                avoid_vertices: set[int],
                                avoid_lines: set[str],
                                speeds: dict[str, float],
-                               allow_bypass: bool = True) -> tuple[dict[int, float],
+                               allow_bypass: bool = True,
+                               avoid_vertex_lines: dict[int, set[str]] | None = None) -> tuple[dict[int, float],
     dict[int, tuple[int, str, str | None, float, str | None]]]:
 
         """
         Finds the shortest path from start to all other vertices.
         Allows for only using the ttc, or walking (if allow_bypass = True)
+        Optional avoid_vertex_lines blocks only specific line(s) at specific stations.
+        This allows routes to still use the same station on other lines.
         """
+
+        if avoid_vertex_lines is None:
+            avoid_vertex_lines = {}
+
+        def _edge_is_blocked(from_id: int, to_id: int, line: str | None) -> bool:
+            """Return whether a transit edge should be skipped due to delay filters."""
+            if line is None:
+                return False
+            if line in avoid_lines:
+                return True
+            return (line in avoid_vertex_lines.get(from_id, set())
+                    or line in avoid_vertex_lines.get(to_id, set()))
 
         all_times = {v: float("inf") for v in self._vertices}
         # Sets the default distance of all the vertices to infinity
@@ -397,7 +412,7 @@ class TTCGraph:
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
-                    if edge.line in avoid_lines:
+                    if _edge_is_blocked(current_vertex, neighbour_id, edge.line):
                         continue
                     distance = self.get_distance(current_vertex, neighbour_id)
                     speed = speeds.get(edge.edge_type, 5.0)
@@ -526,13 +541,15 @@ class TTCGraph:
         return best_id
 
     def plan_route(self, start: int, destination: int, avoid_stations: set[int],
-                   avoid_types: set[str], speeds: dict[str, float]) -> Path | None:
+                   avoid_types: set[str], speeds: dict[str, float],
+                   avoid_station_lines: dict[int, set[str]] | None = None) -> Path | None:
         """
         Plans a full route from start to destination, automatically handling avoided stations
         by walking around them. Covers three cases:
          - avoided start: walks to nearest non-avoided neighbour, then takes transit
          - avoided destination: takes transit to nearest non-avoided neighbour, then walks
          - avoided middle stations: Dijkstra skips them, walking fills the gap if needed
+         - avoid_station_lines: blocks only selected delayed lines at selected stations
 
         Returns None if no route can be found.
 
@@ -580,7 +597,8 @@ class TTCGraph:
             actual_dest = nearest
 
         # find the shortest path between adjusted start and destination
-        all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds)
+        all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds,
+                                                      avoid_vertex_lines=avoid_station_lines)
         transit_path = self.reconstruct_path_walk(prev, actual_start, actual_dest, all_times, speeds["walking"])
 
         if transit_path is None:
@@ -595,4 +613,3 @@ class TTCGraph:
             full_steps += walk_in.steps
 
         return Path(full_steps)
-
