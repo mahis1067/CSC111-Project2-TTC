@@ -184,8 +184,11 @@ def testing() -> None:
     start = random.choice(all_ids)
     destination = random.choice(all_ids)
     avoid_line = {random.choice(all_edge_lines) for _ in range(random.randint(0, 4))}
-    avoid_vertex_line = {line: {random.choice(all_ids) for _ in range(random.randint(0, 3))}
-                         for line in avoid_line}
+    avoid_vertex_line: dict[int, set[str]] = {}
+    for _ in range(random.randint(0, 8)):
+        vertex = random.choice(all_ids)
+        lines_at_vertex = {random.choice(tuple(avoid_line))} if avoid_line else set()
+        avoid_vertex_line[vertex] = lines_at_vertex
     speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 
     print(f"Start: {graph.get_vertex_name(start)}")
@@ -194,7 +197,7 @@ def testing() -> None:
     print(f"Avoid: {avoid_line}")
 
     _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
-                                                   avoid_vertex_lines=avoid_vertex_line)
+                                                   avoid_line_vertex=avoid_vertex_line)
     print("NORMAL PATH NO WALKING")
 
     normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
@@ -207,7 +210,7 @@ def testing() -> None:
     print("======================================================")
 
     _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
-                                                     avoid_vertex_lines=avoid_vertex_line)
+                                                     avoid_line_vertex=avoid_vertex_line)
     print("PATH WITH WALKING")
     smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
     smart_path.print_instruction(graph)
@@ -260,7 +263,7 @@ while True:
         avoid_edge.add(v)
 
         _, prev_no_walk = graph.find_shortest_path_all(start, avoid_edge, speeds, allow_bypass=False,
-                                                       avoid_vertex_lines=avoid_vertex_line)
+                                                       avoid_line_vertex=avoid_vertex_line)
         print("NORMAL PATH NO WALKING")
         normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
         if not normal_path.steps:
@@ -272,7 +275,7 @@ while True:
         print("======================================================")
 
         _, prev_with_walk = graph.find_shortest_path_all(start, avoid_edge, speeds, allow_bypass=True,
-                                                         avoid_vertex_lines=avoid_vertex_line)
+                                                         avoid_line_vertex=avoid_vertex_line)
         print("PATH WITH WALKING")
         smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
         smart_path.print_instruction(graph)
