@@ -185,6 +185,7 @@ def testing() -> None:
     destination = random.choice(all_ids)
     avoid_line = {random.choice(all_edge_lines) for _ in range(random.randint(0, 4))}
     avoid_edge: set[tuple[int, int, str | None]] = set()
+
     for _ in range(random.randint(0, 8)):
         from_id = random.choice(all_ids)
         neighbour_ids = list(graph.get_vertex_obj(from_id).neighbours.keys())
@@ -232,9 +233,9 @@ def testing() -> None:
     only_walk_path.print_instruction(graph)
     print(f"Total Time: {round(only_walk_path.total_time())} min")
 
-# while True:
-#     con = input("Next?")
-#     testing()
+while True:
+    con = input("Next?")
+    testing()
 
 
 graph = TTCGraph()

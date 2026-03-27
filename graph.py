@@ -146,13 +146,12 @@ class Path:
                 continue
 
             # first step
-            if prev_step is None:
+            elif prev_step is None and just_finished_walking:
+                print(f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
+
+            elif prev_step is None:
                 print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
 
-            # get back on ttc after walking
-            elif just_finished_walking:
-                print(f"At {graph.get_vertex_name(s.from_id)}, get on the {s.line} {s.edge_type} going {s.direction}")
-                just_finished_walking = False
 
             # transfering between lines
             elif current_line != prev_line:
