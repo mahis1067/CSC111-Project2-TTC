@@ -160,8 +160,8 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         showlegend=False
     )
 
-    fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
-    fig.update_yaxes(showgrid=False, zeroline=False, visible=False)
+    # fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
+    # fig.update_yaxes(showgrid=False, zeroline=False, visible=False)
 
     return fig
 
