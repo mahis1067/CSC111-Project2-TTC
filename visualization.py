@@ -145,8 +145,8 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         mode='markers',
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
-        customdata=[v.id for v in vertices],
-        hoverinfo="text",
+        customdata=[v.vertex_id for v in vertices],
+        # hoverinfo="text",
         name='Stations'
     ))
 
@@ -156,12 +156,11 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             scaleratio=0.65,
         ),
         plot_bgcolor='white',
-        clickmode='event+select',
         showlegend=False
     )
 
-    # fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
-    # fig.update_yaxes(showgrid=False, zeroline=False, visible=False)
+    fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
+    fig.update_yaxes(showgrid=False, zeroline=False, visible=False)
 
     return fig
 
@@ -202,7 +201,7 @@ figure1 = visualize_graph(main.graph)
 station = main.graph.get_all_vertices()
 
 app.layout = html.Div([
-    dcc.Store(id="click-data", data=[]),
+    dcc.Store(id="all-data", data={}),
     html.Button("Reset", id="reset-btn"),
     html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
     html.Div(className='row', children=[
@@ -214,26 +213,30 @@ app.layout = html.Div([
             html.Label(['To: '], style={'font-weight': 'bold'}),
             dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(children=[
-        html.Label(["Stations with delay:"])]),
-    html.Div(id="delay-stn", style={'border': '1px solid black', 'padding': '10px', 'margin-top': '10px'}, children=[
-        "Click on the stations to select"
-    ]),
+    html.Div(className='row', children=[
+        html.Div(children=[
+            html.Label(['Delay from: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+                         id='start-dl')], style=dict(width='50%')),
+        html.Div(children=[
+            html.Label(['To: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+                         id='end-dl')], style=dict(width='50%'))], style=dict(display='flex')),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Weather:']),
             dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Line:']),
-            dcc.Dropdown(options=["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"], id="line")],
+            dcc.Dropdown(options=["Line 1", "Line 2", "Line 4", "Line 5", "Line 6"], id="line")],
             style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Type:']),
             dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
                          id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
+    html.Button("Submit", id="submit-btn"),
     html.Div(id="display-area", children=[
         dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)]),
-    html.Button("Submit", id="submit-btn"),
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
@@ -264,7 +267,8 @@ app.layout = html.Div([
     dash.Output('display-area', 'children'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
-    dash.Output('delay-stn', 'children'),
+    dash.Output('start-dl', 'value'),
+    dash.Output('end-dl', 'value'),
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
@@ -274,5 +278,5 @@ app.layout = html.Div([
 )
 def ui_update(n_clicks):
     """Update the UI"""
-    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None,
-            ["Click on the stations to select"], None, None, None)
+    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None, None, None,
+            None, None, None)
