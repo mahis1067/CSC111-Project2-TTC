@@ -250,6 +250,11 @@ class TTCGraph:
 
         return {i for i in self._vertices.values()}
 
+    def get_all_vertices(self) -> dict:
+        """Return a set of all vertex items in this graph.
+        """
+        return self._vertices
+
     def get_vertex_name(self, id) -> str:
         """
         Returns the name of the vertex from given id
