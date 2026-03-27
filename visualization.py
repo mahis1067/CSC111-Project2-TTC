@@ -14,6 +14,10 @@ and the TA that marks this project.
 
 This file is Copyright (c) Jasmine Bui
 """
+"""
+CSC111 Winter 2026 Project 2: Visualizaiton
+
+Instructions (READ THIS FIRST!)
 
 import dash
 import main
@@ -76,40 +80,40 @@ def get_all_edges(vertices: set) -> tuple:
     return edge_sub, edge_lrt, edge_st
 
 
-def get_path(vertices: dict, path: Path) -> tuple:
-    """Get the edges used in a path and the starting and ending station."""
-
-    start_end = []
-    edge = {"lats": [], "lons": []}
-    for i in range(len(path.steps)):
-        s = vertices[path.steps[i].from_id]
-        e = vertices[path.steps[i].to_id]
-
-        if i == 0:
-            start_end.append(s)
-        elif i == len(path.steps) - 1:
-            start_end.append(e)
-
-        # Start coord
-        edge["lats"].append(s.lat)
-        edge["lons"].append(s.lon)
-
-        # End coord
-        edge["lats"].append(e.lat)
-        edge["lons"].append(e.lon)
-
-        # Break
-        edge["lats"].append(None)
-        edge["lons"].append(None)
-
-    return start_end, edge
+# def get_path(vertices: dict, path: Path) -> tuple:
+#     """Get the edges used in a path and the starting and ending station."""
+#
+#     start_end = []
+#     edge = {"lats": [], "lons": []}
+#     for i in range(len(path.steps)):
+#         s = vertices[path.steps[i].from_id]
+#         e = vertices[path.steps[i].to_id]
+#
+#         if i == 0:
+#             start_end.append(s)
+#         elif i == len(path.steps) - 1:
+#             start_end.append(e)
+#
+#         # Start coord
+#         edge["lats"].append(s.lat)
+#         edge["lons"].append(s.lon)
+#
+#         # End coord
+#         edge["lats"].append(e.lat)
+#         edge["lons"].append(e.lon)
+#
+#         # Break
+#         edge["lats"].append(None)
+#         edge["lons"].append(None)
+#
+#     return start_end, edge
 
 
 def visualize_graph(graph: TTCGraph) -> go.Figure:
     """Use plotly to visualize the TTC network, proportitionally to a station's longtitude and
     lattitude."""
 
-    vertices = set(graph.get_all_vertices().values())
+    vertices = graph.get_all_vertex_obj()
     edge_sub, edge_lrt, edge_st = get_all_edges(vertices)
 
     # Draw all the edges
@@ -146,7 +150,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
         customdata=[v.vertex_id for v in vertices],
-        # hoverinfo="text",
+        hoverinfo="text",
         name='Stations'
     ))
 
@@ -156,6 +160,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             scaleratio=0.65,
         ),
         plot_bgcolor='white',
+        clickmode='event+select',
         showlegend=False
     )
 
@@ -170,8 +175,8 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
 
     fig = go.Figure(fig1)
     fig.update_traces(hoverinfo='skip')
-    vertices = graph.get_all_vertices()
-    stations, edge = get_path(vertices, path)
+    vertices = graph.get_all_vertex_obj()
+    stations, edge = path.get_all_vertex_in_path(), path.get_edge_latlon()
 
     fig.add_trace(go.Scatter(
         x=edge["lons"],
@@ -198,45 +203,41 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
 
 
 figure1 = visualize_graph(main.graph)
-station = main.graph.get_all_vertices()
+station = main.graph.get_all_vertex_obj()
 
 app.layout = html.Div([
-    dcc.Store(id="all-data", data={}),
+    dcc.Store(id="click-data", data=[]),
     html.Button("Reset", id="reset-btn"),
     html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['From: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='start')], style=dict(width='50%')),
         html.Div(children=[
             html.Label(['To: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(className='row', children=[
-        html.Div(children=[
-            html.Label(['Delay from: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
-                         id='start-dl')], style=dict(width='50%')),
-        html.Div(children=[
-            html.Label(['To: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
-                         id='end-dl')], style=dict(width='50%'))], style=dict(display='flex')),
+    html.Div(children=[
+        html.Label(["Stations with delay:"])]),
+    html.Div(id="delay-stn", style={'border': '1px solid black', 'padding': '10px', 'margin-top': '10px'}, children=[
+        "Click on the stations to select"
+    ]),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Weather:']),
             dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Line:']),
-            dcc.Dropdown(options=["Line 1", "Line 2", "Line 4", "Line 5", "Line 6"], id="line")],
+            dcc.Dropdown(options=["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"], id="line")],
             style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Type:']),
             dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
                          id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
-    html.Button("Submit", id="submit-btn"),
     html.Div(id="display-area", children=[
         dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)]),
+    html.Button("Submit", id="submit-btn"),
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
@@ -263,20 +264,19 @@ app.layout = html.Div([
 
 
 @app.callback(
-    # dash.Output('click-data', 'data'),
+    dash.Output('click-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
-    dash.Output('start-dl', 'value'),
-    dash.Output('end-dl', 'value'),
+    dash.Output('delay-stn', 'children'),
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
-    # dash.Input('graph', 'clickData'),
+    dash.Input('graph', 'clickData'),
     prevent_initial_call=True
 )
 def ui_update(n_clicks):
     """Update the UI"""
-    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None, None, None,
-            None, None, None)
+    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None,
+            ["Click on the stations to select"], None, None, None)
