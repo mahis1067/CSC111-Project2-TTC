@@ -217,6 +217,7 @@ add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json",
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json",
               "names/streetcar_names.json")
 
+# I just added this so it doesn't run everytime I import main to get the graph
 if __name__ == "__main__":
     for i in range(71):
         print(f"{graph.get_vertex_name(i)}: {graph.get_neighbours_names(i)}")
