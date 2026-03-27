@@ -155,6 +155,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             scaleratio=0.65,
         ),
         plot_bgcolor='white',
+        clickmode='event+select',
         showlegend=False
     )
 
@@ -164,45 +165,31 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
     return fig
 
 
-def highlight_path(graph: TTCGraph, fig1: go.Figure, normal_path: Path, walking_path: Path) -> go.Figure:
+def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
     fig.update_traces(hoverinfo='skip')
     vertices = graph.get_all_vertices()
-    normal_stations, normal_edge = get_path(vertices, normal_path)
-    walking_edge = get_path(vertices, walking_path)[1]
+    stations, edge = get_path(vertices, path)
 
-    fig.update_layout()
-
-    if not [i.to_id for i in walking_path.steps] == [i.to_id for i in normal_path.steps]:
-        fig.add_trace(go.Scatter(
-            x=walking_edge["lons"],
-            y=walking_edge["lats"],
-            mode='markers+lines',
-            marker=dict(size=15, color='red'),
-            line=dict(width=9, color='yellow'),
-            text=f"Estimated time: {walking_path.total_time()}",
-            hoverinfo='text',
-            name="Walking Path"
-        ))
     fig.add_trace(go.Scatter(
-        x=normal_edge["lons"],
-        y=normal_edge["lats"],
+        x=edge["lons"],
+        y=edge["lats"],
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
-        text=f"Estimated time: {normal_path.total_time()}",
+        text=f"Estimated time: {round(path.total_time(), 2)}",
         hoverinfo='text',
-        name="Optimal Path"
+        name="Path"
     ))
 
     fig.add_trace(go.Scatter(
-        x=[v.lon for v in normal_stations],
-        y=[v.lat for v in normal_stations],
+        x=[v.lon for v in stations],
+        y=[v.lat for v in stations],
         mode='markers',
         marker=dict(size=15, color='white', line=dict(width=4, color='red')),
-        text=[v.name for v in normal_stations],
+        text=[v.name for v in stations],
         hoverinfo="text",
         name='Stations'
     ))
@@ -210,9 +197,34 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, normal_path: Path, walking_
     return fig
 
 
+fig = visualize_graph(main.graph)
+
+
 app.layout = html.Div([
-    html.H1(children="TTC Delay Predictor"),
+    html.H1(children="TTC Delay Predictor", style={}),
+    dcc.Store(id="click-store", data=[]),
+    dcc.Dropdown(options=["clear", "rain", "snow"], value="clear", id="weather"),
+    html.Div(id="weather-dd"),
     html.Div(id="display-area", children=[
-        dcc.Graph(id="graph", style={'height': '90vh'}, figure=visualize_graph(main.graph))
+        dcc.Graph(id="graph", style={'height': '90vh'}, figure=fig)
     ])
 ])
+
+
+@app.callback(
+    dash.Output('display-area', 'children'),
+    dash.Output('weather-dd', 'children'),
+    dash.Input('graph', 'clickData'),
+    dash.Input('weather', 'value'),
+    prevent_initial_call=True
+)
+def update_app(click_data, value):
+    """Update app"""
+    print(click_data)
+    if value:
+        print(value)
+    if click_data:
+        data = click_data['points'][0].get('text')
+        print(data)
+
+    return dash.no_update, None
