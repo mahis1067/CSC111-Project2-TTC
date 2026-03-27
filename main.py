@@ -117,12 +117,10 @@ def main():
     # print("======================================================")
 
 
-
 def get_current_hour_category() -> str:
-
+    """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
     return clean_data.get_rush_hour_category(current_time)
-
 
 
 def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
@@ -171,6 +169,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                         b = expanded_stops[i + 1]
 
                         graph.add_edge(a, b, transit_type, line)
+
 
 def testing() -> None:
 
