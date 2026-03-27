@@ -324,11 +324,26 @@ class TTCGraph:
         else:
             return []
 
+    def get_edge_obj(self, from_id: int, to_id: int, line: str | None) -> _Edge | None:
+        """
+        Return an edge object between from_id and to_id on the given line.
+        Return None if no such edge exists.
+        """
+        if from_id not in self._vertices or to_id not in self._vertices:
+            return None
+        if to_id not in self._vertices[from_id].neighbours:
+            return None
+
+        for edge in self._vertices[from_id].neighbours[to_id][1]:
+            if edge.line == line:
+                return edge
+        return None
+
     def find_shortest_path_all(self, start: int,
                                avoid_lines: set[str],
                                speeds: dict[str, float],
                                allow_bypass: bool = True,
-                               avoid_line_vertex: dict[int, set[str]] | None = None) -> tuple[dict[int, float],
+                               avoid_edges: set[tuple[int, int, str | None]] | None = None) -> tuple[dict[int, float],
     dict[int, tuple[int, str, str | None, float, str | None]]]:
 
         """
@@ -336,7 +351,7 @@ class TTCGraph:
         Allows for only using the ttc, or walking (if allow_bypass = True)
         """
 
-        avoid_line_vertex = avoid_line_vertex or {}
+        avoid_edges = avoid_edges or set()
 
         all_times = {v: float("inf") for v in self._vertices}
         # Sets the default distance of all the vertices to infinity
@@ -370,13 +385,12 @@ class TTCGraph:
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
-                    current_blocked_lines = avoid_line_vertex.get(current_vertex, set())
-                    neighbour_blocked_lines = avoid_line_vertex.get(neighbour_id, set())
-                    blocked_by_vertex_delay = (
-                        edge.line in current_blocked_lines or edge.line in neighbour_blocked_lines
+                    blocked_by_edge_delay = (
+                        (current_vertex, neighbour_id, edge.line) in avoid_edges
+                        or (neighbour_id, current_vertex, edge.line) in avoid_edges
                     )
 
-                    if edge.line in avoid_lines or blocked_by_vertex_delay:
+                    if edge.line in avoid_lines or blocked_by_edge_delay:
                         continue
                     distance = self.get_distance(current_vertex, neighbour_id)
                     speed = speeds.get(edge.edge_type, 5.0)

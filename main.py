@@ -184,20 +184,29 @@ def testing() -> None:
     start = random.choice(all_ids)
     destination = random.choice(all_ids)
     avoid_line = {random.choice(all_edge_lines) for _ in range(random.randint(0, 4))}
-    avoid_vertex_line: dict[int, set[str]] = {}
+    avoid_edge: set[tuple[int, int, str | None]] = set()
     for _ in range(random.randint(0, 8)):
-        vertex = random.choice(all_ids)
-        lines_at_vertex = {random.choice(tuple(avoid_line))} if avoid_line else set()
-        avoid_vertex_line[vertex] = lines_at_vertex
+        from_id = random.choice(all_ids)
+        neighbour_ids = list(graph.get_vertex_obj(from_id).neighbours.keys())
+        if not neighbour_ids:
+            continue
+        to_id = random.choice(neighbour_ids)
+        candidate_edges = graph.get_vertex_obj(from_id).neighbours[to_id][1]
+        if avoid_line:
+            candidate_edges = [e for e in candidate_edges if e.line in avoid_line]
+        if not candidate_edges:
+            continue
+        delayed_edge = random.choice(candidate_edges)
+        avoid_edge.add((from_id, to_id, delayed_edge.line))
     speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
 
     print(f"Start: {graph.get_vertex_name(start)}")
     print(f"Destination: {graph.get_vertex_name(destination)}")
-    print(f"Avoid station-by-line: {avoid_vertex_line}")
+    print(f"Avoid specific edges: {avoid_edge}")
     print(f"Avoid: {avoid_line}")
 
     _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
-                                                   avoid_line_vertex=avoid_vertex_line)
+                                                   avoid_edges=avoid_edge)
     print("NORMAL PATH NO WALKING")
 
     normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
@@ -210,7 +219,7 @@ def testing() -> None:
     print("======================================================")
 
     _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
-                                                     avoid_line_vertex=avoid_vertex_line)
+                                                     avoid_edges=avoid_edge)
     print("PATH WITH WALKING")
     smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
     smart_path.print_instruction(graph)
@@ -247,23 +256,30 @@ while True:
     start = int(input("Start of the shortest route found: "))
     destination = int(input("Destination: "))
 
+    avoid_line = set()
     avoid_edge = set()
-    avoid_vertex_line = {}
     v = None
 
     while v != "STOP":
-        v = input("Enter station in which a delay is impacts")
+        v = input("Enter delayed edge start station id (or STOP): ")
         if v != "STOP":
-            lines = set(input(f"Enter affected lines at that station, commas in between: ").split())
-            avoid_vertex_line[int(v)] = lines
+            from_id = int(v)
+            to_id = int(input("Enter delayed edge end station id: "))
+            line = input("Enter affected line on that edge: ")
+            edge_obj = graph.get_edge_obj(from_id, to_id, line)
+            if edge_obj is None:
+                print("That edge does not exist. Skipping.")
+            else:
+                avoid_edge.add((from_id, to_id, line))
 
     v = None
     while v != "STOP":
         v = input("Enter line to avoid (Enter STOP to stop): ")
-        avoid_edge.add(v)
+        if v != "STOP":
+            avoid_line.add(v)
 
-        _, prev_no_walk = graph.find_shortest_path_all(start, avoid_edge, speeds, allow_bypass=False,
-                                                       avoid_line_vertex=avoid_vertex_line)
+        _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
+                                                       avoid_edges=avoid_edge)
         print("NORMAL PATH NO WALKING")
         normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
         if not normal_path.steps:
@@ -274,8 +290,8 @@ while True:
 
         print("======================================================")
 
-        _, prev_with_walk = graph.find_shortest_path_all(start, avoid_edge, speeds, allow_bypass=True,
-                                                         avoid_line_vertex=avoid_vertex_line)
+        _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
+                                                         avoid_edges=avoid_edge)
         print("PATH WITH WALKING")
         smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
         smart_path.print_instruction(graph)
