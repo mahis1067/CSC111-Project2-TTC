@@ -145,6 +145,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         mode='markers',
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
+        customdata=[v.id for v in vertices],
         hoverinfo="text",
         name='Stations'
     ))
@@ -197,34 +198,81 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
     return fig
 
 
-fig = visualize_graph(main.graph)
-
+figure1 = visualize_graph(main.graph)
+station = main.graph.get_all_vertices()
 
 app.layout = html.Div([
-    html.H1(children="TTC Delay Predictor", style={}),
-    dcc.Store(id="click-store", data=[]),
-    dcc.Dropdown(options=["clear", "rain", "snow"], value="clear", id="weather"),
-    html.Div(id="weather-dd"),
+    dcc.Store(id="click-data", data=[]),
+    html.Button("Reset", id="reset-btn"),
+    html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
+    html.Div(className='row', children=[
+        html.Div(children=[
+            html.Label(['From: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+                         id='start')], style=dict(width='50%')),
+        html.Div(children=[
+            html.Label(['To: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': name.name, 'value': code} for code, name in station.items()],
+                         id='end')], style=dict(width='50%'))], style=dict(display='flex')),
+    html.Div(children=[
+        html.Label(["Stations with delay:"])]),
+    html.Div(id="delay-stn", style={'border': '1px solid black', 'padding': '10px', 'margin-top': '10px'}, children=[
+        "Click on the stations to select"
+    ]),
+    html.Div(className='row', children=[
+        html.Div(children=[
+            html.Label(['Weather:']),
+            dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
+        html.Div(children=[
+            html.Label(['Delay Line:']),
+            dcc.Dropdown(options=["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"], id="line")],
+            style=dict(width='33.33%')),
+        html.Div(children=[
+            html.Label(['Delay Type:']),
+            dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
+                         id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
     html.Div(id="display-area", children=[
-        dcc.Graph(id="graph", style={'height': '90vh'}, figure=fig)
-    ])
+        dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)]),
+    html.Button("Submit", id="submit-btn"),
+    html.Div(className="row", children=[
+        html.Div(children=[
+            html.Label(['Path Type:']),
+            dcc.RadioItems(options=["Normal", "With Walking", "Only Walking"], value="Normal", id='path-type')],
+            style=dict(width='30%')),
+        html.Div(children=[
+            html.Label(['Estimated Time:']),
+            html.Div(id="est-time")], style=dict(width='70%'))],
+        id="hidden", style={'display': 'none'}),
 ])
 
 
+# @app.callback(
+#     dash.Input('start', 'value'),
+#     dash.Input('end', 'value'),
+#     dash.Input('weather', 'value'),
+#     dash.Input('line', 'value'),
+#     dash.Input('type', 'value'),
+#     prevent_initial_call=True
+# )
+# def update_app():
+#     """Update app"""
+#     return [], None
+
+
 @app.callback(
+    dash.Output('click-data', 'data'),
     dash.Output('display-area', 'children'),
-    dash.Output('weather-dd', 'children'),
+    dash.Output('start', 'value'),
+    dash.Output('end', 'value'),
+    dash.Output('delay-stn', 'children'),
+    dash.Output('weather', 'value'),
+    dash.Output('line', 'value'),
+    dash.Output('type', 'value'),
+    dash.Input('reset-btn', 'n_clicks'),
     dash.Input('graph', 'clickData'),
-    dash.Input('weather', 'value'),
     prevent_initial_call=True
 )
-def update_app(click_data, value):
-    """Update app"""
-    print(click_data)
-    if value:
-        print(value)
-    if click_data:
-        data = click_data['points'][0].get('text')
-        print(data)
-
-    return dash.no_update, None
+def ui_update(n_clicks):
+    """Update the UI"""
+    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None,
+            ["Click on the stations to select"], None, None, None)
