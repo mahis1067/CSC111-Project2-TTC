@@ -178,12 +178,16 @@ def testing() -> None:
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
-    all_ids = [i for i in range(110) if i != 44] + [i for i in range(5001, 5011)]
-    all_edge_lines = ["1", "2", "4", "5", "6", "501", "501", "504A", "504B", "505", "506", "507", "508", "509", "510", "511", "512"]
+    all_ids = sorted(v.vertex_id for v in graph.get_all_vertex_obj())
+    all_edge_lines = set()
+    for vertex_id in all_ids:
+        current_vertex = graph.get_vertex_obj(vertex_id)
+        for _, (_, edges) in current_vertex.neighbours.items():
+            all_edge_lines.update(edge.line for edge in edges if edge.line is not None)
 
     start = random.choice(all_ids)
-    destination = random.choice(all_ids)
-    avoid_line = {random.choice(all_edge_lines) for _ in range(random.randint(0, 4))}
+    destination = random.choice([i for i in all_ids if i != start])
+    avoid_line = set(random.sample(list(all_edge_lines), k=random.randint(0, min(4, len(all_edge_lines)))))
     avoid_edge: set[tuple[int, int, str | None]] = set()
 
     for _ in range(random.randint(0, 8)):
@@ -193,8 +197,6 @@ def testing() -> None:
             continue
         to_id = random.choice(neighbour_ids)
         candidate_edges = graph.get_vertex_obj(from_id).neighbours[to_id][1]
-        if avoid_line:
-            candidate_edges = [e for e in candidate_edges if e.line in avoid_line]
         if not candidate_edges:
             continue
         delayed_edge = random.choice(candidate_edges)
