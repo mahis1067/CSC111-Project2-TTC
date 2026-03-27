@@ -26,28 +26,39 @@ def main():
     """
 
     make graph
+    make gui
     ask user for the following information
      - start
      - destination
      - delay type
      - delay from
      - delay to
+     - line delay
      - weather
-     - route preferences (walk or stay inside, allow which vehicles)
 
     information we collect
      - time
 
-     three paths for walking
+     delay_path = path in which the delay effects, run find_shortest path and reconstruct line from
+     delay from to delay to where all other lines are excluded except the line delay, nothing in avoid vertex line
 
+     collect all vertices in that path
 
-    1. find shortest path, time changing the speed of vehicles, avoiding delay areas
-    2. find shortest path, without delay effect
+     run find shortest path again this time in the avoid_vertex_line dictionary include all the vertices that we collected from delay path
+     and line should be 1. weather and rush hosue will impact speeds of vehicles
+
+     The path msut now reconstruct 4 times
+
+    1. No delay at all
+    2. Reconstruct path with the delay vertices impacted, no walking
+    3. reconstruct path with delay vertices impacted, with walking
+    4. Only walking
 
     run prediction model for time to find time it takes for delay to end around that area
+    this delay time will be added to the first path with no delay
 
-    compare time from route 1. vs delay time ending + route 2
-    give answer to user
+    all 4 paths will be visplayed too the user with their times, and intructions will be shown to the user
+
     """
 
     graph = TTCGraph()
