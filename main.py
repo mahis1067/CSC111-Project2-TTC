@@ -249,11 +249,10 @@ while True:
     v = None
 
     while v != "STOP":
-        v = input("Enter delayed line for station-specific delays (Enter STOP to stop): ")
+        v = input("Enter station in which a delay is impacts")
         if v != "STOP":
-            raw_ids = input(f"Enter affected station ids for line {v} separated by commas: ")
-            ids = {int(s.strip()) for s in raw_ids.split(",") if s.strip()}
-            avoid_vertex_line[v] = ids
+            lines = set(input(f"Enter affected lines at that station, commas in between: ").split())
+            avoid_vertex_line[int(v)] = lines
 
     v = None
     while v != "STOP":
