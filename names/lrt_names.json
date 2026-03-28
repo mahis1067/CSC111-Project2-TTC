@@ -13,7 +13,7 @@
       "name": "WESTMORE STOP",
       "lat": 43.7357,
       "lon": -79.5964,
-      "visual_lat": 2.6,
+      "visual_lat": 0.6,
       "visual_lon": 5
     },
     {
@@ -21,7 +21,7 @@
       "name": "MARTIN GROVE STOP",
       "lat": 43.7421,
       "lon": -79.5872,
-      "visual_lat": 3.2,
+      "visual_lat": 1.2,
       "visual_lon": 5
     },
     {
@@ -29,7 +29,7 @@
       "name": "ALBION STOP",
       "lat": 43.7468,
       "lon": -79.5776,
-      "visual_lat": 3.8,
+      "visual_lat": 1.8,
       "visual_lon": 5
     },
     {
@@ -37,7 +37,7 @@
       "name": "STEVENSON STOP",
       "lat": 43.751,
       "lon": -79.5687,
-      "visual_lat": 4.4,
+      "visual_lat": 2.4,
       "visual_lon": 5
     },
     {
@@ -45,7 +45,7 @@
       "name": "MOUNT OLIVE STOP",
       "lat": 43.7545,
       "lon": -79.559,
-      "visual_lat": 5,
+      "visual_lat": 3,
       "visual_lon": 5
     },
     {
@@ -53,7 +53,7 @@
       "name": "ROWNTREE MILLS STOP",
       "lat": 43.7581,
       "lon": -79.5492,
-      "visual_lat": 5.6,
+      "visual_lat": 3.6,
       "visual_lon": 5
     },
     {
@@ -61,7 +61,7 @@
       "name": "PEARLDALE STOP",
       "lat": 43.7604,
       "lon": -79.5403,
-      "visual_lat": 6.2,
+      "visual_lat": 4.2,
       "visual_lon": 5
     },
     {
@@ -69,7 +69,7 @@
       "name": "DUNCANWOODS",
       "lat": 43.7621,
       "lon": -79.532,
-      "visual_lat": 6.8,
+      "visual_lat": 4.8,
       "visual_lon": 5
     },
     {
@@ -77,7 +77,7 @@
       "name": "MILVAN RUMIKE STOP",
       "lat": 43.7632,
       "lon": -79.524,
-      "visual_lat": 7.4,
+      "visual_lat": 5.4,
       "visual_lon": 5
     },
     {
@@ -85,7 +85,7 @@
       "name": "EMERY STOP",
       "lat": 43.7641,
       "lon": -79.5156,
-      "visual_lat": 8,
+      "visual_lat": 6,
       "visual_lon": 5
     },
     {
@@ -93,7 +93,7 @@
       "name": "SIGNET ARROW STOP",
       "lat": 43.7648,
       "lon": -79.5076,
-      "visual_lat": 8.6,
+      "visual_lat": 6.6,
       "visual_lon": 5
     },
     {
@@ -101,7 +101,7 @@
       "name": "NORFINCH OAKDALE STOP",
       "lat": 43.765,
       "lon": -79.4995,
-      "visual_lat": 8.8,
+      "visual_lat": 7.2,
       "visual_lon": 5
     },
     {
@@ -109,7 +109,7 @@
       "name": "JANE FWLRT STOP",
       "lat": 43.7649,
       "lon": -79.492,
-      "visual_lat": 9,
+      "visual_lat": 7.8,
       "visual_lon": 5
     },
     {
@@ -117,7 +117,7 @@
       "name": "DRIFTWOOD STOP",
       "lat": 43.7649,
       "lon": -79.4852,
-      "visual_lat": 9.2,
+      "visual_lat": 8.4,
       "visual_lon": 5
     },
     {
@@ -125,7 +125,7 @@
       "name": "TOBERMORY STOP",
       "lat": 43.7649,
       "lon": -79.478,
-      "visual_lat": 9.4,
+      "visual_lat": 9,
       "visual_lon": 5
     },
     {
