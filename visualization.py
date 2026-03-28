@@ -301,7 +301,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
                 dash.no_update, [],
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
-        normal_path, smart_path, only_walk = 0, 0, 0
+        # normal_path, smart_path, only_walk = 0, 0, 0
         normal = figure1
         smart = figure1
         return ({'normal': normal, 'smart': smart},
