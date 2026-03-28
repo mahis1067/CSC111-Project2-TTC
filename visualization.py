@@ -241,7 +241,7 @@ app.layout = html.Div([
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
-            dcc.RadioItems(options=["Normal", "Smart"], value="Normal", id='path-type')],
+            dcc.RadioItems(options=["Normal", "Smart"], value="Normal", id='path-type', inline=True)],
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
@@ -298,14 +298,14 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
     if triggered == "reset-btn":
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
-                dash.no_update, [],
+                dash.no_update,
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
         # normal_path, smart_path, only_walk = 0, 0, 0
         normal = figure1
         smart = figure1
         return ({'normal': normal, 'smart': smart},
-                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'block'},
+                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
     else:
