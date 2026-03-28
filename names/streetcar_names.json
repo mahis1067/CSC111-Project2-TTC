@@ -5,80 +5,80 @@
       "name": "LONG BRANCH LOOP",
       "lat": 43.5918,
       "lon": -79.5433,
-      "visual_lat": 2,
-      "visual_lon": 22
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5002,
       "name": "HUMBER LOOP",
       "lat": 43.6163,
       "lon": -79.4968,
-      "visual_lat": 6,
-      "visual_lon": 20
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5003,
       "name": "NEVILLE PARK LOOP",
       "lat": 43.6738,
       "lon": -79.2815,
-      "visual_lat": 24.5,
-      "visual_lon": 20
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5004,
       "name": "VICTORIA PARK",
       "lat": 43.6679,
       "lon": -79.3125,
-      "visual_lat": 24.5,
-      "visual_lon": 18.5
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5005,
       "name": "DISTILLERY LOOP",
       "lat": 43.6506,
       "lon": -79.3596,
-      "visual_lat": 20,
-      "visual_lon": 22
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5006,
       "name": "DUFFERIN GATE LOOP",
       "lat": 43.6336,
       "lon": -79.4231,
-      "visual_lat": 19.5,
-      "visual_lon": 22
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5007,
       "name": "HIGH PARK LOOP",
       "lat": 43.6535,
       "lon": -79.4638,
-      "visual_lat": 8,
-      "visual_lon": 18
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5008,
       "name": "QUEEN QUAY STATION",
       "lat": 43.6407,
       "lon": -79.3776,
-      "visual_lat": 17,
-      "visual_lon": 23
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5009,
       "name": "EXHIBITION LOOP",
       "lat": 43.6355,
       "lon": -79.4178,
-      "visual_lat": 10,
-      "visual_lon": 22.2
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 5010,
       "name": "KEELE",
       "lat": 43.6555,
       "lon": -79.4598,
-      "visual_lat": 7.8,
-      "visual_lon": 14
+      "visual_lat": 12,
+      "visual_lon": 12
     }
   ],
   "edges": [
