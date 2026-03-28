@@ -158,7 +158,6 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             scaleratio=0.65,
         ),
         plot_bgcolor='white',
-        clickmode='event+select',
         showlegend=False
     )
 
@@ -168,13 +167,13 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
     return fig
 
 
-def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
+def highlight_path(fig1: go.Figure, path: Path) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
     fig.update_traces(hoverinfo='skip')
-    vertices = graph.get_all_vertex_obj()
-    stations, edge = path.get_all_vertex_in_path(), path.get_edge_latlon()
+    # vertices = graph.get_all_vertex_obj()
+    stations, edge = path.get_vertex_in_path(), path.get_edge_latlon()
 
     fig.add_trace(go.Scatter(
         x=edge["lats"],
@@ -182,7 +181,7 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
-        text=f"Estimated time: {round(path.total_time(), 2)}",
+        text=f"Estimated time: {round(path.total_time())} min",
         hoverinfo='text',
         name="Path"
     ))
@@ -204,7 +203,8 @@ figure1 = visualize_graph(main.graph)
 station = main.graph.get_all_vertex_obj()
 
 app.layout = html.Div([
-    dcc.Store(id="click-data", data=[]),
+    dcc.Store("figure-data", data={}),
+    dcc.Store("input-data", data={}),
     html.Button("Reset", id="reset-btn"),
     html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
     html.Div(className='row', children=[
@@ -216,65 +216,97 @@ app.layout = html.Div([
             html.Label(['To: '], style={'font-weight': 'bold'}),
             dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(children=[
-        html.Label(["Stations with delay:"])]),
-    html.Div(id="delay-stn", style={'border': '1px solid black', 'padding': '10px', 'margin-top': '10px'}, children=[
-        "Click on the stations to select"
-    ]),
+    html.Div(className='row', children=[
+        html.Div(children=[
+            html.Label(['Delay from: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
+                         id='start-dl')], style=dict(width='50%')),
+        html.Div(children=[
+            html.Label(['To: '], style={'font-weight': 'bold'}),
+            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
+                         id='end-dl')], style=dict(width='50%'))], style=dict(display='flex')),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Weather:']),
             dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Line:']),
-            dcc.Dropdown(options=["Line 1", "Line 2", "Line 4", "Line 5", "Line 6"], id="line")],
+            dcc.Dropdown(options={1: "Line 1", 2: "Line 2", 4: "Line 4", 5: "Line 5", 6: "Line 6"}, id="line")],
             style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Type:']),
             dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
                          id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
-    html.Div(id="display-area", children=[
-        dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)]),
     html.Button("Submit", id="submit-btn"),
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
-            dcc.RadioItems(options=["Normal", "With Walking", "Only Walking"], value="Normal", id='path-type')],
+            dcc.RadioItems(options=["Normal", "Smart"], value="Normal", id='path-type')],
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
             html.Div(id="est-time")], style=dict(width='70%'))],
         id="hidden", style={'display': 'none'}),
+    html.Div(id="display-area", children=[
+        dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)])
 ])
 
 
-# @app.callback(
-#     dash.Input('start', 'value'),
-#     dash.Input('end', 'value'),
-#     dash.Input('weather', 'value'),
-#     dash.Input('line', 'value'),
-#     dash.Input('type', 'value'),
-#     prevent_initial_call=True
-# )
-# def update_app():
-#     """Update app"""
-#     return [], None
+@app.callback(
+    dash.Output('input-data', 'data'),
+    dash.Input('start', 'value'),
+    dash.Input('end', 'value'),
+    dash.Input('start-dl', 'value'),
+    dash.Input('end-dl', 'value'),
+    dash.Input('weather', 'value'),
+    dash.Input('line', 'value'),
+    dash.Input('type', 'value'),
+    dash.Input('reset-btn', 'n_clicks'),
+    prevent_initial_call=True
+)
+def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
+    """Update app"""
+    if dash.ctx.triggered_id == "reset-btn":
+        return {}
+    data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
+            'type': tpe}
+    print(data)
+    return data
 
 
 @app.callback(
-    dash.Output('click-data', 'data'),
+    dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
+    dash.Output('hidden', 'style'),
+    dash.Output('est-time', 'children'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
-    dash.Output('delay-stn', 'children'),
+    dash.Output('start-dl', 'value'),
+    dash.Output('end-dl', 'value'),
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
-    dash.Input('graph', 'clickData'),
+    dash.Input('submit-btn', 'n_clicks'),
+    dash.Input('path-type', 'value'),
+    dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(n_clicks):
+def ui_update(reset_clicks, submit_clicks, stored_data):
     """Update the UI"""
-    return ([dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)], None, None,
-            ["Click on the stations to select"], None, None, None)
+    triggered = dash.ctx.triggered_id
+    if triggered == "reset-btn":
+        return ({},
+                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
+                dash.no_update, [],
+                None, None, None, None, None, None, None)
+    elif triggered == "submit-btn":
+        normal_path, smart_path, only_walk = 0, 0, 0
+        normal = figure1
+        smart = figure1
+        return ({'normal': normal, 'smart': smart},
+                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'block'},
+                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+                dash.no_update, dash.no_update)
+    else:
+        raise dash.exceptions.PreventUpdate

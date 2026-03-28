@@ -79,12 +79,13 @@ class Path:
     walk_to_id: int | None = None
     walk_time: float = 0.0
 
-    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[_Vertex]:
-        ids = ()
-        for s in self.steps:
-            ids += (graph.get_vertex_obj(s.from_id))
+    def get_vertex_in_path(self, graph: TTCGraph) -> list[_Vertex]:
+        # ids = []
+        # for s in self.steps:
+        #     ids += [graph.get_vertex_obj(s.from_id)]
 
-        return ids
+        return [graph.get_vertex_obj(self.steps[0].from_id),
+                graph.get_vertex_obj(self.steps[-1].to_id)]
 
     def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
         lat = []
@@ -95,8 +96,6 @@ class Path:
             lon += graph.get_vertex_coordinates(s.from_id)[1]
 
         return {"lats": lat, "lons": lon}
-
-
 
     def total_time(self) -> float:
         """
@@ -559,73 +558,73 @@ class TTCGraph:
 
         return best_id
 
-    def plan_route(self, start: int, destination: int, avoid_stations: set[int],
-                   avoid_types: set[str], speeds: dict[str, float]) -> Path | None:
-        """
-        Plans a full route from start to destination, automatically handling avoided stations
-        by walking around them. Covers three cases:
-         - avoided start: walks to nearest non-avoided neighbour, then takes transit
-         - avoided destination: takes transit to nearest non-avoided neighbour, then walks
-         - avoided middle stations: Dijkstra skips them, walking fills the gap if needed
-
-        Returns None if no route can be found.
-
-        >>> g = TTCGraph()
-        >>> g.add_vertex(1, 'Wilson', 43.7327, -79.4702)
-        >>> g.add_vertex(2, 'Yorkdale', 43.7247, -79.4609)
-        >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
-        >>> g.add_vertex(4, 'Glencairn', 43.7247, -79.4500)
-        >>> g.add_edge(1, 2, 'subway', '1')
-        >>> g.add_edge(2, 3, 'subway', '1')
-        >>> g.add_edge(1, 4, 'subway', '1')
-        >>> g.add_edge(4, 3, 'subway', '1')
-        >>> speeds = {'subway': 30.0, 'walking': 5.0}
-        >>> p = g.plan_route(1, 3, set(), set(), speeds)
-        >>> p.steps[0].from_id
-        1
-        >>> p2 = g.plan_route(1, 3, {2}, set(), speeds)
-        >>> p2.steps[0].edge_type
-        'subway'
-        >>> p3 = g.plan_route(1, 3, {1}, set(), speeds)
-        >>> p3.steps[0].edge_type
-        'walking'
-        >>> p3.steps[0].from_id
-        1
-        """
-        actual_start = start
-        actual_dest = destination
-        walk_out = None
-        walk_in = None
-
-        # if start is avoided, walk to nearest non-avoided neighbour first
-        if start in avoid_stations:
-            nearest = self.get_nearest_non_avoided(start, avoid_stations)
-            if nearest is None:
-                return None
-            walk_out = self.making_walking_path(start, nearest, speeds["walking"])
-            actual_start = nearest
-
-        # if destination is avoided, find nearest non-avoided neighbour to walk from at the end
-        if destination in avoid_stations:
-            nearest = self.get_nearest_non_avoided(destination, avoid_stations)
-            if nearest is None:
-                return None
-            walk_in = self.making_walking_path(nearest, destination, speeds["walking"])
-            actual_dest = nearest
-
-        # find the shortest path between adjusted start and destination
-        all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds)
-        transit_path = self.reconstruct_path_walk(prev, actual_start, actual_dest, all_times, speeds["walking"])
-
-        if transit_path is None:
-            return None
-
-        # stitch together walk_out + transit + walk_in
-        full_steps = []
-        if walk_out:
-            full_steps += walk_out.steps
-        full_steps += transit_path.steps
-        if walk_in:
-            full_steps += walk_in.steps
-
-        return Path(full_steps)
+    # def plan_route(self, start: int, destination: int, avoid_stations: set[int],
+    #                avoid_types: set[str], speeds: dict[str, float]) -> Path | None:
+    #     """
+    #     Plans a full route from start to destination, automatically handling avoided stations
+    #     by walking around them. Covers three cases:
+    #      - avoided start: walks to nearest non-avoided neighbour, then takes transit
+    #      - avoided destination: takes transit to nearest non-avoided neighbour, then walks
+    #      - avoided middle stations: Dijkstra skips them, walking fills the gap if needed
+    #
+    #     Returns None if no route can be found.
+    #
+    #     >>> g = TTCGraph()
+    #     >>> g.add_vertex(1, 'Wilson', 43.7327, -79.4702)
+    #     >>> g.add_vertex(2, 'Yorkdale', 43.7247, -79.4609)
+    #     >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
+    #     >>> g.add_vertex(4, 'Glencairn', 43.7247, -79.4500)
+    #     >>> g.add_edge(1, 2, 'subway', '1')
+    #     >>> g.add_edge(2, 3, 'subway', '1')
+    #     >>> g.add_edge(1, 4, 'subway', '1')
+    #     >>> g.add_edge(4, 3, 'subway', '1')
+    #     >>> speeds = {'subway': 30.0, 'walking': 5.0}
+    #     >>> p = g.plan_route(1, 3, set(), set(), speeds)
+    #     >>> p.steps[0].from_id
+    #     1
+    #     >>> p2 = g.plan_route(1, 3, {2}, set(), speeds)
+    #     >>> p2.steps[0].edge_type
+    #     'subway'
+    #     >>> p3 = g.plan_route(1, 3, {1}, set(), speeds)
+    #     >>> p3.steps[0].edge_type
+    #     'walking'
+    #     >>> p3.steps[0].from_id
+    #     1
+    #     """
+    #     actual_start = start
+    #     actual_dest = destination
+    #     walk_out = None
+    #     walk_in = None
+    #
+    #     # if start is avoided, walk to nearest non-avoided neighbour first
+    #     if start in avoid_stations:
+    #         nearest = self.get_nearest_non_avoided(start, avoid_stations)
+    #         if nearest is None:
+    #             return None
+    #         walk_out = self.making_walking_path(start, nearest, speeds["walking"])
+    #         actual_start = nearest
+    #
+    #     # if destination is avoided, find nearest non-avoided neighbour to walk from at the end
+    #     if destination in avoid_stations:
+    #         nearest = self.get_nearest_non_avoided(destination, avoid_stations)
+    #         if nearest is None:
+    #             return None
+    #         walk_in = self.making_walking_path(nearest, destination, speeds["walking"])
+    #         actual_dest = nearest
+    #
+    #     # find the shortest path between adjusted start and destination
+    #     all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds)
+    #     transit_path = self.reconstruct_path_walk(prev, actual_start, actual_dest, all_times, speeds["walking"])
+    #
+    #     if transit_path is None:
+    #         return None
+    #
+    #     # stitch together walk_out + transit + walk_in
+    #     full_steps = []
+    #     if walk_out:
+    #         full_steps += walk_out.steps
+    #     full_steps += transit_path.steps
+    #     if walk_in:
+    #         full_steps += walk_in.steps
+    #
+    #     return Path(full_steps)
