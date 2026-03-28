@@ -65,18 +65,18 @@ def main():
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
-    rush_hour = get_current_hour_category()
+    # rush_hour = get_current_hour_category()
 
-    if rush_hour:
-        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
-    else:
-        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
-
-    current_station = 1
-    destination_station = 1
-
-    avoid_vertex = set()
-    avoid_edge = set()
+    # if rush_hour:
+    #     speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
+    # else:
+    #     speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+    #
+    # current_station = 1
+    # destination_station = 1
+    #
+    # avoid_vertex = set()
+    # avoid_edge = set()
 
     # _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds)
     # _, prev_Delay = graph.find_shortest_path_all(start, avoid_edge, speeds)
@@ -175,6 +175,12 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
                         graph.add_edge(a, b, transit_type, line)
 
+def generate_path(graph: TTCGraph, start: int, end: int,
+                  start_dl: int, end_dl: int, weather: str, line: int, tpe: str) -> tuple:
+    """Generate the paths using the user inputs."""
+    # TODO: Return a tuple of 3 paths - normal, smart, only walking in order so I can highlight the path in the GUI
+    return ()
+
 
 def testing() -> None:
 
@@ -238,6 +244,7 @@ def testing() -> None:
     print("PATH ONLY WALKING")
     only_walk_path.print_instruction(graph)
     print(f"Total Time: {round(only_walk_path.total_time())} min")
+
 
 # while True:
 #     con = input("Next?")

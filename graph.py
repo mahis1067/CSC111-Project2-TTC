@@ -86,12 +86,13 @@ class Path:
     walk_to_id: int | None = None
     walk_time: float = 0.0
 
-    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[()]:
-        ids = ()
-        for s in self.steps:
-            ids += (graph.get_vertex_obj(s.from_id))
+    def get_vertex_in_path(self, graph: TTCGraph) -> list[_Vertex]:
+        # ids = []
+        # for s in self.steps:
+        #     ids += [graph.get_vertex_obj(s.from_id)]
 
-        return ids
+        return [graph.get_vertex_obj(self.steps[0].from_id),
+                graph.get_vertex_obj(self.steps[-1].to_id)]
 
     def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
         lat = []
