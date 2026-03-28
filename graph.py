@@ -28,7 +28,6 @@ from dataclasses import dataclass
 import haversine as hs
 
 
-
 @dataclass
 class Step:
     """
@@ -79,7 +78,7 @@ class Path:
     walk_to_id: int | None = None
     walk_time: float = 0.0
 
-    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[_Vertex]:
+    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[()]:
         ids = ()
         for s in self.steps:
             ids += (graph.get_vertex_obj(s.from_id))
@@ -95,8 +94,6 @@ class Path:
             lon += graph.get_vertex_coordinates(s.from_id)[1]
 
         return {"lats": lat, "lons": lon}
-
-
 
     def total_time(self) -> float:
         """
@@ -166,7 +163,8 @@ class Path:
 
             # first step
             elif prev_step is None and just_finished_walking:
-                print(f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
+                print(
+                    f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
 
             elif prev_step is None:
                 print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
@@ -208,7 +206,8 @@ class _Vertex:
     visual_lon: float
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
-    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0, visual_lon: float = 0.0) -> None:
+    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0,
+                 visual_lon: float = 0.0) -> None:
         self.vertex_id = vertex_id
         self.name = name
         self.lat = lat
@@ -417,8 +416,8 @@ class TTCGraph:
                 best_edge = None
                 for edge in edges:
                     blocked_by_edge_delay = (
-                        (current_vertex, neighbour_id, edge.line) in avoid_edges
-                        or (neighbour_id, current_vertex, edge.line) in avoid_edges
+                            (current_vertex, neighbour_id, edge.line) in avoid_edges
+                            or (neighbour_id, current_vertex, edge.line) in avoid_edges
                     )
 
                     if edge.line in avoid_lines or blocked_by_edge_delay:
@@ -486,7 +485,8 @@ class TTCGraph:
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
+                              end: int,
                               all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
@@ -522,7 +522,7 @@ class TTCGraph:
         """
 
         distance = self.get_distance(start_id, end_id)
-        total_time = (distance/walk_speed)*60
+        total_time = (distance / walk_speed) * 60
 
         step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
 
