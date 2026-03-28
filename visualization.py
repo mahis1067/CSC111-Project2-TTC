@@ -278,7 +278,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('hidden', 'style'),
-    dash.Output('est-time', 'children'),
+    # dash.Output('est-time', 'children'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
     dash.Output('start-dl', 'value'),
@@ -288,7 +288,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.Output('type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
     dash.Input('submit-btn', 'n_clicks'),
-    dash.Input('path-type', 'value'),
+    # dash.Input('path-type', 'value'),
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
