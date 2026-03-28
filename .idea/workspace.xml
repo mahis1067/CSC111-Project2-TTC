@@ -4,9 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="Pasting my codes">
-      <change afterPath="$PROJECT_DIR$/walking_times/walking_times.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/names/lrt_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/lrt_names.json" afterDir="false" />
+    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="typo fixes in name files, and added walking_times.json">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/graph.py" beforeDir="false" afterPath="$PROJECT_DIR$/graph.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -90,9 +90,6 @@
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -172,11 +169,20 @@
       <option name="project" value="LOCAL" />
       <updated>1774631257762</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="typo fixes in name files, and added walking_times.json">
+      <option name="closed" value="true" />
+      <created>1774731037796</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1774731037796</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Pasting my codes" />
-    <option name="LAST_COMMIT_MESSAGE" value="Pasting my codes" />
+    <MESSAGE value="typo fixes in name files, and added walking_times.json" />
+    <option name="LAST_COMMIT_MESSAGE" value="typo fixes in name files, and added walking_times.json" />
   </component>
 </project>

@@ -26,6 +26,14 @@ from typing import Any
 from haversine import Unit
 from dataclasses import dataclass
 import haversine as hs
+import json
+
+WALKING_TIMES = {}
+with open("walking_times/walking_times.json") as file:
+    data = json.load(file)
+    for key, value in data.items():
+        start, stop = key.split("_")
+        WALKING_TIMES[(int(start), int(stop))] = value
 
 
 @dataclass
@@ -515,12 +523,17 @@ class TTCGraph:
         Returns a path with one step if the user were to only walk from their start id to end id
         """
 
-        distance = self.get_distance(start_id, end_id)
-        total_time = (distance / walk_speed) * 60
+        station_pair = (min(start_id, end_id), max(start_id, end_id))
+        total_time = WALKING_TIMES.get(station_pair)
+        if station_pair not in WALKING_TIMES:
+            distance = self.get_distance(start_id, end_id)
+            total_time = (distance / walk_speed) * 60
+            step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
+            return Path([step])
 
-        step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
-
-        return Path([step])
+        else:
+            return Path([Step(from_id=start_id, to_id=end_id, direction=None,
+                          edge_type="walking", line=None, time=total_time)])
 
     def get_nearest_non_avoided(self, station_id: int, avoid_line_vertex: dict[int, set[str]]) -> int | None:
         """
