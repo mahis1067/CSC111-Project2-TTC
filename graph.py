@@ -204,14 +204,18 @@ class _Vertex:
     name: str
     lat: float
     lon: float
+    visual_lat: float
+    visual_lon: float
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
-    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
+    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0, visual_lon: float = 0.0) -> None:
         self.vertex_id = vertex_id
         self.name = name
         self.lat = lat
         self.lon = lon
         self.neighbours = {}
+        self.visual_lon = visual_lon
+        self.visual_lat = visual_lat
 
 
 class _Edge:
@@ -281,12 +285,17 @@ class TTCGraph:
             return "no vertex"
         return self._vertices[id].name
 
-    def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
+    def add_vertex(self, vertex_id: int,
+                   name: str,
+                   lat: float,
+                   lon: float,
+                   visual_lat: float,
+                   visual_lon: float) -> None:
         """
         Add a vertex with the given item to this graph.
         The new vertex is not adjacent to any other vertices.
         """
-        self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon)
+        self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon, visual_lat, visual_lon)
 
     def get_distance(self, id1: int, id2: int) -> float:
         """

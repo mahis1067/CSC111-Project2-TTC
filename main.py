@@ -133,7 +133,12 @@ def add_all_vertices(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar
             data = json.load(s)
 
             for vertex_group in data.get('vertices', []):
-                graph.add_vertex(vertex_group['id'], vertex_group['name'], vertex_group['lat'], vertex_group['lon'])
+                graph.add_vertex(vertex_group['id'],
+                                 vertex_group['name'],
+                                 vertex_group['lat'],
+                                 vertex_group['lon'],
+                                 vertex_group['visual_lat'],
+                                 vertex_group['visual_lon'])
 
 
 def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:

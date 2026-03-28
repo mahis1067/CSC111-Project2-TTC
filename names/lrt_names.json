@@ -4,235 +4,313 @@
       "id": 72,
       "name": "HUMBER COLLEGE STOP",
       "lat": 43.7286,
-      "lon": -79.6073
+      "lon": -79.6073,
+      "visual_lat": 0,
+      "visual_lon": 6
     },
     {
       "id": 73,
       "name": "WESTMORE STOP",
       "lat": 43.7357,
-      "lon": -79.5964
+      "lon": -79.5964,
+      "visual_lat": 2.6,
+      "visual_lon": 5
     },
     {
       "id": 74,
       "name": "MARTIN GROVE STOP",
       "lat": 43.7421,
-      "lon": -79.5872
+      "lon": -79.5872,
+      "visual_lat": 3.2,
+      "visual_lon": 5
     },
     {
       "id": 75,
       "name": "ALBION STOP",
       "lat": 43.7468,
-      "lon": -79.5776
+      "lon": -79.5776,
+      "visual_lat": 3.8,
+      "visual_lon": 5
     },
     {
       "id": 76,
       "name": "STEVENSON STOP",
       "lat": 43.751,
-      "lon": -79.5687
+      "lon": -79.5687,
+      "visual_lat": 4.4,
+      "visual_lon": 5
     },
     {
       "id": 77,
       "name": "MOUNT OLIVE STOP",
       "lat": 43.7545,
-      "lon": -79.559
+      "lon": -79.559,
+      "visual_lat": 5,
+      "visual_lon": 5
     },
     {
       "id": 78,
       "name": "ROWNTREE MILLS STOP",
       "lat": 43.7581,
-      "lon": -79.5492
+      "lon": -79.5492,
+      "visual_lat": 5.6,
+      "visual_lon": 5
     },
     {
       "id": 79,
       "name": "PEARLDALE STOP",
       "lat": 43.7604,
-      "lon": -79.5403
+      "lon": -79.5403,
+      "visual_lat": 6.2,
+      "visual_lon": 5
     },
     {
       "id": 80,
       "name": "DUNCANWOODS",
       "lat": 43.7621,
-      "lon": -79.532
+      "lon": -79.532,
+      "visual_lat": 6.8,
+      "visual_lon": 5
     },
     {
       "id": 81,
       "name": "MILVAN RUMIKE STOP",
       "lat": 43.7632,
-      "lon": -79.524
+      "lon": -79.524,
+      "visual_lat": 7.4,
+      "visual_lon": 5
     },
     {
       "id": 82,
       "name": "EMERY STOP",
       "lat": 43.7641,
-      "lon": -79.5156
+      "lon": -79.5156,
+      "visual_lat": 8,
+      "visual_lon": 5
     },
     {
       "id": 83,
       "name": "SIGNET ARROW STOP",
       "lat": 43.7648,
-      "lon": -79.5076
+      "lon": -79.5076,
+      "visual_lat": 8.6,
+      "visual_lon": 5
     },
     {
       "id": 84,
       "name": "NORFINCH OAKDALE STOP",
       "lat": 43.765,
-      "lon": -79.4995
+      "lon": -79.4995,
+      "visual_lat": 8.8,
+      "visual_lon": 5
     },
     {
       "id": 85,
       "name": "JANE FWLRT STOP",
       "lat": 43.7649,
-      "lon": -79.492
+      "lon": -79.492,
+      "visual_lat": 9,
+      "visual_lon": 5
     },
     {
       "id": 86,
       "name": "DRIFTWOOD STOP",
       "lat": 43.7649,
-      "lon": -79.4852
+      "lon": -79.4852,
+      "visual_lat": 9.2,
+      "visual_lon": 5
     },
     {
       "id": 87,
       "name": "TOBERMORY STOP",
       "lat": 43.7649,
-      "lon": -79.478
+      "lon": -79.478,
+      "visual_lat": 9.4,
+      "visual_lon": 5
     },
     {
       "id": 88,
       "name": "SENTENTIAL STOP",
       "lat": 43.7611,
-      "lon": -79.4996
+      "lon": -79.4996,
+      "visual_lat": 9.6,
+      "visual_lon": 5
     },
     {
       "id": 89,
       "name": "MOUNT DENNIS STOP",
       "lat": 43.687,
-      "lon": -79.4885
+      "lon": -79.4885,
+      "visual_lat": 7,
+      "visual_lon": 12
     },
     {
       "id": 90,
       "name": "KEELESDALE STOP",
       "lat": 43.6954,
-      "lon": -79.4728
+      "lon": -79.4728,
+      "visual_lat": 7.8,
+      "visual_lon": 12
     },
     {
       "id": 91,
       "name": "CALEDONIA STOP",
       "lat": 43.6982,
-      "lon": -79.4538
+      "lon": -79.4538,
+      "visual_lat": 8.6,
+      "visual_lon": 12
     },
     {
       "id": 92,
       "name": "FAIRBANK STOP",
       "lat": 43.6995,
-      "lon": -79.4395
+      "lon": -79.4395,
+      "visual_lat": 9.4,
+      "visual_lon": 12
     },
     {
       "id": 93,
       "name": "OAKWOOD STOP",
       "lat": 43.6998,
-      "lon": -79.428
+      "lon": -79.428,
+      "visual_lat": 10.2,
+      "visual_lon": 12
     },
     {
       "id": 94,
       "name": "FOREST HILL STOP",
       "lat": 43.6999,
-      "lon": -79.4148
+      "lon": -79.4148,
+      "visual_lat": 13,
+      "visual_lon": 12
     },
     {
       "id": 95,
       "name": "CHAPLIN STOP",
       "lat": 43.7,
-      "lon": -79.4065
+      "lon": -79.4065,
+      "visual_lat": 14,
+      "visual_lon": 12
     },
     {
       "id": 96,
       "name": "AVENUE STOP",
       "lat": 43.7005,
-      "lon": -79.398
+      "lon": -79.398,
+      "visual_lat": 15,
+      "visual_lon": 12
     },
     {
       "id": 97,
       "name": "MOUNT PLEASANT STOP",
       "lat": 43.7013,
-      "lon": -79.3889
+      "lon": -79.3889,
+      "visual_lat": 18.5,
+      "visual_lon": 12
     },
     {
       "id": 98,
       "name": "LEASIDE STOP",
       "lat": 43.709,
-      "lon": -79.3672
+      "lon": -79.3672,
+      "visual_lat": 19,
+      "visual_lon": 12
     },
     {
       "id": 99,
       "name": "LAIRD STOP",
       "lat": 43.7107,
-      "lon": -79.3542
+      "lon": -79.3542,
+      "visual_lat": 19.5,
+      "visual_lon": 12
     },
     {
       "id": 100,
       "name": "SUNNYBROOK PARK STOP",
       "lat": 43.7132,
-      "lon": -79.3412
+      "lon": -79.3412,
+      "visual_lat": 20,
+      "visual_lon": 12
     },
     {
       "id": 101,
       "name": "DON VELLEY STOP",
       "lat": 43.7156,
-      "lon": -79.329
+      "lon": -79.329,
+      "visual_lat": 20.5,
+      "visual_lon": 12
     },
     {
       "id": 102,
       "name": "AGA KHAN PARK AND MUSEUM STOP",
       "lat": 43.7194,
-      "lon": -79.314
+      "lon": -79.314,
+      "visual_lat": 21.5,
+      "visual_lon": 12
     },
     {
       "id": 103,
       "name": "WYNFORD STOP",
       "lat": 43.7208,
-      "lon": -79.3027
+      "lon": -79.3027,
+      "visual_lat": 22,
+      "visual_lon": 12
     },
     {
       "id": 104,
       "name": "SLOANE STOP",
       "lat": 43.7218,
-      "lon": -79.292
+      "lon": -79.292,
+      "visual_lat": 22.5,
+      "visual_lon": 12
     },
     {
       "id": 105,
       "name": "O'CONNOR STOP",
       "lat": 43.7224,
-      "lon": -79.2812
+      "lon": -79.2812,
+      "visual_lat": 23,
+      "visual_lon": 12
     },
     {
       "id": 106,
       "name": "PHARMACY",
       "lat": 43.723,
-      "lon": -79.2706
+      "lon": -79.2706,
+      "visual_lat": 23.5,
+      "visual_lon": 12
     },
     {
       "id": 107,
       "name": "HAKIMI LEBOVIC STOP",
       "lat": 43.7235,
-      "lon": -79.2598
+      "lon": -79.2598,
+      "visual_lat": 24,
+      "visual_lon": 12
     },
     {
       "id": 108,
       "name": "GOLDEN MILE STOP",
       "lat": 43.724,
-      "lon": -79.2485
+      "lon": -79.2485,
+      "visual_lat": 24.5,
+      "visual_lon": 12
     },
     {
       "id": 109,
       "name": "BIRCHMOUNT STOP",
       "lat": 43.7245,
-      "lon": -79.2375
+      "lon": -79.2375,
+      "visual_lat": 25,
+      "visual_lon": 12
     },
     {
       "id": 110,
       "name": "IONVIEW STOP",
       "lat": 43.7248,
-      "lon": -79.2265
+      "lon": -79.2265,
+      "visual_lat": 25.5,
+      "visual_lon": 12
     }
   ],
   "edges": [

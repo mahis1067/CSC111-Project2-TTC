@@ -14,10 +14,6 @@ and the TA that marks this project.
 
 This file is Copyright (c) Jasmine Bui
 """
-"""
-CSC111 Winter 2026 Project 2: Visualizaiton
-
-Instructions (READ THIS FIRST!)
 
 import dash
 import main
@@ -35,17 +31,19 @@ def get_all_edges(vertices: set) -> tuple:
     edge_sub = {"lats": [], "lons": []}
     edge_lrt = {"lats": [], "lons": []}
     edge_st = {"lats": [], "lons": []}
+    scale_lat = 15
+    scale_lon = -15
     for v in vertices:
         for n in v.neighbours.values():
             for x in n[1]:
                 if x.edge_type == 'subway':
                     # Start coord
-                    edge_sub["lats"].append(v.lat)
-                    edge_sub["lons"].append(v.lon)
+                    edge_sub["lats"].append(v.visual_lat*scale_lat)
+                    edge_sub["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_sub["lats"].append(n[0].lat)
-                    edge_sub["lons"].append(n[0].lon)
+                    edge_sub["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_sub["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_sub["lats"].append(None)
@@ -53,12 +51,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'lrt':
                     # Start coord
-                    edge_lrt["lats"].append(v.lat)
-                    edge_lrt["lons"].append(v.lon)
+                    edge_lrt["lats"].append(v.visual_lat*scale_lat)
+                    edge_lrt["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_lrt["lats"].append(n[0].lat)
-                    edge_lrt["lons"].append(n[0].lon)
+                    edge_lrt["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_lrt["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_lrt["lats"].append(None)
@@ -66,12 +64,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'streetcar':
                     # Start coord
-                    edge_st["lats"].append(v.lat)
-                    edge_st["lons"].append(v.lon)
+                    edge_st["lats"].append(v.visual_lat*scale_lat)
+                    edge_st["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_st["lats"].append(n[0].lat)
-                    edge_st["lons"].append(n[0].lon)
+                    edge_st["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_st["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_st["lats"].append(None)
@@ -118,24 +116,24 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
 
     # Draw all the edges
     fig = go.Figure(go.Scatter(
-        x=edge_sub["lons"],
-        y=edge_sub["lats"],
+        x=edge_sub["lats"],
+        y=edge_sub["lons"],
         mode='lines',
         line=dict(width=8, color='blue'),
         hoverinfo='none',
         name="Subway Lines"
     ))
     fig.add_trace(go.Scatter(
-        x=edge_lrt["lons"],
-        y=edge_lrt["lats"],
+        x=edge_lrt["lats"],
+        y=edge_lrt["lons"],
         mode='lines',
         line=dict(width=8, color='green'),
         hoverinfo='none',
         name="LRT Lines"
     ))
     fig.add_trace(go.Scatter(
-        x=edge_st["lons"],
-        y=edge_st["lats"],
+        x=edge_st["lats"],
+        y=edge_st["lons"],
         mode='lines',
         line=dict(width=2, color='gray'),
         hoverinfo='none',
@@ -144,8 +142,8 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
 
     # Draw all the stations
     fig.add_trace(go.Scatter(
-        x=[v.lon for v in vertices],
-        y=[v.lat for v in vertices],
+        x=[v.visual_lat*15 for v in vertices],
+        y=[v.visual_lon*-15 for v in vertices],
         mode='markers',
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
@@ -179,8 +177,8 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
     stations, edge = path.get_all_vertex_in_path(), path.get_edge_latlon()
 
     fig.add_trace(go.Scatter(
-        x=edge["lons"],
-        y=edge["lats"],
+        x=edge["lats"],
+        y=edge["lons"],
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
@@ -190,8 +188,8 @@ def highlight_path(graph: TTCGraph, fig1: go.Figure, path: Path) -> go.Figure:
     ))
 
     fig.add_trace(go.Scatter(
-        x=[v.lon for v in stations],
-        y=[v.lat for v in stations],
+        x=[v.visual_lat*15 for v in stations],
+        y=[v.visual_lon*-15 for v in stations],
         mode='markers',
         marker=dict(size=15, color='white', line=dict(width=4, color='red')),
         text=[v.name for v in stations],
@@ -229,7 +227,7 @@ app.layout = html.Div([
             dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Line:']),
-            dcc.Dropdown(options=["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"], id="line")],
+            dcc.Dropdown(options=["Line 1", "Line 2", "Line 4", "Line 5", "Line 6"], id="line")],
             style=dict(width='33.33%')),
         html.Div(children=[
             html.Label(['Delay Type:']),
