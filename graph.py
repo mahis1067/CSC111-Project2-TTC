@@ -155,25 +155,19 @@ class Path:
             s = self.steps[i]
             current_line = s.line
 
-            #walking step
             if s.edge_type == "walking":
                 print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
                 just_finished_walking = True
                 continue
 
-            # first step
-            elif prev_step is None and just_finished_walking:
-                print(
-                    f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
+            if prev_step is None or just_finished_walking:
+                phrase = "Starting at" if not just_finished_walking else "At"
+                print(f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}")
+                just_finished_walking = False
 
-            elif prev_step is None:
-                print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
-
-
-            # transfering between lines
             elif current_line != prev_line:
                 print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
-                print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
+                print(f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}")
 
             prev_line = current_line
             prev_step = s
