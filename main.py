@@ -78,13 +78,13 @@ def main():
     avoid_vertex = set()
     avoid_edge = set()
 
-    _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds)
-    _, prev_Delay = graph.find_shortest_path_all(start, avoid_edge, speeds)
-
-    NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, destination)
-    Delay_path = graph.reconstruct_path(prev_Delay, start, destination)
-    DelayWalk_path = graph.reconstruct_path_walk(prev_Delay, start, destination)
-    JustWalk_path = graph.making_walking_path(current_station, destination, speeds["walking"])
+    # _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds)
+    # _, prev_Delay = graph.find_shortest_path_all(start, avoid_edge, speeds)
+    #
+    # NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, destination)
+    # Delay_path = graph.reconstruct_path(prev_Delay, start, destination)
+    # DelayWalk_path = graph.reconstruct_path_walk(prev_Delay, start, destination)
+    # JustWalk_path = graph.making_walking_path(current_station, destination, speeds["walking"])
     #
     # # delay_time = get from decision tree
     #

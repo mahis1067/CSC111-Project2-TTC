@@ -325,9 +325,9 @@ class TTCGraph:
             d1, d2 = None, None
         elif line == "1":
             if 1 <= id1 <= 22 and 1 <= id2 <= 22:
-                d1, d2 = "southbound", "northbound"
+                d1, d2 = "towards Vaughan", "towards Finch"
             else:
-                d1, d2 = "northbound", "southbound"
+                d1, d2 = "towards Finch", "towards Vaughan"
         else:
             d1, d2 = "eastbound", "westbound"
 
