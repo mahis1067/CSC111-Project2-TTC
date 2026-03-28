@@ -4,428 +4,571 @@
       "id": 1,
       "name": "VAUGHAN MC STATION",
       "lat": 43.7942,
-      "lon": -79.5275
+      "lon": -79.5275,
+      "visual_lat": 7,
+      "visual_lon": 1
     },
     {
       "id": 2,
       "name": "HIGHWAY 407 STATION",
       "lat": 43.783,
-      "lon": -79.5236
+      "lon": -79.5236,
+      "visual_lat": 7,
+      "visual_lon": 2
     },
     {
       "id": 3,
       "name": "PIONEER VILLAGE STATION",
       "lat": 43.7734,
-      "lon": -79.5169
+      "lon": -79.5169,
+      "visual_lat": 8,
+      "visual_lon": 3
     },
     {
       "id": 4,
       "name": "YORK UNIVERSITY STATION",
       "lat": 43.7725,
-      "lon": -79.4994
+      "lon": -79.4994,
+      "visual_lat": 9,
+      "visual_lon": 4
     },
     {
       "id": 5,
       "name": "FINCH WEST STATION",
       "lat": 43.7648,
-      "lon": -79.4912
+      "lon": -79.4912,
+      "visual_lat": 10,
+      "visual_lon": 5
     },
     {
       "id": 6,
       "name": "DOWNSVIEW PARK STATION",
       "lat": 43.7496,
-      "lon": -79.4627
+      "lon": -79.4627,
+      "visual_lat": 11,
+      "visual_lon": 6
     },
     {
       "id": 7,
       "name": "SHEPPARD WEST STATION",
       "lat": 43.749,
-      "lon": -79.4619
+      "lon": -79.4619,
+      "visual_lat": 12,
+      "visual_lon": 7
     },
     {
       "id": 8,
       "name": "WILSON STATION",
       "lat": 43.7344,
-      "lon": -79.4507
+      "lon": -79.4507,
+      "visual_lat": 12,
+      "visual_lon": 8
     },
     {
       "id": 9,
       "name": "YORKDALE STATION",
       "lat": 43.7253,
-      "lon": -79.447
+      "lon": -79.447,
+      "visual_lat": 12,
+      "visual_lon": 9
     },
     {
       "id": 10,
       "name": "LAWRENCE WEST STATION",
       "lat": 43.7168,
-      "lon": -79.444
+      "lon": -79.444,
+      "visual_lat": 12,
+      "visual_lon": 10
     },
     {
       "id": 11,
       "name": "GLENCAIRN STATION",
       "lat": 43.709,
-      "lon": -79.4408
+      "lon": -79.4408,
+      "visual_lat": 12,
+      "visual_lon": 11
     },
     {
       "id": 12,
       "name": "CEDARVALE STATION",
       "lat": 43.6994,
-      "lon": -79.4362
+      "lon": -79.4362,
+      "visual_lat": 12,
+      "visual_lon": 12
     },
     {
       "id": 13,
       "name": "ST CLAIR WEST STATION",
       "lat": 43.6849,
-      "lon": -79.4169
+      "lon": -79.4169,
+      "visual_lat": 14,
+      "visual_lon": 14
     },
     {
       "id": 14,
       "name": "DUPONT STATION",
       "lat": 43.6757,
-      "lon": -79.4076
+      "lon": -79.4076,
+      "visual_lat": 15,
+      "visual_lon": 15
+
     },
     {
       "id": 15,
       "name": "SPADINA STATION",
       "lat": 43.6673,
-      "lon": -79.4038
+      "lon": -79.4038,
+      "visual_lat": 15,
+      "visual_lon": 16
     },
     {
       "id": 16,
       "name": "ST GEORGE STATION",
       "lat": 43.6682,
-      "lon": -79.399
+      "lon": -79.399,
+      "visual_lat": 16,
+      "visual_lon": 16
     },
     {
       "id": 17,
       "name": "MUSEUM STATION",
       "lat": 43.6679,
-      "lon": -79.3948
+      "lon": -79.3948,
+      "visual_lat": 16,
+      "visual_lon": 17
     },
     {
       "id": 18,
       "name": "QUEEN'S PARK STATION",
       "lat": 43.664,
-      "lon": -79.3924
+      "lon": -79.3924,
+      "visual_lat": 16,
+      "visual_lon": 18
     },
     {
       "id": 19,
       "name": "ST PATRICK STATION",
       "lat": 43.6548,
-      "lon": -79.3883
+      "lon": -79.3883,
+      "visual_lat": 16,
+      "visual_lon": 19
     },
     {
       "id": 20,
       "name": "OSGOODE STATION",
       "lat": 43.6508,
-      "lon": -79.3869
+      "lon": -79.3869,
+      "visual_lat": 16,
+      "visual_lon": 20
     },
     {
       "id": 21,
       "name": "ST ANDREW STATION",
       "lat": 43.6478,
-      "lon": -79.3825
+      "lon": -79.3825,
+      "visual_lat": 16,
+      "visual_lon": 21
     },
     {
       "id": 22,
       "name": "UNION STATION",
       "lat": 43.6453,
-      "lon": -79.3806
+      "lon": -79.3806,
+      "visual_lat": 17,
+      "visual_lon": 22
     },
     {
       "id": 23,
       "name": "KING STATION",
       "lat": 43.6492,
-      "lon": -79.3778
+      "lon": -79.3778,
+      "visual_lat": 18,
+      "visual_lon": 21
     },
     {
       "id": 24,
       "name": "QUEEN STATION",
       "lat": 43.6537,
-      "lon": -79.379
+      "lon": -79.379,
+      "visual_lat": 18,
+      "visual_lon": 20
     },
     {
       "id": 25,
       "name": "TMU STATION",
       "lat": 43.6561,
-      "lon": -79.3808
+      "lon": -79.3808,
+      "visual_lat": 18,
+      "visual_lon": 19
     },
     {
       "id": 26,
       "name": "COLLEGE STATION",
       "lat": 43.6614,
-      "lon": -79.3837
+      "lon": -79.3837,
+      "visual_lat": 18,
+      "visual_lon": 18
     },
     {
       "id": 27,
       "name": "WELLESLEY STATION",
       "lat": 43.6657,
-      "lon": -79.3847
+      "lon": -79.3847,
+      "visual_lat": 18,
+      "visual_lon": 17
     },
     {
       "id": 28,
       "name": "BLOOR STATION",
       "lat": 43.671,
-      "lon": -79.385
+      "lon": -79.385,
+      "visual_lat": 18,
+      "visual_lon": 16
     },
     {
       "id": 29,
       "name": "ROSEDALE STATION",
       "lat": 43.6772,
-      "lon": -79.3888
+      "lon": -79.3888,
+      "visual_lat": 18,
+      "visual_lon": 15
     },
     {
       "id": 30,
       "name": "SUMMERHILL STATION",
       "lat": 43.6824,
-      "lon": -79.3904
+      "lon": -79.3904,
+      "visual_lat": 18,
+      "visual_lon": 14
     },
     {
       "id": 31,
       "name": "ST CLAIR STATION",
       "lat": 43.6885,
-      "lon": -79.392
+      "lon": -79.392,
+      "visual_lat": 18,
+      "visual_lon": 13
     },
     {
       "id": 32,
       "name": "DAVISVILLE STATION",
       "lat": 43.6977,
-      "lon": -79.3972
+      "lon": -79.3972,
+      "visual_lat": 18,
+      "visual_lon": 12
     },
     {
       "id": 33,
       "name": "EGLINTON STATION",
       "lat": 43.7069,
-      "lon": -79.3989
+      "lon": -79.3989,
+      "visual_lat": 18,
+      "visual_lon": 11
     },
     {
       "id": 34,
       "name": "LAWRENCE STATION",
       "lat": 43.7255,
-      "lon": -79.402
+      "lon": -79.402,
+      "visual_lat": 18,
+      "visual_lon": 10
+
+
     },
     {
       "id": 35,
       "name": "YORK MILLS STATION",
       "lat": 43.7445,
-      "lon": -79.4068
+      "lon": -79.4068,
+      "visual_lat": 18,
+      "visual_lon": 9
     },
     {
       "id": 36,
       "name": "SHEPPARD STATION",
       "lat": 43.7614,
-      "lon": -79.411
+      "lon": -79.411,
+      "visual_lat": 18,
+      "visual_lon": 8
     },
     {
       "id": 37,
       "name": "NORTH YORK STATION",
       "lat": 43.7698,
-      "lon": -79.4126
+      "lon": -79.4126,
+      "visual_lat": 18,
+      "visual_lon": 7
     },
     {
       "id": 38,
       "name": "FINCH STATION",
       "lat": 43.7806,
-      "lon": -79.4146
+      "lon": -79.4146,
+      "visual_lat": 18,
+      "visual_lon": 6
     },
     {
       "id": 39,
       "name": "KIPLING STATION",
       "lat": 43.6371,
-      "lon": -79.5362
+      "lon": -79.5362,
+      "visual_lat": 4,
+      "visual_lon": 16
     },
     {
       "id": 40,
       "name": "ISLINGTON STATION",
       "lat": 43.6454,
-      "lon": -79.5246
+      "lon": -79.5246,
+      "visual_lat": 5,
+      "visual_lon": 16
     },
     {
       "id": 41,
       "name": "ROYAL YORK STATION",
       "lat": 43.6484,
-      "lon": -79.5115
+      "lon": -79.5115,
+      "visual_lat": 5.5,
+      "visual_lon": 16
     },
     {
       "id": 42,
       "name": "OLD MILL STATION",
       "lat": 43.6492,
-      "lon": -79.4959
+      "lon": -79.495,
+      "visual_lat": 6,
+      "visual_lon": 16
     },
     {
       "id": 43,
       "name": "JANE STATION",
       "lat": 43.6491,
-      "lon": -79.4839
+      "lon": -79.4839,
+      "visual_lat": 6.5,
+      "visual_lon": 16
     },
     {
       "id": 45,
       "name": "RUNNYMEDE STATION",
       "lat": 43.6518,
-      "lon": -79.4752
+      "lon": -79.4752,
+      "visual_lat": 7,
+      "visual_lon": 16
     },
     {
       "id": 46,
       "name": "HIGH PARK STATION",
       "lat": 43.653,
-      "lon": -79.4661
+      "lon": -79.4661,
+      "visual_lat": 7.5,
+      "visual_lon": 16
     },
     {
       "id": 47,
       "name": "KEELE STATION",
       "lat": 43.6555,
-      "lon": -79.4598
+      "lon": -79.4598,
+      "visual_lat": 8,
+      "visual_lon": 16
     },
     {
       "id": 48,
       "name": "DUNDAS WEST STATION",
       "lat": 43.6569,
-      "lon": -79.4522
+      "lon": -79.4522,
+      "visual_lat": 8.5,
+      "visual_lon": 16
     },
     {
       "id": 49,
       "name": "LANSDOWNE STATION",
       "lat": 43.6594,
-      "lon": -79.4422
+      "lon": -79.4422,
+      "visual_lat": 9,
+      "visual_lon": 16
     },
     {
       "id": 50,
       "name": "DUFFERIN STATION",
       "lat": 43.6607,
-      "lon": -79.4353
+      "lon": -79.4353,
+      "visual_lat": 9.5,
+      "visual_lon": 16
     },
     {
       "id": 51,
       "name": "OSSINGTON STATION",
       "lat": 43.662,
-      "lon": -79.4269
+      "lon": -79.4269,
+      "visual_lat": 10,
+      "visual_lon": 16
     },
     {
       "id": 52,
       "name": "CHRISTIE STATION",
       "lat": 43.6641,
-      "lon": -79.4184
+      "lon": -79.4184,
+      "visual_lat": 11,
+      "visual_lon": 16
     },
     {
       "id": 53,
       "name": "BATHURST STATION",
       "lat": 43.6662,
-      "lon": -79.4113
+      "lon": -79.4113,
+      "visual_lat": 12,
+      "visual_lon": 16
     },
     {
       "id": 54,
       "name": "BAY STATION",
       "lat": 43.67,
-      "lon": -79.39
+      "lon": -79.39,
+      "visual_lat": 17,
+      "visual_lon": 16
     },
     {
       "id": 55,
       "name": "SHERBOURNE STATION",
       "lat": 43.6724,
-      "lon": -79.3764
+      "lon": -79.3764,
+      "visual_lat": 19,
+      "visual_lon": 16
     },
     {
       "id": 56,
       "name": "CASTLE FRANK STATION",
       "lat": 43.6738,
-      "lon": -79.3685
+      "lon": -79.3685,
+      "visual_lat": 19.5,
+      "visual_lon": 16
     },
     {
       "id": 57,
       "name": "BROADVIEW STATION",
       "lat": 43.6768,
-      "lon": -79.3588
+      "lon": -79.3588,
+      "visual_lat": 20,
+      "visual_lon": 16
     },
     {
       "id": 58,
       "name": "CHESTER STATION",
       "lat": 43.6784,
-      "lon": -79.3526
+      "lon": -79.3526,
+      "visual_lat": 20.5,
+      "visual_lon": 16
     },
     {
       "id": 59,
       "name": "PAPE STATION",
       "lat": 43.6801,
-      "lon": -79.3448
+      "lon": -79.3448,
+      "visual_lat": 21,
+      "visual_lon": 16
     },
     {
       "id": 60,
       "name": "DONLANDS STATION",
       "lat": 43.6819,
-      "lon": -79.3379
+      "lon": -79.3379,
+      "visual_lat": 21.5,
+      "visual_lon": 16
     },
     {
       "id": 61,
       "name": "GREENWOOD STATION",
       "lat": 43.6833,
-      "lon": -79.3306
+      "lon": -79.3306,
+      "visual_lat": 22,
+      "visual_lon": 16
     },
     {
       "id": 62,
       "name": "COXWELL STATION",
       "lat": 43.6849,
-      "lon": -79.3231
+      "lon": -79.3231,
+      "visual_lat": 22.5,
+      "visual_lon": 16
     },
     {
       "id": 63,
       "name": "WOODBINE STATION",
       "lat": 43.6864,
-      "lon": -79.3127
+      "lon": -79.3127,
+      "visual_lat": 23,
+      "visual_lon": 16
     },
     {
       "id": 64,
       "name": "MAIN STREET STATION",
       "lat": 43.689,
-      "lon": -79.3018
+      "lon": -79.3018,
+      "visual_lat": 23.5,
+      "visual_lon": 16
     },
     {
       "id": 65,
       "name": "VICTORIA PARK STATION",
       "lat": 43.6948,
-      "lon": -79.288
+      "lon": -79.288,
+      "visual_lat": 24.5,
+      "visual_lon": 15
     },
     {
       "id": 66,
       "name": "WARDEN STATION",
       "lat": 43.7118,
-      "lon": -79.2792
+      "lon": -79.2792,
+      "visual_lat": 25.5,
+      "visual_lon": 14
     },
     {
       "id": 67,
       "name": "KENNEDY STATION",
       "lat": 43.7325,
-      "lon": -79.2639
+      "lon": -79.2639,
+      "visual_lat": 26.5,
+      "visual_lon": 12
     },
     {
       "id": 68,
       "name": "BAYVIEW STATION",
       "lat": 43.7667,
-      "lon": -79.3868
+      "lon": -79.3868,
+      "visual_lat": 19,
+      "visual_lon": 8
     },
     {
       "id": 69,
       "name": "BESSARION STATION",
       "lat": 43.7692,
-      "lon": -79.3763
+      "lon": -79.3763,
+      "visual_lat": 20,
+      "visual_lon": 8
     },
     {
       "id": 70,
       "name": "LESLIE STATION",
       "lat": 43.7714,
-      "lon": -79.3673
+      "lon": -79.3673,
+      "visual_lat": 21,
+      "visual_lon": 8
     },
     {
       "id": 71,
       "name": "DON MILLS STATION",
       "lat": 43.7756,
-      "lon": -79.3456
+      "lon": -79.3456,
+      "visual_lat": 22,
+      "visual_lon": 8
     }
   ],
   "edges": [
     {
       "1": [[1, 38]],
       "2": [[39,43], [45, 52], 15, 16, 53, 28, [54, 67]],
-      "4": [68, 71]
+      "4": [36, 68, 71]
     }
   ],
   "delay_types": [

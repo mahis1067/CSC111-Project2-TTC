@@ -40,10 +40,13 @@ class Step:
      - edge_type: the method of transport
      - line: line number
      - time: Time in which that step takes in minutes
+     - direction: Direction in which the step is going in, walking steps have no direction
 
     Representation Invariants:
      - self.edge_type in ["subway", "lrt", "streetcar", "walking"]
      - self.time >= 0.0
+     - if self.direction is not None self.direction in ["northbound", "southbound", "westbound", "eastbound"]
+     - self.line in [1,2,4,5,6,501,503,504,505,506,507,508,509,510,511,512]
 
     """
 
@@ -64,6 +67,10 @@ class Path:
      - steps: list of all Steps
      - walk_from_id: the id in which the route should start walking
      - walk_to_id: the id in which the route should walk until
+     - walk_time: the total time for walking in the path
+
+     Representation Invariants:
+      - self.walk_time >= 0.0
 
     """
 
@@ -72,12 +79,28 @@ class Path:
     walk_to_id: int | None = None
     walk_time: float = 0.0
 
+    def get_all_vertex_in_path(self, graph: TTCGraph) -> tuple[_Vertex]:
+        ids = ()
+        for s in self.steps:
+            ids += (graph.get_vertex_obj(s.from_id))
+
+        return ids
+
+    def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
+        lat = []
+        lon = []
+
+        for s in self.steps:
+            lat += graph.get_vertex_coordinates(s.from_id)[0]
+            lon += graph.get_vertex_coordinates(s.from_id)[1]
+
+        return {"lats": lat, "lons": lon}
+
+
+
     def total_time(self) -> float:
         """
         Calculates the total time of the Path in minutes
-
-        Preconditions:
-         - self.steps is not None
         """
         return sum(step.time for step in self.steps) + self.walk_time
 
@@ -116,40 +139,40 @@ class Path:
                 count += 1
         return count
 
-    def print_instruction(self, graph: TTCGraph, walk: bool) -> None:
-
+    def print_instruction(self, graph: TTCGraph) -> None:
+        """
+        Print the user instructions for the given path.
+        If the edge type is walking, print a step specifying the start walking
+        If the path is start, print starting at ___
+        If the user gets of a subway or switches line, its specified in instructions aswell
+        """
         if not self.steps:
-            print("No steps found")
+            print("No path found")
             return
 
         prev_line = None
         prev_step = None
+        just_finished_walking = False
 
         for i in range(len(self.steps)):
             s = self.steps[i]
             current_line = s.line
 
+            #walking step
             if s.edge_type == "walking":
                 print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
+                just_finished_walking = True
                 continue
 
-            if walk and self.walk_from_id is not None and s.to_id == self.walk_from_id:
+            # first step
+            elif prev_step is None and just_finished_walking:
+                print(f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
 
-                if prev_step is not None:
-                    print(f"Keep going until {graph.get_vertex_name(s.to_id)}")
-
-                if self.walk_to_id is not None:
-                    dest_id = self.walk_to_id
-                else:
-                    dest_id = self.steps[-1].to_id
-
-
-                print(f"Start walking from {graph.get_vertex_name(self.walk_from_id)} until {graph.get_vertex_name(dest_id)}")
-                return
-
-            if prev_step is None:
+            elif prev_step is None:
                 print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
 
+
+            # transfering between lines
             elif current_line != prev_line:
                 print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
                 print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
@@ -157,10 +180,8 @@ class Path:
             prev_line = current_line
             prev_step = s
 
-        if prev_step is None:
-            return
-
-        print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
+        if prev_step is not None and prev_step.edge_type != "walking":
+            print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
 
 
 class _Vertex:
@@ -183,14 +204,18 @@ class _Vertex:
     name: str
     lat: float
     lon: float
+    visual_lat: float
+    visual_lon: float
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
-    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0) -> None:
+    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0, visual_lon: float = 0.0) -> None:
         self.vertex_id = vertex_id
         self.name = name
         self.lat = lat
         self.lon = lon
         self.neighbours = {}
+        self.visual_lon = visual_lon
+        self.visual_lat = visual_lat
 
 
 class _Edge:
@@ -235,23 +260,42 @@ class TTCGraph:
         self._vertices = {}
 
     def get_vertex_obj(self, id: int) -> _Vertex:
+        """
+        Return the vertex objects of the given id in the graph
+        """
         return self._vertices[id]
 
     def get_all_vertex_obj(self) -> set[_Vertex]:
+        """
+        Returns a set of all vertex objects in the graph
+        """
+
         return {i for i in self._vertices.values()}
 
+    def get_vertex_coordinates(self, id) -> tuple[float, float]:
+        v = self._vertices[id]
+        return (v.lat, v.lon)
+
     def get_vertex_name(self, id) -> str:
+        """
+        Returns the name of the vertex from given id
+        """
 
         if id not in self._vertices:
             return "no vertex"
         return self._vertices[id].name
 
-    def add_vertex(self, vertex_id: int, name: str, lat: float, lon: float) -> None:
-        """Add a vertex with the given item to this graph.
-
+    def add_vertex(self, vertex_id: int,
+                   name: str,
+                   lat: float,
+                   lon: float,
+                   visual_lat: float,
+                   visual_lon: float) -> None:
+        """
+        Add a vertex with the given item to this graph.
         The new vertex is not adjacent to any other vertices.
         """
-        self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon)
+        self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon, visual_lat, visual_lon)
 
     def get_distance(self, id1: int, id2: int) -> float:
         """
@@ -263,9 +307,10 @@ class TTCGraph:
         return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
 
     def add_edge(self, id1: Any, id2: Any, edge_type: str, line: str) -> None:
-        """Add an edge between the two vertices with the given items in this graph.
+        """Add an edge between the two vertices with the given items in this graph. Include direction,
+        line and edge type
 
-        Raise a ValueError if item1 or item2 do not appear as vertices in this graph.
+        Raise a ValueError if id1 or id2 do not appear as vertices in this graph.
 
         Preconditions:
             - item1 != item2
@@ -310,81 +355,108 @@ class TTCGraph:
         else:
             return []
 
+    def get_edge_obj(self, from_id: int, to_id: int, line: str | None) -> _Edge | None:
+        """
+        Return an edge object between from_id and to_id on the given line.
+        Return None if no such edge exists.
+        """
+        if from_id not in self._vertices or to_id not in self._vertices:
+            return None
+        if to_id not in self._vertices[from_id].neighbours:
+            return None
+
+        for edge in self._vertices[from_id].neighbours[to_id][1]:
+            if edge.line == line:
+                return edge
+        return None
+
     def find_shortest_path_all(self, start: int,
-                               avoid_vertices: set[int],
-                               avoid_types: set[str],
-                               speeds: dict[str, float]) -> tuple[dict[int, float],
-                                                                  dict[int, tuple[int, str, str | None, float, str | None]]]:
+                               avoid_lines: set[str],
+                               speeds: dict[str, float],
+                               allow_bypass: bool = True,
+                               avoid_edges: set[tuple[int, int, str | None]] | None = None) -> tuple[dict[int, float],
+    dict[int, tuple[int, str, str | None, float, str | None]]]:
+
         """
         Finds the shortest path from start to all other vertices.
+        Allows for only using the ttc, or walking (if allow_bypass = True)
         """
+
+        avoid_edges = avoid_edges or set()
 
         all_times = {v: float("inf") for v in self._vertices}
         # Sets the default distance of all the vertices to infinity
-
         path = {}
-
         visited = set()
         unvisited = set(self._vertices.keys())
-
-        all_times[start] = 0
+        all_times[start] = 0.0
         # Distance from start to start is 0
 
-        while len(visited) < len(self._vertices):   #Go through until all vertices have been visted
-
-            current_vertex = None    #Set current vertex as None
-            min_dist = float("inf")  #default min distance is infinity
-
-            # Find closest unvisited node
+        while unvisited:
+            # Find the unvisited vertex with the shortest travel time
+            current_vertex = None
+            min_dist = float("inf")
             for v in unvisited:
                 if all_times[v] < min_dist:
                     min_dist = all_times[v]
                     current_vertex = v
 
-            # If no reachable node remains
+            # If the closest vertex is unreacable (distance is inf) we are done
             if current_vertex is None:
                 break
 
-            for neighbour_id, (_, edges) in self._vertices[current_vertex].neighbours.items():
-                #loop through the current vertex's neighbours
+            current_v_obj = self._vertices[current_vertex]
+            for neighbour_id, (_, edges) in current_v_obj.neighbours.items():
 
-                # Skip avoided nodes
-                if neighbour_id in avoid_vertices:
-                    continue
-
-                # Skip already visited nodes
+                # Skip neighbour if already done.
                 if neighbour_id in visited:
                     continue
 
-                # Calculate best travel time among all allowed edge types
+                # Finding fastest way to get to destination
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
+                    blocked_by_edge_delay = (
+                        (current_vertex, neighbour_id, edge.line) in avoid_edges
+                        or (neighbour_id, current_vertex, edge.line) in avoid_edges
+                    )
 
-                    if edge.edge_type in avoid_types:
+                    if edge.line in avoid_lines or blocked_by_edge_delay:
                         continue
-
                     distance = self.get_distance(current_vertex, neighbour_id)
                     speed = speeds.get(edge.edge_type, 5.0)
-                    edge_time = (distance / speed)*60
-
+                    edge_time = (distance / speed) * 60
                     if edge_time < best_edge_time:
                         best_edge_time = edge_time
                         best_edge = edge
 
-                if best_edge_time == float("inf"):
-                    continue
+                if best_edge_time != float("inf"):
+                    if all_times[current_vertex] + best_edge_time < all_times[neighbour_id]:
+                        all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
+                        path[neighbour_id] = (current_vertex, best_edge.edge_type,
+                                              best_edge.line, best_edge_time,
+                                              best_edge.direction)
 
-                new_times = all_times[current_vertex] + best_edge_time
-
-                if new_times < all_times[neighbour_id]:   #Replace the shortest distance collected with the new distance
-                    all_times[neighbour_id] = new_times
-                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge_time, best_edge.direction)
+                # If no transit line is available for this connection, optionally walk.
+                if allow_bypass and best_edge is None:
+                    distance = self.get_distance(current_vertex, neighbour_id)
+                    walk_time = (distance / speeds.get("walking", 5.0)) * 60
+                    if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
+                        all_times[neighbour_id] = all_times[current_vertex] + walk_time
+                        path[neighbour_id] = (current_vertex, "walking", None, walk_time, None)
 
             visited.add(current_vertex)
             unvisited.remove(current_vertex)
 
         return all_times, path
+
+    def check_vertex_in_graph(self, id) -> bool:
+        """
+        Returns True if the given vertex is in the graph.
+        """
+        if id in self._vertices:
+            return True
+        return False
 
     @staticmethod
     def reconstruct_path(prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
@@ -398,14 +470,14 @@ class TTCGraph:
             return Path([])
 
         elif end not in prev:
-            return None
+            return Path([])
 
         steps = []
         current = end
 
         while current != start:
             if current not in prev:
-                return None
+                return Path([])
 
             previous, edge_type, line, edge_time, direction = prev[current]
             steps.append(Step(previous, current, edge_type, line, edge_time, direction))
@@ -445,6 +517,9 @@ class TTCGraph:
         return Path(steps=new_path)
 
     def making_walking_path(self, start_id: int, end_id: int, walk_speed: float = 5.0) -> Path:
+        """
+        Returns a path with one step if the user were to only walk from their start id to end id
+        """
 
         distance = self.get_distance(start_id, end_id)
         total_time = (distance/walk_speed)*60
@@ -452,3 +527,105 @@ class TTCGraph:
         step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
 
         return Path([step])
+
+    def get_nearest_non_avoided(self, station_id: int, avoid_line_vertex: dict[int, set[str]]) -> int | None:
+        """
+        Returns the id of the nearest neighbour of station_id where at least one line can still be
+        used at the neighbour station.
+        Returns None if no such neighbour exists.
+
+        >>> g = TTCGraph()
+        >>> g.add_vertex(1, 'Wilson', 43.7327, -79.4702)
+        >>> g.add_vertex(2, 'Yorkdale', 43.7247, -79.4609)
+        >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
+        >>> g.add_edge(1, 2, 'subway', '1')
+        >>> g.add_edge(2, 3, 'subway', '1')
+        >>> g.get_nearest_non_avoided(2, {3: {'1'}})
+        1
+        >>> g.get_nearest_non_avoided(2, {1: {'1'}, 3: {'1'}}) is None
+        True
+        """
+        vertex = self.get_vertex_obj(station_id)
+        best_id = None
+        best_dist = float("inf")
+
+        for neighbour_id, neighbour_obj in vertex.neighbours.items():
+            for edge in neighbour_obj[1]:
+                if edge.line not in avoid_line_vertex.get(neighbour_id, set()):
+                    dist = self.get_distance(station_id, neighbour_id)
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_id = neighbour_id
+
+        return best_id
+
+    def plan_route(self, start: int, destination: int, avoid_stations: set[int],
+                   avoid_types: set[str], speeds: dict[str, float]) -> Path | None:
+        """
+        Plans a full route from start to destination, automatically handling avoided stations
+        by walking around them. Covers three cases:
+         - avoided start: walks to nearest non-avoided neighbour, then takes transit
+         - avoided destination: takes transit to nearest non-avoided neighbour, then walks
+         - avoided middle stations: Dijkstra skips them, walking fills the gap if needed
+
+        Returns None if no route can be found.
+
+        >>> g = TTCGraph()
+        >>> g.add_vertex(1, 'Wilson', 43.7327, -79.4702)
+        >>> g.add_vertex(2, 'Yorkdale', 43.7247, -79.4609)
+        >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
+        >>> g.add_vertex(4, 'Glencairn', 43.7247, -79.4500)
+        >>> g.add_edge(1, 2, 'subway', '1')
+        >>> g.add_edge(2, 3, 'subway', '1')
+        >>> g.add_edge(1, 4, 'subway', '1')
+        >>> g.add_edge(4, 3, 'subway', '1')
+        >>> speeds = {'subway': 30.0, 'walking': 5.0}
+        >>> p = g.plan_route(1, 3, set(), set(), speeds)
+        >>> p.steps[0].from_id
+        1
+        >>> p2 = g.plan_route(1, 3, {2}, set(), speeds)
+        >>> p2.steps[0].edge_type
+        'subway'
+        >>> p3 = g.plan_route(1, 3, {1}, set(), speeds)
+        >>> p3.steps[0].edge_type
+        'walking'
+        >>> p3.steps[0].from_id
+        1
+        """
+        actual_start = start
+        actual_dest = destination
+        walk_out = None
+        walk_in = None
+
+        # if start is avoided, walk to nearest non-avoided neighbour first
+        if start in avoid_stations:
+            nearest = self.get_nearest_non_avoided(start, avoid_stations)
+            if nearest is None:
+                return None
+            walk_out = self.making_walking_path(start, nearest, speeds["walking"])
+            actual_start = nearest
+
+        # if destination is avoided, find nearest non-avoided neighbour to walk from at the end
+        if destination in avoid_stations:
+            nearest = self.get_nearest_non_avoided(destination, avoid_stations)
+            if nearest is None:
+                return None
+            walk_in = self.making_walking_path(nearest, destination, speeds["walking"])
+            actual_dest = nearest
+
+        # find the shortest path between adjusted start and destination
+        all_times, prev = self.find_shortest_path_all(actual_start, avoid_stations, avoid_types, speeds)
+        transit_path = self.reconstruct_path_walk(prev, actual_start, actual_dest, all_times, speeds["walking"])
+
+        if transit_path is None:
+            return None
+
+        # stitch together walk_out + transit + walk_in
+        full_steps = []
+        if walk_out:
+            full_steps += walk_out.steps
+        full_steps += transit_path.steps
+        if walk_in:
+            full_steps += walk_in.steps
+
+        return Path(full_steps)

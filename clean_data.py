@@ -17,7 +17,6 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 
 import csv
 import openpyxl
-# import random
 from datetime import datetime
 
 
