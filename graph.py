@@ -439,7 +439,7 @@ class TTCGraph:
                                               best_edge.line, best_edge_time,
                                               best_edge.direction)
 
-                # If no transit line is available for this connection, optionally walk.
+                # If no transit line is available for this connection, walk optionally.
                 if allow_bypass and best_edge is None:
                     station_pair = (min(current_vertex, neighbour_id), max(current_vertex, neighbour_id))
                     walk_time = WALKING_TIMES.get(station_pair, (
