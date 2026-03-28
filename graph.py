@@ -439,10 +439,11 @@ class TTCGraph:
                                               best_edge.line, best_edge_time,
                                               best_edge.direction)
 
-                # If no transit line is available for this connection, optionally walk.
+                # If no transit line is available for this connection, walk optionally.
                 if allow_bypass and best_edge is None:
-                    distance = self.get_distance(current_vertex, neighbour_id)
-                    walk_time = (distance / speeds.get("walking", 5.0)) * 60
+                    station_pair = (min(current_vertex, neighbour_id), max(current_vertex, neighbour_id))
+                    walk_time = WALKING_TIMES.get(station_pair, (
+                                self.get_distance(current_vertex, neighbour_id) / speeds.get("walking", 5.0)) * 60)
                     if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
                         all_times[neighbour_id] = all_times[current_vertex] + walk_time
                         path[neighbour_id] = (current_vertex, "walking", None, walk_time, None)
