@@ -26,7 +26,14 @@ from typing import Any
 from haversine import Unit
 from dataclasses import dataclass
 import haversine as hs
+import json
 
+WALKING_TIMES = {}
+with open("walking_times/walking_times.json") as file:
+    data = json.load(file)
+    for key, value in data.items():
+        start, stop = key.split("_")
+        WALKING_TIMES[(int(start), int(stop))] = value
 
 
 @dataclass
@@ -157,24 +164,19 @@ class Path:
             s = self.steps[i]
             current_line = s.line
 
-            #walking step
             if s.edge_type == "walking":
                 print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
                 just_finished_walking = True
                 continue
 
-            # first step
-            elif prev_step is None and just_finished_walking:
-                print(f"Starting at {graph.get_vertex_name(s.from_id)}, get on line {s.line} {s.edge_type}, go {s.direction}")
+            if prev_step is None or just_finished_walking:
+                phrase = "Starting at" if not just_finished_walking else "At"
+                print(f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}")
+                just_finished_walking = False
 
-            elif prev_step is None:
-                print(f"Starting at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
-
-
-            # transfering between lines
             elif current_line != prev_line:
                 print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
-                print(f"Switch to the {s.line} {s.edge_type} at {graph.get_vertex_name(s.from_id)}, go {s.direction}")
+                print(f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}")
 
             prev_line = current_line
             prev_step = s
@@ -207,7 +209,8 @@ class _Vertex:
     visual_lon: float
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
-    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0, visual_lon: float = 0.0) -> None:
+    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0,
+                 visual_lon: float = 0.0) -> None:
         self.vertex_id = vertex_id
         self.name = name
         self.lat = lat
@@ -325,9 +328,9 @@ class TTCGraph:
             d1, d2 = None, None
         elif line == "1":
             if 1 <= id1 <= 22 and 1 <= id2 <= 22:
-                d1, d2 = "southbound", "northbound"
+                d1, d2 = "towards Vaughan", "towards Finch"
             else:
-                d1, d2 = "northbound", "southbound"
+                d1, d2 = "towards Finch", "towards Vaughan"
         else:
             d1, d2 = "eastbound", "westbound"
 
@@ -416,8 +419,8 @@ class TTCGraph:
                 best_edge = None
                 for edge in edges:
                     blocked_by_edge_delay = (
-                        (current_vertex, neighbour_id, edge.line) in avoid_edges
-                        or (neighbour_id, current_vertex, edge.line) in avoid_edges
+                            (current_vertex, neighbour_id, edge.line) in avoid_edges
+                            or (neighbour_id, current_vertex, edge.line) in avoid_edges
                     )
 
                     if edge.line in avoid_lines or blocked_by_edge_delay:
@@ -485,7 +488,8 @@ class TTCGraph:
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int, end: int,
+    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
+                              end: int,
                               all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
 
         """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
@@ -520,12 +524,17 @@ class TTCGraph:
         Returns a path with one step if the user were to only walk from their start id to end id
         """
 
-        distance = self.get_distance(start_id, end_id)
-        total_time = (distance/walk_speed)*60
+        station_pair = (min(start_id, end_id), max(start_id, end_id))
+        total_time = WALKING_TIMES.get(station_pair)
+        if station_pair not in WALKING_TIMES:
+            distance = self.get_distance(start_id, end_id)
+            total_time = (distance / walk_speed) * 60
+            step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
+            return Path([step])
 
-        step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
-
-        return Path([step])
+        else:
+            return Path([Step(from_id=start_id, to_id=end_id, direction=None,
+                          edge_type="walking", line=None, time=total_time)])
 
     def get_nearest_non_avoided(self, station_id: int, avoid_line_vertex: dict[int, set[str]]) -> int | None:
         """
