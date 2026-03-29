@@ -4,9 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)">
+    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="fixed error in graph">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/graph.py" beforeDir="false" afterPath="$PROJECT_DIR$/graph.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/names/lrt_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/lrt_names.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/names/streetcar_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/streetcar_names.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/names/subway_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/subway_names.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,7 +18,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="Mahi" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -55,12 +57,12 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "Iman",
+    "git-widget-placeholder": "main",
     "node.js.selected.package.tslint": "(autodetect)",
     "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
 }]]></component>
-  <component name="RunManager" selected="Python.main">
+  <component name="RunManager" selected="Python.visualization">
     <configuration name="graph" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="CSC111-Project2-TTC" />
       <option name="ENV_FILES" value="" />
@@ -90,6 +92,9 @@
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -111,9 +116,6 @@
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -132,9 +134,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.visualization" />
         <item itemvalue="Python.main" />
         <item itemvalue="Python.graph" />
         <item itemvalue="Python.visualization" />
+        <item itemvalue="Python.main" />
       </list>
     </recent_temporary>
   </component>
@@ -185,13 +189,30 @@
       <option name="project" value="LOCAL" />
       <updated>1774734296243</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="fixed error in graph">
+      <option name="closed" value="true" />
+      <created>1774735176535</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1774735176535</updated>
+    </task>
+    <task id="LOCAL-00006" summary="fixed error in graph">
+      <option name="closed" value="true" />
+      <created>1774735238785</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1774735238785</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Pasting my codes" />
     <MESSAGE value="typo fixes in name files, and added walking_times.json" />
     <MESSAGE value="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)" />
-    <option name="LAST_COMMIT_MESSAGE" value="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)" />
+    <MESSAGE value="fixed error in graph" />
+    <option name="LAST_COMMIT_MESSAGE" value="fixed error in graph" />
   </component>
 </project>
