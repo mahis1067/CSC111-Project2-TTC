@@ -4,9 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)">
+    <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="fixed error in graph">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/graph.py" beforeDir="false" afterPath="$PROJECT_DIR$/graph.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/decision_tree.py" beforeDir="false" afterPath="$PROJECT_DIR$/decision_tree.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/delay_data/lrt_data/generated lrt_data.csv" beforeDir="false" afterPath="$PROJECT_DIR$/delay_data/lrt_data/generated_lrt_data.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,7 +18,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="Mahi" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -27,12 +29,12 @@
     &quot;assignee&quot;: &quot;nghijas19-dev&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/mahis1067/CSC111-Project2-TTC",
-    "accountId": "7a0d65ce-5004-4c62-a32d-5a166003524e"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/mahis1067/CSC111-Project2-TTC&quot;,
+    &quot;accountId&quot;: &quot;7a0d65ce-5004-4c62-a32d-5a166003524e&quot;
   }
-}]]></component>
+}</component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
@@ -53,6 +55,7 @@
     "Python.main.executor": "Run",
     "Python.visualization.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "Iman",
@@ -133,8 +136,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.visualization" />
         <item itemvalue="Python.graph" />
         <item itemvalue="Python.visualization" />
+        <item itemvalue="Python.main" />
       </list>
     </recent_temporary>
   </component>
@@ -185,13 +190,30 @@
       <option name="project" value="LOCAL" />
       <updated>1774734296243</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="fixed error in graph">
+      <option name="closed" value="true" />
+      <created>1774735176535</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1774735176535</updated>
+    </task>
+    <task id="LOCAL-00006" summary="fixed error in graph">
+      <option name="closed" value="true" />
+      <created>1774735238785</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1774735238785</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Pasting my codes" />
     <MESSAGE value="typo fixes in name files, and added walking_times.json" />
     <MESSAGE value="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)" />
-    <option name="LAST_COMMIT_MESSAGE" value="typo fixes in name files, and added walking_times.json. updated main to reflect these changes (as well as walking_path func)" />
+    <MESSAGE value="fixed error in graph" />
+    <option name="LAST_COMMIT_MESSAGE" value="fixed error in graph" />
   </component>
 </project>
