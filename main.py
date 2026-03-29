@@ -176,6 +176,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
                         graph.add_edge(a, b, transit_type, line)
 
+
 def generate_path(graph: TTCGraph, start: int, end: int,
                   start_dl: int, end_dl: int, weather: str, line: int, tpe: str) -> tuple:
     """Generate the paths using the user inputs."""
@@ -238,7 +239,7 @@ def testing() -> None:
     if not normal_path.steps:
         print("No route is available that only uses the subway.")
     else:
-        normal_path.print_instruction(graph)
+        print(normal_path.print_instruction(graph))
         print(f"Total Time: {round(normal_path.total_time())} min")
 
     print("======================================================")
@@ -247,14 +248,14 @@ def testing() -> None:
                                                      avoid_edges=avoid_edge)
     print("PATH WITH WALKING")
     smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-    smart_path.print_instruction(graph)
+    print(smart_path.print_instruction(graph))
     print(f"Total Time: {round(smart_path.total_time())} min")
 
     print("======================================================")
 
     only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
     print("PATH ONLY WALKING")
-    only_walk_path.print_instruction(graph)
+    print(only_walk_path.print_instruction(graph))
     print(f"Total Time: {round(only_walk_path.total_time())} min")
 
     print("======================================================")
@@ -283,7 +284,7 @@ def testing() -> None:
         print("No route found.")
 
     else:
-        no_delay_path.print_instruction(graph)
+        print(no_delay_path.print_instruction(graph))
         start_name = graph.get_vertex_name(start)
         print(f"Waiting for {category} delay at {start_name} to clear: {round(predicted_delay)} min")
         print(f"Total Expected Time: {round(wait_clear_time)} min")
@@ -351,7 +352,7 @@ def testing2() -> None:
             if not normal_path.steps:
                 print("No route is available that only uses the subway.")
             else:
-                normal_path.print_instruction(graph)
+                print(normal_path.print_instruction(graph))
                 print(f"Total Time: {round(normal_path.total_time())} min")
 
             print("======================================================")
@@ -360,14 +361,14 @@ def testing2() -> None:
                                                              avoid_edges=avoid_edge)
             print("PATH WITH WALKING")
             smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-            smart_path.print_instruction(graph)
+            print(smart_path.print_instruction(graph))
             print(f"Total Time: {round(smart_path.total_time())} min")
 
             print("======================================================")
 
             only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
             print("PATH ONLY WALKING")
-            only_walk_path.print_instruction(graph)
+            print(only_walk_path.print_instruction(graph))
             print(f"Total Time: {round(only_walk_path.total_time())} min")
 
             print("======================================================")
@@ -408,7 +409,7 @@ def testing2() -> None:
             if not no_delay_path.steps:
                 print("No route found. (delay clear)")
             else:
-                no_delay_path.print_instruction(graph)
+                print(no_delay_path.print_instruction(graph))
                 print(f"Wait at {delay_station_name} for delay to clear:  {round(predicted_delay)} min")
 
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
