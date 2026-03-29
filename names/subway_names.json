@@ -231,7 +231,7 @@
       "lat": 43.6772,
       "lon": -79.3888,
       "visual_lat": 18,
-      "visual_lon": 15
+      "visual_lon": 15.22
     },
     {
       "id": 30,
@@ -239,7 +239,7 @@
       "lat": 43.6824,
       "lon": -79.3904,
       "visual_lat": 18,
-      "visual_lon": 14
+      "visual_lon": 14.66
     },
     {
       "id": 31,
@@ -247,7 +247,7 @@
       "lat": 43.6885,
       "lon": -79.392,
       "visual_lat": 18,
-      "visual_lon": 13
+      "visual_lon": 14
     },
     {
       "id": 32,
@@ -255,7 +255,7 @@
       "lat": 43.6977,
       "lon": -79.3972,
       "visual_lat": 18,
-      "visual_lon": 12
+      "visual_lon": 13
     },
     {
       "id": 33,
@@ -263,7 +263,7 @@
       "lat": 43.7069,
       "lon": -79.3989,
       "visual_lat": 18,
-      "visual_lon": 11
+      "visual_lon": 12
     },
     {
       "id": 34,
@@ -272,8 +272,6 @@
       "lon": -79.402,
       "visual_lat": 18,
       "visual_lon": 10
-
-
     },
     {
       "id": 35,
@@ -305,7 +303,7 @@
       "lat": 43.7806,
       "lon": -79.4146,
       "visual_lat": 18,
-      "visual_lon": 6
+      "visual_lon": 5
     },
     {
       "id": 39,
