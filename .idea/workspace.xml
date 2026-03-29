@@ -6,9 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="576b9195-b67c-49fe-8cd5-6270aa3796eb" name="Changes" comment="fixed error in graph">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/names/lrt_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/lrt_names.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/names/streetcar_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/streetcar_names.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/names/subway_names.json" beforeDir="false" afterPath="$PROJECT_DIR$/names/subway_names.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/decision_tree.py" beforeDir="false" afterPath="$PROJECT_DIR$/decision_tree.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/delay_data/lrt_data/generated lrt_data.csv" beforeDir="false" afterPath="$PROJECT_DIR$/delay_data/lrt_data/generated_lrt_data.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,12 +29,12 @@
     &quot;assignee&quot;: &quot;nghijas19-dev&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/mahis1067/CSC111-Project2-TTC",
-    "accountId": "7a0d65ce-5004-4c62-a32d-5a166003524e"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/mahis1067/CSC111-Project2-TTC&quot;,
+    &quot;accountId&quot;: &quot;7a0d65ce-5004-4c62-a32d-5a166003524e&quot;
   }
-}]]></component>
+}</component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
@@ -55,6 +55,7 @@
     "Python.main.executor": "Run",
     "Python.visualization.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "main",
@@ -136,6 +137,7 @@
       <list>
         <item itemvalue="Python.visualization" />
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.visualization" />
         <item itemvalue="Python.graph" />
         <item itemvalue="Python.visualization" />
         <item itemvalue="Python.main" />
