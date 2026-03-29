@@ -1,6 +1,29 @@
+# For handling data
+csv
+json
+
+# For making decision tree
+math
+clean_data
+dataclasses
+
+# For making graph
 future
 typing
 haversine
-dataclasses
-haversine
-json
+
+# For getting time
+datetime
+
+# For testing the code checking
+hypothesis
+pytest
+python-ta
+random
+
+# For visualization
+dash
+plotly
+dash_bootstrap_componenets
+
+
