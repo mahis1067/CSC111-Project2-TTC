@@ -26,7 +26,6 @@ feature_indexes = {
     "rush_hour_category": 3
 }
 
-# TODO: should we change these? too hard to base on acc data
 weather_multiplier = {
     "clear": 1.0,
     "rain": 1.2,
