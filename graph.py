@@ -87,10 +87,6 @@ class Path:
     walk_time: float = 0.0
 
     def get_vertex_in_path(self, graph: TTCGraph) -> list[_Vertex]:
-        # ids = []
-        # for s in self.steps:
-        #     ids += [graph.get_vertex_obj(s.from_id)]
-
         return [graph.get_vertex_obj(self.steps[0].from_id),
                 graph.get_vertex_obj(self.steps[-1].to_id)]
 
@@ -252,7 +248,6 @@ class Path:
             instructions.append(f"Stay on until {graph.get_vertex_name(last_to_id)}")
 
         return "\n".join(instructions)
-
 
 
 class _Vertex:

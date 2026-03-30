@@ -171,17 +171,22 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
-    fig.update_traces(hoverinfo='skip')
+    # fig.update_traces(hoverinfo='skip')
     if not path.steps:
         return fig
 
     stations = [graph.get_vertex_obj(path.steps[0].from_id), graph.get_vertex_obj(path.steps[-1].to_id)]
     edge = {"lats": [], "lons": []}
+    walk = {"lats": [], "lons": []}
     for step in path.steps:
         start_station = graph.get_vertex_obj(step.from_id)
         end_station = graph.get_vertex_obj(step.to_id)
-        edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
-        edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
+        if step.edge_type == "walking":
+            walk["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
+            walk["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
+        else:
+            edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
+            edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
 
     fig.add_trace(go.Scatter(
         x=edge["lats"],
@@ -189,8 +194,19 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
-        text=f"Estimated time: {round(path.total_time())} min",
-        hoverinfo='text',
+        # text=f"Estimated time: {round(path.total_time())} min",
+        hoverinfo='skip',
+        name="Path"
+    ))
+
+    fig.add_trace(go.Scatter(
+        x=walk["lats"],
+        y=walk["lons"],
+        mode='markers+lines',
+        marker=dict(size=15, color='purple'),
+        line=dict(width=9, color='purple'),
+        # text=f"Estimated time: {round(path.total_time())} min",
+        hoverinfo='skip',
         name="Path"
     ))
 
@@ -250,10 +266,10 @@ app.layout = html.Div([
         html.Div(children=[
             html.Label(['Path Type:']),
             dcc.RadioItems(options=["Wait For Delay to End",
-        "Alternate Route: No Walking",
-        "Alternate Route: With Walking",
-        "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type', inline=True)],
-            style=dict(width='30%')),
+                                    "Alternate Route: No Walking",
+                                    "Alternate Route: With Walking",
+                                    "Alternate Route: Only Walking"],
+                           value="Wait For Delay to End", id='path-type', inline=True)], style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
             html.Div(id="est-time")], style=dict(width='30%')),
@@ -284,7 +300,6 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
         return {}
     data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
             'type': tpe}
-    print(data)
     return data
 
 
@@ -292,7 +307,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('hidden', 'style'),
-    # dash.Output('est-time', 'children'),
+    dash.Output('path-type', 'value'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
     dash.Output('start-dl', 'value'),
@@ -302,7 +317,6 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.Output('type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
     dash.Input('submit-btn', 'n_clicks'),
-    # dash.Input('path-type', 'value'),
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
@@ -312,7 +326,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
     if triggered == "reset-btn":
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
-                dash.no_update,
+                {'display': 'none'}, "Wait For Delay to End",
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
 
@@ -360,7 +374,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         return (path_payload,
                 [dcc.Graph(id="graph", style={'height': '90vh'},
                            figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
-                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
     else:
         raise dash.exceptions.PreventUpdate
