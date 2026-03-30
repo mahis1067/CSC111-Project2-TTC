@@ -18,7 +18,6 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 import dash
 import main
 import plotly.graph_objects as go
-import dash_bootstrap_components as dbc
 from dash import Dash, html, dcc
 from graph import TTCGraph, Path
 
@@ -26,7 +25,7 @@ app = Dash(__name__)
 
 
 def get_all_edges(vertices: set) -> tuple:
-    """Get all the edges in graph."""
+    """Get all the edges in a graph."""
 
     edge_sub = {"lats": [], "lons": []}
     edge_lrt = {"lats": [], "lons": []}
@@ -76,35 +75,6 @@ def get_all_edges(vertices: set) -> tuple:
                     edge_st["lons"].append(None)
 
     return edge_sub, edge_lrt, edge_st
-
-
-# def get_path(vertices: dict, path: Path) -> tuple:
-#     """Get the edges used in a path and the starting and ending station."""
-#
-#     start_end = []
-#     edge = {"lats": [], "lons": []}
-#     for i in range(len(path.steps)):
-#         s = vertices[path.steps[i].from_id]
-#         e = vertices[path.steps[i].to_id]
-#
-#         if i == 0:
-#             start_end.append(s)
-#         elif i == len(path.steps) - 1:
-#             start_end.append(e)
-#
-#         # Start coord
-#         edge["lats"].append(s.lat)
-#         edge["lons"].append(s.lon)
-#
-#         # End coord
-#         edge["lats"].append(e.lat)
-#         edge["lons"].append(e.lon)
-#
-#         # Break
-#         edge["lats"].append(None)
-#         edge["lons"].append(None)
-#
-#     return start_end, edge
 
 
 def visualize_graph(graph: TTCGraph) -> go.Figure:
@@ -171,10 +141,10 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
-    # fig.update_traces(hoverinfo='skip')
     if not path.steps:
         return fig
 
+    # Getting the edges in the path
     stations = [graph.get_vertex_obj(path.steps[0].from_id), graph.get_vertex_obj(path.steps[-1].to_id)]
     edge = {"lats": [], "lons": []}
     walk = {"lats": [], "lons": []}
@@ -188,28 +158,29 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
             edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
             edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
 
+    # Highlighting the path
     fig.add_trace(go.Scatter(
         x=edge["lats"],
         y=edge["lons"],
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
-        # text=f"Estimated time: {round(path.total_time())} min",
         hoverinfo='skip',
         name="Path"
     ))
 
+    # Highlight the walking portion with a different colour
     fig.add_trace(go.Scatter(
         x=walk["lats"],
         y=walk["lons"],
         mode='markers+lines',
         marker=dict(size=15, color='purple'),
         line=dict(width=9, color='purple'),
-        # text=f"Estimated time: {round(path.total_time())} min",
         hoverinfo='skip',
         name="Path"
     ))
 
+    # Highlight the starting and ending station
     fig.add_trace(go.Scatter(
         x=[v.visual_lat*15 for v in stations],
         y=[v.visual_lon*-15 for v in stations],
@@ -223,6 +194,7 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     return fig
 
 
+# Main body of the GUI
 figure1 = visualize_graph(main.graph)
 station = main.graph.get_all_vertex_obj()
 
@@ -296,7 +268,7 @@ app.layout = html.Div([
     prevent_initial_call=True
 )
 def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
-    """Update app"""
+    """Storing user inputs."""
     if dash.ctx.triggered_id == "reset-btn":
         return {}
     data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
@@ -321,8 +293,8 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(reset_clicks, submit_clicks, stored_data):
-    """Update the UI"""
+def app_update(reset_clicks, submit_clicks, stored_data):
+    """Update the GUI when a button is clicked."""
     triggered = dash.ctx.triggered_id
     if triggered == "reset-btn":
         return ({},
@@ -330,7 +302,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
                 {'display': 'none'}, "Wait For Delay to End",
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
-        if stored_data['start-dl'] == stored_data['end-dl']:
+        if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
             stored_data['end-dl'] = None
             return ({}, [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
                     {'display': 'none'}, "Wait For Delay to End",
