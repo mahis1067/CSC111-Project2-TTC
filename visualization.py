@@ -317,10 +317,11 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         end = stored_data['end']
         start_dl = stored_data['start-dl']
         end_dl = stored_data['end-dl']
+        line = stored_data['line']
         weather = stored_data['weather']
         tpe = stored_data['type']
 
-        temp = main.generate_path(main.graph, start, end, start_dl, end_dl)
+        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line)
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]
