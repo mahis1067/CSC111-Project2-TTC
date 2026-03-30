@@ -167,13 +167,21 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
     return fig
 
 
-def highlight_path(fig1: go.Figure, path: Path) -> go.Figure:
+def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
     fig.update_traces(hoverinfo='skip')
-    # vertices = graph.get_all_vertex_obj()
-    stations, edge = path.get_vertex_in_path(), path.get_edge_latlon()
+    if not path.steps:
+        return fig
+
+    stations = [graph.get_vertex_obj(path.steps[0].from_id), graph.get_vertex_obj(path.steps[-1].to_id)]
+    edge = {"lats": [], "lons": []}
+    for step in path.steps:
+        start_station = graph.get_vertex_obj(step.from_id)
+        end_station = graph.get_vertex_obj(step.to_id)
+        edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
+        edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
 
     fig.add_trace(go.Scatter(
         x=edge["lats"],
@@ -244,7 +252,7 @@ app.layout = html.Div([
             dcc.RadioItems(options=["Wait For Delay to End",
         "Alternate Route: No Walking",
         "Alternate Route: With Walking",
-        "Alternate Route: Only Walking"], value="Normal", id='path-type', inline=True)],
+        "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type', inline=True)],
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
@@ -307,25 +315,59 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
 
         start = stored_data['start']
         end = stored_data['end']
-        start_dl = stored_data['start_dl']
-        end_dl = stored_data['end_dl']
+        start_dl = stored_data['start-dl']
+        end_dl = stored_data['end-dl']
         weather = stored_data['weather']
         tpe = stored_data['type']
 
         temp = main.generate_path(main.graph, start, end, start_dl, end_dl)
-        normal = figure1
-
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]
         reroute_onlywalk = temp[3]
+        no_delay_fig = highlight_path(figure1, no_delay, main.graph)
+        reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
+        reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
+        reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.graph)
 
-        return ({'Wait For Delay to End': no_delay,
-                 'Alternate Route: No Walking': reroute_transit,
-                 'Alternate Route: With Walking': reroute_withwalk,
-                 'Alternate Route: Only Walking': reroute_onlywalk},
-                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'flex'},
+        path_payload = {
+            'Wait For Delay to End': {
+                "figure": no_delay_fig.to_plotly_json(),
+                "eta": f"{round(no_delay.total_time())} min"
+            },
+            'Alternate Route: No Walking': {
+                "figure": reroute_transit_fig.to_plotly_json(),
+                "eta": f"{round(reroute_transit.total_time())} min"
+            },
+            'Alternate Route: With Walking': {
+                "figure": reroute_withwalk_fig.to_plotly_json(),
+                "eta": f"{round(reroute_withwalk.total_time())} min"
+            },
+            'Alternate Route: Only Walking': {
+                "figure": reroute_onlywalk_fig.to_plotly_json(),
+                "eta": f"{round(reroute_onlywalk.total_time())} min"
+            }
+        }
+
+        return (path_payload,
+                [dcc.Graph(id="graph", style={'height': '90vh'},
+                           figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
     else:
         raise dash.exceptions.PreventUpdate
+
+
+@app.callback(
+    dash.Output('graph', 'figure'),
+    dash.Output('est-time', 'children'),
+    dash.Input('path-type', 'value'),
+    dash.Input('figure-data', 'data'),
+    prevent_initial_call=True
+)
+def toggle_path(path_type, figure_data):
+    """Update the map when the path selection changes."""
+    if not figure_data or path_type not in figure_data:
+        raise dash.exceptions.PreventUpdate
+
+    return figure_data[path_type]["figure"], figure_data[path_type]["eta"]
