@@ -251,15 +251,13 @@ def testing2() -> None:
     for i in range(5001, 5011):
         print(f"{i} : {graph.get_neighbours_names(i)}")
 
-<<<<<<< HEAD
     rush_hour = get_current_hour_category()
     if rush_hour:
         speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
-=======
     speeds = get_speeds_for_rush_category(get_current_hour_category())
->>>>>>> ca6e1c19ea8113c24c445132a2e7a34a190ce61a
+
 
     while True:
         start = int(input("Start of the shortest route found: "))
