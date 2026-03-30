@@ -21,6 +21,7 @@ import plotly.graph_objects as go
 import dash_bootstrap_components as dbc
 from dash import Dash, html, dcc
 from graph import TTCGraph, Path
+import decision_tree
 
 app = Dash(__name__)
 
@@ -333,6 +334,14 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
         reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
         reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.graph)
+
+        # rows = decision_tree.load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+        # rows += decision_tree.load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+        # tree = decision_tree.build_tree(rows, ["category", "rush_hour_category", "station"])
+        #
+        # prediction = decision_tree.predict(tree, {"category": "weather",
+        #                                                 "rush_hour_category": main.get_current_hour_category(),
+        #                                                 "station": main.graph.get_vertex_name(start_dl)})
 
         path_payload = {
             'Wait For Delay to End': {
