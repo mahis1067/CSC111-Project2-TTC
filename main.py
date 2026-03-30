@@ -23,101 +23,6 @@ import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
 
-def main():
-    """
-
-    make graph
-    make gui
-    ask user for the following information
-     - start
-     - destination
-     - delay type
-     - delay from
-     - delay to
-     - line delay
-     - weather
-
-    information we collect
-     - time
-
-     delay_path = path in which the delay effects, run find_shortest path and reconstruct line from
-     delay from to delay to where all other lines are excluded except the line delay, nothing in avoid vertex line
-
-     collect all vertices in that path
-
-     run find shortest path again this time in the avoid_vertex_line dictionary include all the vertices that we collected from delay path
-     and line should be 1. weather and rush hosue will impact speeds of vehicles
-
-     The path msut now reconstruct 4 times
-
-    1. No delay at all
-    2. Reconstruct path with the delay vertices impacted, no walking
-    3. reconstruct path with delay vertices impacted, with walking
-    4. Only walking
-
-    run prediction model for time to find time it takes for delay to end around that area
-    this delay time will be added to the first path with no delay
-
-    all 4 paths will be visplayed too the user with their times, and intructions will be shown to the user
-
-    """
-
-    graph = TTCGraph()
-    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-
-    # rush_hour = get_current_hour_category()
-
-    # if rush_hour:
-    #     speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
-    # else:
-    #     speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
-    #
-    # current_station = 1
-    # destination_station = 1
-    #
-    # avoid_vertex = set()
-    # avoid_edge = set()
-
-    # _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds)
-    # _, prev_Delay = graph.find_shortest_path_all(start, avoid_edge, speeds)
-    #
-    # NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, destination)
-    # Delay_path = graph.reconstruct_path(prev_Delay, start, destination)
-    # DelayWalk_path = graph.reconstruct_path_walk(prev_Delay, start, destination)
-    # JustWalk_path = graph.making_walking_path(current_station, destination, speeds["walking"])
-    #
-    # # delay_time = get from decision tree
-    #
-    # # wait_for_delay_time = delay_time + NoDelay_path.total_time()
-    # alternate_path_time = Delay_path.total_time()
-    # alternate_path_walk__time = DelayWalk_path.total_time()
-    # just_walking_time = JustWalk_path.total_time()
-
-    # no_delay_path = graph.plan_route(start, destination, set(), set(), speeds)
-    # delay_path = graph.plan_route(start, destination, avoid_vertex, avoid_edge, speeds)
-    # just_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
-    #
-    # print("\n======================================================")
-    # print("NO DELAY PATH")
-    # no_delay_path.print_instruction(graph, False)
-    # print(f"Total Time: {round(no_delay_path.total_time())} min")
-    #
-    # print("======================================================")
-    # print("PATH AVOIDING DELAYS")
-    # if delay_path is None:
-    #     print("No path found")
-    # else:
-    #     delay_path.print_instruction(graph, True)
-    #     print(f"Total Time: {round(delay_path.total_time())} min")
-    #
-    # print("======================================================")
-    # print("JUST WALKING")
-    # just_walk_path.print_instruction(graph, True)
-    # print(f"Total Time: {round(just_walk_path.total_time())} min")
-    # print("======================================================")
-
-
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
@@ -177,10 +82,45 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
                         graph.add_edge(a, b, transit_type, line)
 
 def generate_path(graph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, weather: str, line: int, tpe: str) -> tuple:
+                  start_dl: int, end_dl: int, line: str) -> tuple:
     """Generate the paths using the user inputs."""
-    # TODO: Return a tuple of 3 paths - normal, smart, only walking in order so I can highlight the path in the GUI
-    return ()
+
+    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+
+    rush_hour = get_current_hour_category()
+
+    if rush_hour:
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
+    else:
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+
+    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line}
+
+    # no delay path
+    _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds, False, set())
+    NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, end)
+
+    _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
+    Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
+
+    avoid_edges = Delay_path.get_edges_tuples()
+
+    _, prev_RerouteDelay = graph.find_shortest_path_all(start, {line}, speeds, False, avoid_edges)
+    Reroute_NoWalk_path = graph.reconstruct_path(prev_RerouteDelay, start, end)
+
+    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, {line}, speeds, True, avoid_edges)
+    Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
+    Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
+
+    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
+
+def get_all_path_times(NoDelay_path: Path,
+                       Reroute_NoWalk_path: Path,
+                       Reroute_withWalk_path: Path,
+                       Reroute_onlyWalk_path: Path,
+                       weather: str, tpe: str, ):
+    ...
 
 
 def testing() -> None:

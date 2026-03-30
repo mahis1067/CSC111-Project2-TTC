@@ -94,6 +94,14 @@ class Path:
         return [graph.get_vertex_obj(self.steps[0].from_id),
                 graph.get_vertex_obj(self.steps[-1].to_id)]
 
+    def get_edges_tuples(self) -> set[tuple[int, int, str | None]]:
+        edges = set()
+
+        for step in self.steps:
+            edges.add((step.from_id, step.to_id, step.line))
+
+        return edges
+
     def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
         lat = []
         lon = []
@@ -489,36 +497,36 @@ class TTCGraph:
         steps.reverse()
         return Path(steps)
 
-    def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
-                              end: int,
-                              all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
-
-        """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
-        """
-        if start == end:
-            return Path([])
-
-        base_path = self.reconstruct_path(prev, start, end)
-
-        if base_path is None:
-            return self.making_walking_path(start, end, walk_speed)
-
-        if not base_path.steps:
-            return base_path
-
-        new_path = []
-        for step in base_path.steps:
-            new_path.append(step)
-
-            walk_time = (self.get_distance(step.to_id, end) / walk_speed) * 60
-            remaining_time = all_times[end] - all_times[step.to_id]
-
-            if walk_time < remaining_time:
-                new_path.append(Step(from_id=step.to_id, to_id=end, direction=None, edge_type="walking",
-                                     line=None, time=walk_time))
-                return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=0.0)
-
-        return Path(steps=new_path)
+    # def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
+    #                           end: int,
+    #                           all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
+    #
+    #     """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
+    #     """
+    #     if start == end:
+    #         return Path([])
+    #
+    #     base_path = self.reconstruct_path(prev, start, end)
+    #
+    #     if base_path is None:
+    #         return self.making_walking_path(start, end, walk_speed)
+    #
+    #     if not base_path.steps:
+    #         return base_path
+    #
+    #     new_path = []
+    #     for step in base_path.steps:
+    #         new_path.append(step)
+    #
+    #         walk_time = (self.get_distance(step.to_id, end) / walk_speed) * 60
+    #         remaining_time = all_times[end] - all_times[step.to_id]
+    #
+    #         if walk_time < remaining_time:
+    #             new_path.append(Step(from_id=step.to_id, to_id=end, direction=None, edge_type="walking",
+    #                                  line=None, time=walk_time))
+    #             return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=0.0)
+    #
+    #     return Path(steps=new_path)
 
     def making_walking_path(self, start_id: int, end_id: int, walk_speed: float = 5.0) -> Path:
         """
