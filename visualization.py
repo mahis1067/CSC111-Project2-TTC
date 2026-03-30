@@ -241,7 +241,10 @@ app.layout = html.Div([
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
-            dcc.RadioItems(options=["Normal", "Smart"], value="Normal", id='path-type', inline=True)],
+            dcc.RadioItems(options=["Wait For Delay to End",
+        "Alternate Route: No Walking",
+        "Alternate Route: With Walking",
+        "Alternate Route: Only Walking"], value="Normal", id='path-type', inline=True)],
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
@@ -301,10 +304,26 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
                 dash.no_update,
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
-        # normal_path, smart_path, only_walk = 0, 0, 0
+
+        start = stored_data['start']
+        end = stored_data['end']
+        start_dl = stored_data['start_dl']
+        end_dl = stored_data['end_dl']
+        weather = stored_data['weather']
+        tpe = stored_data['type']
+
+        temp = main.generate_path(main.graph, start, end, start_dl, end_dl)
         normal = figure1
-        smart = figure1
-        return ({'Wait For Delay': normal, 'smart': smart},
+
+        no_delay = temp[0]
+        reroute_transit = temp[1]
+        reroute_withwalk = temp[2]
+        reroute_onlywalk = temp[3]
+
+        return ({'Wait For Delay to End': no_delay,
+                 'Alternate Route: No Walking': reroute_transit,
+                 'Alternate Route: With Walking': reroute_withwalk,
+                 'Alternate Route: Only Walking': reroute_onlywalk},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
