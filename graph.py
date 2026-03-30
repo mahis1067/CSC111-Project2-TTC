@@ -153,17 +153,57 @@ class Path:
                 count += 1
         return count
 
-    def print_instruction(self, graph: TTCGraph) -> None:
+    # def print_instruction(self, graph: TTCGraph) -> None:
+    #     """
+    #     Print the user instructions for the given path.
+    #     If the edge type is walking, print a step specifying the start walking
+    #     If the path is start, print starting at ___
+    #     If the user gets of a subway or switches line, its specified in instructions aswell
+    #     """
+    #     if not self.steps:
+    #         print("No path found")
+    #         return
+    #
+    #     prev_line = None
+    #     prev_step = None
+    #     just_finished_walking = False
+    #
+    #     for i in range(len(self.steps)):
+    #         s = self.steps[i]
+    #         current_line = s.line
+    #
+    #         if s.edge_type == "walking":
+    #             print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
+    #             just_finished_walking = True
+    #             continue
+    #
+    #         if prev_step is None or just_finished_walking:
+    #             phrase = "Starting at" if not just_finished_walking else "At"
+    #             print(f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}")
+    #             just_finished_walking = False
+    #
+    #         elif current_line != prev_line:
+    #             print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
+    #             print(f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}")
+    #
+    #         prev_line = current_line
+    #         prev_step = s
+    #
+    #     if prev_step is not None and prev_step.edge_type != "walking":
+    #         print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
+
+    def print_instruction(self, graph: TTCGraph) -> str:
         """
-        Print the user instructions for the given path.
+        Returns a string of the instructions for the given path.
         If the edge type is walking, print a step specifying the start walking
         If the path is start, print starting at ___
-        If the user gets of a subway or switches line, its specified in instructions aswell
+        If the user gets of a subway or switches line, it is specified in the instructions aswell
         """
-        if not self.steps:
-            print("No path found")
-            return
 
+        if not self.steps:
+            return "No path found"
+
+        result = ""
         prev_line = None
         prev_step = None
         just_finished_walking = False
@@ -173,24 +213,27 @@ class Path:
             current_line = s.line
 
             if s.edge_type == "walking":
-                print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
+                result += f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}\n"
                 just_finished_walking = True
                 continue
 
             if prev_step is None or just_finished_walking:
                 phrase = "Starting at" if not just_finished_walking else "At"
-                print(f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}")
+                result += f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}\n"
                 just_finished_walking = False
 
             elif current_line != prev_line:
-                print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
-                print(f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}")
+                result += f"Keep going until {graph.get_vertex_name(prev_step.to_id)}\n"
+                result += f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}\n"
 
             prev_line = current_line
             prev_step = s
 
         if prev_step is not None and prev_step.edge_type != "walking":
-            print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
+            result += f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}\n"
+
+        return result
+
 
 
 class _Vertex:
