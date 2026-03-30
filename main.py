@@ -81,6 +81,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
                         graph.add_edge(a, b, transit_type, line)
 
+
 def generate_path(graph: TTCGraph, start: int, end: int,
                   start_dl: int, end_dl: int, line: str) -> tuple:
     """Generate the paths using the user inputs."""
