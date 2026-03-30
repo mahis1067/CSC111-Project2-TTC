@@ -111,10 +111,10 @@ def generate_path(graph: TTCGraph, start: int, end: int,
         Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
         avoid_edges = Delay_path.get_edges_tuples()
 
-    _, prev_RerouteDelay = graph.find_shortest_path_all(start, delayed_line, speeds, False, avoid_edges)
+    _, prev_RerouteDelay = graph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     Reroute_NoWalk_path = graph.reconstruct_path(prev_RerouteDelay, start, end)
 
-    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, delayed_line, speeds, True, avoid_edges)
+    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
@@ -352,7 +352,6 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
-#
 # #
 #     # print("NORMAL PATH")
 #     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
