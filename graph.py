@@ -95,10 +95,12 @@ class Path:
                 graph.get_vertex_obj(self.steps[-1].to_id)]
 
     def get_edges_tuples(self) -> set[tuple[int, int, str | None]]:
+        """Return transit edges used by this path as (from_id, to_id, line)."""
         edges = set()
 
         for step in self.steps:
-            edges.add((step.from_id, step.to_id, step.line))
+            if step.edge_type != "walking":
+                edges.add((step.from_id, step.to_id, step.line))
 
         return edges
 
@@ -194,45 +196,62 @@ class Path:
 
     def print_instruction(self, graph: TTCGraph) -> str:
         """
-        Returns a string of the instructions for the given path.
-        If the edge type is walking, print a step specifying the start walking
-        If the path is start, print starting at ___
-        If the user gets of a subway or switches line, it is specified in the instructions aswell
+        Returns a string of directions for this path.
+        Consecutive walking steps are collapsed into a single walking instruction.
         """
 
         if not self.steps:
             return "No path found"
 
-        result = ""
-        prev_line = None
-        prev_step = None
-        just_finished_walking = False
+        instructions = []
+        current_mode: tuple[str, str | None] | None = None
+        segment_start: int | None = None
+        last_to_id: int | None = None
 
-        for i in range(len(self.steps)):
-            s = self.steps[i]
-            current_line = s.line
+        i = 0
+        while i < len(self.steps):
+            step = self.steps[i]
 
-            if s.edge_type == "walking":
-                result += f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}\n"
-                just_finished_walking = True
+            # Collapse contiguous walking into one instruction.
+            if step.edge_type == "walking":
+                walk_start = step.from_id
+                walk_end = step.to_id
+                i += 1
+                while i < len(self.steps) and self.steps[i].edge_type == "walking":
+                    walk_end = self.steps[i].to_id
+                    i += 1
+
+                instructions.append(
+                    f"Walk from {graph.get_vertex_name(walk_start)} to {graph.get_vertex_name(walk_end)}"
+                )
+                current_mode = None
+                segment_start = None
+                last_to_id = walk_end
                 continue
 
-            if prev_step is None or just_finished_walking:
-                phrase = "Starting at" if not just_finished_walking else "At"
-                result += f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}\n"
-                just_finished_walking = False
+            mode = (step.edge_type, step.line)
+            if current_mode is None:
+                instructions.append(
+                    f"Start at {graph.get_vertex_name(step.from_id)}, take Line {step.line} {step.edge_type} {step.direction}"
+                )
+                current_mode = mode
+                segment_start = step.from_id
+            elif mode != current_mode:
+                if last_to_id is not None and segment_start is not None and last_to_id != segment_start:
+                    instructions.append(f"Stay on until {graph.get_vertex_name(last_to_id)}")
+                instructions.append(
+                    f"Transfer at {graph.get_vertex_name(step.from_id)} to Line {step.line} {step.edge_type} {step.direction}"
+                )
+                current_mode = mode
+                segment_start = step.from_id
 
-            elif current_line != prev_line:
-                result += f"Keep going until {graph.get_vertex_name(prev_step.to_id)}\n"
-                result += f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}\n"
+            last_to_id = step.to_id
+            i += 1
 
-            prev_line = current_line
-            prev_step = s
+        if last_to_id is not None and segment_start is not None and last_to_id != segment_start:
+            instructions.append(f"Stay on until {graph.get_vertex_name(last_to_id)}")
 
-        if prev_step is not None and prev_step.edge_type != "walking":
-            result += f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}\n"
-
-        return result
+        return "\n".join(instructions)
 
 
 

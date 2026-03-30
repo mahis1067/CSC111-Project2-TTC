@@ -97,18 +97,19 @@ def generate_path(graph: TTCGraph, start: int, end: int,
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
 
     line_str = str(line) if line is not None else None
-    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str}
+    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
 
     # no delay path
     _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds, False, set())
     NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, end)
 
-    _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
-    Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
-
-    avoid_edges = Delay_path.get_edges_tuples()
-
+    avoid_edges = set()
     delayed_line = {line_str} if line_str is not None else set()
+
+    if line_str is not None:
+        _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
+        Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
+        avoid_edges = Delay_path.get_edges_tuples()
 
     _, prev_RerouteDelay = graph.find_shortest_path_all(start, delayed_line, speeds, False, avoid_edges)
     Reroute_NoWalk_path = graph.reconstruct_path(prev_RerouteDelay, start, end)
