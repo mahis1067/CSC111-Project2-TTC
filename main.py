@@ -91,7 +91,7 @@ def generate_path(graph: TTCGraph, start: int, end: int,
 
     rush_hour = get_current_hour_category()
 
-    if rush_hour:
+    if rush_hour == "evening_rush" or rush_hour == "morning_rush":
         speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
