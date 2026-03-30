@@ -360,7 +360,6 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
-# #
 #     # print("NORMAL PATH")
 #     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
 #     # print(f"Lines used: {normal_path.lines_used()}")
