@@ -304,7 +304,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         # normal_path, smart_path, only_walk = 0, 0, 0
         normal = figure1
         smart = figure1
-        return ({'normal': normal, 'smart': smart},
+        return ({'Wait For Delay': normal, 'smart': smart},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=normal)], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
