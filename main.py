@@ -83,7 +83,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
 
 def generate_path(graph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, line: str) -> tuple:
+                  start_dl: int, end_dl: int, line: str | int | None) -> tuple:
     """Generate the paths using the user inputs."""
 
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
@@ -96,7 +96,8 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     else:
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
 
-    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line}
+    line_str = str(line) if line is not None else None
+    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str}
 
     # no delay path
     _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds, False, set())
@@ -107,10 +108,12 @@ def generate_path(graph: TTCGraph, start: int, end: int,
 
     avoid_edges = Delay_path.get_edges_tuples()
 
-    _, prev_RerouteDelay = graph.find_shortest_path_all(start, {line}, speeds, False, avoid_edges)
+    delayed_line = {line_str} if line_str is not None else set()
+
+    _, prev_RerouteDelay = graph.find_shortest_path_all(start, delayed_line, speeds, False, avoid_edges)
     Reroute_NoWalk_path = graph.reconstruct_path(prev_RerouteDelay, start, end)
 
-    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, {line}, speeds, True, avoid_edges)
+    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, delayed_line, speeds, True, avoid_edges)
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
