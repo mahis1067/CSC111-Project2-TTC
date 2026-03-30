@@ -23,6 +23,19 @@ import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
 
+
+RUSH_HOUR_CATEGORIES = {"morning_rush", "evening_rush"}
+RUSH_HOUR_SPEEDS = {"subway": 20.0, "lrt": 5.0, "streetcar": 5.0, "walking": 5.0}
+OFF_PEAK_SPEEDS = {"subway": 30.0, "lrt": 10.0, "streetcar": 10.0, "walking": 5.0}
+
+
+def get_speeds_for_rush_category(rush_category: str) -> dict[str, float]:
+    """Return travel speeds based on whether the current category is a rush-hour period."""
+    if rush_category in RUSH_HOUR_CATEGORIES:
+        return RUSH_HOUR_SPEEDS.copy()
+    return OFF_PEAK_SPEEDS.copy()
+
+
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
@@ -90,11 +103,7 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
     rush_hour = get_current_hour_category()
-
-    if rush_hour:
-        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
-    else:
-        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+    speeds = get_speeds_for_rush_category(rush_hour)
 
     line_str = str(line) if line is not None else None
     non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
@@ -104,8 +113,6 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, end)
 
     avoid_edges = set()
-    delayed_line = {line_str} if line_str is not None else set()
-
     if line_str is not None:
         _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
         Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
@@ -169,7 +176,7 @@ def testing() -> None:
         delayed_edge = random.choice(candidate_edges)
         avoid_edge.add((from_id, to_id, delayed_edge.line))
 
-    speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+    speeds = get_speeds_for_rush_category(get_current_hour_category())
 
     print(f"Start: {graph.get_vertex_name(start)}")
     print(f"Destination: {graph.get_vertex_name(destination)}")
@@ -249,7 +256,7 @@ def testing2() -> None:
     for i in range(5001, 5011):
         print(f"{i} : {graph.get_neighbours_names(i)}")
 
-    speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+    speeds = get_speeds_for_rush_category(get_current_hour_category())
 
     while True:
         start = int(input("Start of the shortest route found: "))
