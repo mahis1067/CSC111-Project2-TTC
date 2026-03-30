@@ -256,7 +256,10 @@ app.layout = html.Div([
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
-            html.Div(id="est-time")], style=dict(width='70%'))],
+            html.Div(id="est-time")], style=dict(width='30%')),
+        html.Div(children=[
+            html.Label(['Path Instructions:']),
+            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})], style=dict(width='40%'))],
         id="hidden", style={'display': 'none'}),
     html.Div(id="display-area", children=[
         dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)])
@@ -334,19 +337,23 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         path_payload = {
             'Wait For Delay to End': {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time())} min"
+                "eta": f"{round(no_delay.total_time())} min" if no_delay.steps else "No path found",
+                "instructions": no_delay.print_instruction(main.graph)
             },
             'Alternate Route: No Walking': {
                 "figure": reroute_transit_fig.to_plotly_json(),
-                "eta": f"{round(reroute_transit.total_time())} min"
+                "eta": f"{round(reroute_transit.total_time())} min" if reroute_transit.steps else "No path found",
+                "instructions": reroute_transit.print_instruction(main.graph)
             },
             'Alternate Route: With Walking': {
                 "figure": reroute_withwalk_fig.to_plotly_json(),
-                "eta": f"{round(reroute_withwalk.total_time())} min"
+                "eta": f"{round(reroute_withwalk.total_time())} min" if reroute_withwalk.steps else "No path found",
+                "instructions": reroute_withwalk.print_instruction(main.graph)
             },
             'Alternate Route: Only Walking': {
                 "figure": reroute_onlywalk_fig.to_plotly_json(),
-                "eta": f"{round(reroute_onlywalk.total_time())} min"
+                "eta": f"{round(reroute_onlywalk.total_time())} min" if reroute_onlywalk.steps else "No path found",
+                "instructions": reroute_onlywalk.print_instruction(main.graph)
             }
         }
 
@@ -362,6 +369,7 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
 @app.callback(
     dash.Output('graph', 'figure'),
     dash.Output('est-time', 'children'),
+    dash.Output('path-instructions', 'children'),
     dash.Input('path-type', 'value'),
     dash.Input('figure-data', 'data'),
     prevent_initial_call=True
@@ -371,4 +379,6 @@ def toggle_path(path_type, figure_data):
     if not figure_data or path_type not in figure_data:
         raise dash.exceptions.PreventUpdate
 
-    return figure_data[path_type]["figure"], figure_data[path_type]["eta"]
+    return (figure_data[path_type]["figure"],
+            figure_data[path_type]["eta"],
+            figure_data[path_type]["instructions"])
