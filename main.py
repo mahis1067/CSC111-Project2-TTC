@@ -23,7 +23,6 @@ import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
 
-
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
@@ -92,7 +91,7 @@ def generate_path(graph: TTCGraph, start: int, end: int,
 
     rush_hour = get_current_hour_category()
 
-    if rush_hour:
+    if rush_hour == "evening_rush" or rush_hour == "morning_rush":
         speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
@@ -121,12 +120,7 @@ def generate_path(graph: TTCGraph, start: int, end: int,
 
     return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
 
-def get_all_path_times(NoDelay_path: Path,
-                       Reroute_NoWalk_path: Path,
-                       Reroute_withWalk_path: Path,
-                       Reroute_onlyWalk_path: Path,
-                       weather: str, tpe: str, ):
-    ...
+
 
 
 def testing() -> None:
@@ -250,7 +244,13 @@ def testing2() -> None:
     for i in range(5001, 5011):
         print(f"{i} : {graph.get_neighbours_names(i)}")
 
-    speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+    rush_hour = get_current_hour_category()
+    if rush_hour:
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
+    else:
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+
+
 
     while True:
         start = int(input("Start of the shortest route found: "))
@@ -353,8 +353,17 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
-
-
-# if __name__ == "__main__":
-#     from visualization import app
-#     app.run()
+#     # print("NORMAL PATH")
+#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     # print(f"Lines used: {normal_path.lines_used()}")
+#     # print(f"Number of transfers: {normal_path.num_transfers()}")
+#     # print(f"Total time: {normal_path.total_time()}")
+#     #
+#     # print("-------------")
+#     # print("WALKING PATH")
+#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     # print(f"Lines used: {walk_path.lines_used()}")
+#     # print(f"Number of transfers: {walk_path.num_transfers()}")
+#     # print(f"Total time: {walk_path.total_time()}")
+#     # print(f"Start walking from: {walk_path.walk_from_id}")
+#     # print(f"Walking time: {walk_path.walk_time}")
