@@ -25,6 +25,7 @@ import main
 import plotly.graph_objects as go
 from dash import Dash, html, dcc
 from graph import TTCGraph, Path
+import decision_tree
 
 
 app = Dash(__name__)
@@ -212,6 +213,7 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
 
 
 
+# Main body of the GUI
 figure1 = visualize_graph(main.graph)
 station = main.graph.get_all_vertex_obj()
 
