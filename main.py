@@ -24,7 +24,6 @@ from clean_data import load_data
 import visualization
 
 
-
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
@@ -364,18 +363,17 @@ def testing2() -> None:
 
             print("======================================================")
 
+
 graph = TTCGraph()
 add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 
 if __name__ == "__main__":
-
-    # visualization.app.run()
-    import python_ta
-
-    python_ta.check_all(config={
-        'max-line-length': 120,
-        'disable': ['static_type_checker']
-    })
+    # import python_ta
+    #
+    # python_ta.check_all(config={
+    #     'max-line-length': 120,
+    #     'disable': ['static_type_checker']
+    # })
     visualization.app.run(port=8021)

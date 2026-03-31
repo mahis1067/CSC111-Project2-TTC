@@ -255,7 +255,6 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
         return {}
     data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
             'type': tpe}
-    print(data)
     return data
 
 
@@ -263,7 +262,6 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('hidden', 'style'),
-    # dash.Output('est-time', 'children'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
     dash.Output('start-dl', 'value'),
@@ -271,9 +269,9 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
+    dash.Output('path-type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
     dash.Input('submit-btn', 'n_clicks'),
-    # dash.Input('path-type', 'value'),
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
@@ -283,10 +281,14 @@ def ui_update(_, __, stored_data):
     if triggered == "reset-btn":
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
-                dash.no_update,
-                None, None, None, None, None, None, None)
+                {'display': 'none'},
+                None, None, None, None, None, None, None, "Wait For Delay to End")
     elif triggered == "submit-btn":
-
+        if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
+            stored_data['end-dl'] = None
+            return ({}, dash.no_update, {'display': 'none'},
+                    dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+                    dash.no_update, dash.no_update, "Wait For Delay to End")
         start = stored_data['start']
         end = stored_data['end']
         start_dl = stored_data['start-dl']
@@ -334,7 +336,7 @@ def ui_update(_, __, stored_data):
                 [dcc.Graph(id="graph", style={'height': '90vh'},
                            figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
-                dash.no_update, dash.no_update)
+                dash.no_update, dash.no_update, "Wait For Delay to End")
     else:
         raise dash.exceptions.PreventUpdate
 
