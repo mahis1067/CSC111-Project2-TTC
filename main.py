@@ -84,7 +84,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
 
 def generate_path(graph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, line: str | int | None) -> tuple:
+                  start_dl: int, end_dl: int, line: str | int | None, weather: str, tpe: str) -> tuple:
     """Generate the paths using the user inputs."""
 
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
@@ -93,9 +93,9 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     rush_hour = get_current_hour_category()
 
     if rush_hour == "evening_rush" or rush_hour == "morning_rush":
-        speeds = {"subway": 20, "lrt": 10, "streetcar": 5, "walking": 5}
+        speeds = {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
     else:
-        speeds = {"subway": 30, "lrt": 15, "streetcar": 10, "walking": 5}
+        speeds = {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
 
     line_str = str(line) if line is not None else None
     non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
@@ -119,8 +119,25 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
-    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
+    # predicted delay
+    if tpe == "subway":
+        rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+        rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+    else:
+        rows = load_data("delay_data/lrt_data/lrt_data.csv", "lrt")
+        rows += load_data("delay_data/lrt_data/generated_lrt_data.csv", "lrt")
 
+    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
+    sample = {
+        "category": tpe,
+        "rush_hour_category": rush_hour,
+        "station": graph.get_vertex_name(start_dl)
+    }
+    predicted_delay = predict(tree, sample, weather)
+    print(predicted_delay)
+    print(weather)
+
+    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path, predicted_delay
 
 
 
@@ -247,9 +264,9 @@ def testing2() -> None:
 
     rush_hour = get_current_hour_category()
     if rush_hour:
-        speeds = {"subway": 20, "lrt": 10, "streetcar": 5, "walking": 5}
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
-        speeds = {"subway": 30, "lrt": 15, "streetcar": 10, "walking": 5}
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
 
 
 
@@ -354,4 +371,21 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
+<<<<<<< HEAD
 
+=======
+#     # print("NORMAL PATH")
+#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     # print(f"Lines used: {normal_path.lines_used()}")
+#     # print(f"Number of transfers: {normal_path.num_transfers()}")
+#     # print(f"Total time: {normal_path.total_time()}")
+#     #
+#     # print("-------------")
+#     # print("WALKING PATH")
+#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     # print(f"Lines used: {walk_path.lines_used()}")
+#     # print(f"Number of transfers: {walk_path.num_transfers()}")
+#     # print(f"Total time: {walk_path.total_time()}")
+#     # print(f"Start walking from: {walk_path.walk_from_id}")
+#     # print(f"Walking time: {walk_path.walk_time}")
+>>>>>>> 5e52f9e0c95b1e9f4f1268a093492d8734101104

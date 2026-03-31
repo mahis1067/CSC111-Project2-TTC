@@ -160,7 +160,7 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     Falls back to weighted average if value not found.
     """
     if node.value is not None:
-        return node.value
+        return node.value * weather_multiplier[weather]
 
     feature = node.feature
     value = data[feature]
@@ -172,6 +172,7 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     weighted_sum = 0
     for child in node.children.values():
         weighted_sum += (child.size / total) * predict(child, data, weather)
+
     return weighted_sum * weather_multiplier[weather]
 
 
@@ -184,11 +185,11 @@ if __name__ == "__main__":
 
     # test a prediction
     sample = {
-        "category": "weather",
-        "rush_hour_category": "afternoon",
+        "category": "medical",
+        "rush_hour_category": "night",
         "station": "ST GEORGE STATION"
     }
-    print("Predicted delay:", predict(tree, sample, "snow"), "min")
+    print("Predicted delay:", predict(tree, sample, "clear"), "min")
 
 
 

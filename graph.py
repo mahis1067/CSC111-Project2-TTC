@@ -527,16 +527,54 @@ class TTCGraph:
         Returns a path with one step if the user were to only walk from their start id to end id
         """
 
-        station_pair = (min(start_id, end_id), max(start_id, end_id))
-        total_time = WALKING_TIMES.get(station_pair)
-        if station_pair not in WALKING_TIMES:
-            distance = self.get_distance(start_id, end_id)
-            total_time = (distance / walk_speed) * 60
-            step = Step(from_id=start_id, to_id=end_id, direction=None, edge_type="walking", line=None, time=total_time)
-            return Path([step])
+        if start_id == end_id:
+            return Path([])
 
-        else:
-            return Path([Step(from_id=start_id, to_id=end_id, direction=None,
+        walking_graph: dict[int, dict[int, float]] = {}
+        for (v1, v2), t in WALKING_TIMES.items():
+
+            # make sure v1 has a dictionary entry
+            if v1 not in walking_graph:
+                walking_graph[v1] = {}
+            walking_graph[v1][v2] = t
+
+            # make sure v2 has a dictionary entry
+            if v2 not in walking_graph:
+                walking_graph[v2] = {}
+            walking_graph[v2][v1] = t
+
+        # dijkstra over the walking graph
+        dist = {start_id: 0.0}
+        prev = {}
+        unvisited = set(walking_graph.keys())
+
+        while unvisited:
+            current = min((v for v in unvisited if v in dist), key=lambda v: dist[v], default=None)
+            if current is None or current == end_id:
+                break
+            unvisited.remove(current)
+            for neighbour, t in walking_graph.get(current, {}).items():
+                new_dist = dist[current] + t
+                if new_dist < dist.get(neighbour, float("inf")):
+                    dist[neighbour] = new_dist
+                    prev[neighbour] = current
+
+        if end_id in dist:
+            steps = []
+            current = end_id
+            while current != start_id:
+                previous = prev[current]
+                t = WALKING_TIMES.get((min(previous, current), max(previous, current)), 0)
+                steps.append(Step(from_id=previous, to_id=current, direction=None,
+                                  edge_type="walking", line=None, time=t))
+                current = previous
+            steps.reverse()
+            return Path(steps)
+
+        # haversine estimate as a fallback
+        distance = self.get_distance(start_id, end_id)
+        total_time = (distance / walk_speed) * 60
+        return Path([Step(from_id=start_id, to_id=end_id, direction=None,
                           edge_type="walking", line=None, time=total_time)])
 
     def get_nearest_non_avoided(self, station_id: int, avoid_line_vertex: dict[int, set[str]]) -> int | None:
