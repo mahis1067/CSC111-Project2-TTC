@@ -22,6 +22,7 @@ import clean_data
 import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
+import visualization
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -384,3 +385,6 @@ def testing2() -> None:
 #     # print(f"Total time: {walk_path.total_time()}")
 #     # print(f"Start walking from: {walk_path.walk_from_id}")
 #     # print(f"Walking time: {walk_path.walk_time}")
+
+if __name__ == "__main__":
+    visualization.app.run(port=8021)
