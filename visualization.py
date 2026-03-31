@@ -282,14 +282,15 @@ def ui_update(_, __, stored_data):
     if triggered == "reset-btn":
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
-                {'display': 'none'},
+                {'display': 'none'}, "Wait For Delay to End",
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
-        # if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
-        #     stored_data['end-dl'] = None
-        #     return ({}, dash.no_update, {'display': 'none'},
-        #             dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
-        #             dash.no_update, dash.no_update, "Wait For Delay to End")
+        if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
+            stored_data['end-dl'] = None
+            return ({}, [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
+                    {'display': 'none'}, "Wait For Delay to End",
+                    dash.no_update, dash.no_update, dash.no_update, None, dash.no_update,
+                    dash.no_update, dash.no_update)
         start = stored_data['start']
         end = stored_data['end']
         start_dl = stored_data['start-dl']
