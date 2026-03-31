@@ -22,6 +22,8 @@ import clean_data
 import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
+import visualization
+
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -118,9 +120,23 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
-    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
+    # predicted delay
+    if line in {"Line 1", "Line 2", "Line 4"}:
+        rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+        rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+    else:
+        rows = load_data("delay_data/lrt_data/lrt_data.csv", "lrt")
+        rows += load_data("delay_data/lrt_data/generated_lrt_data.csv", "lrt")
 
-
+    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
+    sample = {
+        "category": tpe,
+        "rush_hour_category": rush_hour,
+        "station": ttcgraph.get_vertex_name(start_dl)
+    }
+    predicted_delay = predict(tree, sample, weather)
+    
+    return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
 
 
 def testing() -> None:
@@ -353,17 +369,18 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
-#     # print("NORMAL PATH")
-#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
-#     # print(f"Lines used: {normal_path.lines_used()}")
-#     # print(f"Number of transfers: {normal_path.num_transfers()}")
-#     # print(f"Total time: {normal_path.total_time()}")
-#     #
-#     # print("-------------")
-#     # print("WALKING PATH")
-#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
-#     # print(f"Lines used: {walk_path.lines_used()}")
-#     # print(f"Number of transfers: {walk_path.num_transfers()}")
-#     # print(f"Total time: {walk_path.total_time()}")
-#     # print(f"Start walking from: {walk_path.walk_from_id}")
-#     # print(f"Walking time: {walk_path.walk_time}")
+
+
+graph = TTCGraph()
+add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+
+
+if __name__ == "__main__":
+    # import python_ta
+    #
+    # python_ta.check_all(config={
+    #     'max-line-length': 120,
+    #     'disable': ['static_type_checker']
+    # })
+    visualization.app.run(port=8021)
