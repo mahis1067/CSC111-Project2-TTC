@@ -337,7 +337,7 @@ def ui_update(_, __, stored_data):
         return (path_payload,
                 [dcc.Graph(id="graph", style={'height': '90vh'},
                            figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
-                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
                 dash.no_update, dash.no_update)
     else:
         raise dash.exceptions.PreventUpdate
