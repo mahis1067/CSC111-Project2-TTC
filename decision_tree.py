@@ -55,30 +55,30 @@ class DecisionNode:
         self.size = 0
 
 
-def average_delay(rows: list[list]) -> float:
+def average_delay(rows_data: list[list]) -> float:
     """
     Returns the average delay time for the given rows
     """
     total = 0
     total_weight = 0
-    for row in rows:
+    for row in rows_data:
         total += row[5] * row[6]  # delay * weight
         total_weight += row[6]
     return total / total_weight
 
 
-def sse(rows: list[list]) -> float:
+def sse(rows_data: list[list]) -> float:
     """
     Returns the sum of squared error for the given rows
     """
-    avg = average_delay(rows)
+    avg = average_delay(rows_data)
     total_so_far = 0
-    for row in rows:
+    for row in rows_data:
         total_so_far += row[6] * (row[5] - avg) ** 2
     return total_so_far
 
 
-def best_feature(rows: list[list], features: list[str]) -> str:
+def best_feature(rows_data: list[list], features: list[str]) -> str:
     """
     Return the feature that results in the lowest total SSE when splitting the data (delays
     as similar as possible)
@@ -91,7 +91,7 @@ def best_feature(rows: list[list], features: list[str]) -> str:
         i = feature_indexes[feature]
 
         groups = {}
-        for row in rows:
+        for row in rows_data:
             key = row[i]
             if key not in groups:
                 groups[key] = []
@@ -108,13 +108,13 @@ def best_feature(rows: list[list], features: list[str]) -> str:
     return best
 
 
-def build_tree(rows: list[list], features: list[str],
+def build_tree(rows_data: list[list], features: list[str],
                min_size: int = 20, max_depth: int = 4, depth: int = 0) -> DecisionNode:
     """
     Recursively builds a DecisionTree from the data in rows, and features
     """
 
-    if len(rows) < min_size or depth == max_depth or features == []:
+    if len(rows_data) < min_size or depth == max_depth or features == []:
         leaf = DecisionNode(value=round(average_delay(rows), 2))
         leaf.size = len(rows)
         return leaf
@@ -190,6 +190,3 @@ if __name__ == "__main__":
         "station": "ST GEORGE STATION"
     }
     print("Predicted delay:", predict(tree, sample, "clear"), "min")
-
-
-

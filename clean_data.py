@@ -201,7 +201,3 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}
-
-
-
-

@@ -18,10 +18,8 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 import dash
 import main
 import plotly.graph_objects as go
-import dash_bootstrap_components as dbc
 from dash import Dash, html, dcc
 from graph import TTCGraph, Path
-import decision_tree
 
 app = Dash(__name__)
 
@@ -77,6 +75,7 @@ def get_all_edges(vertices: set) -> tuple:
                     edge_st["lons"].append(None)
 
     return edge_sub, edge_lrt, edge_st
+
 
 def visualize_graph(graph: TTCGraph) -> go.Figure:
     """Use plotly to visualize the TTC network, proportitionally to a station's longtitude and
@@ -224,8 +223,7 @@ app.layout = html.Div([
                                     "Alternate Route: No Walking",
                                     "Alternate Route: With Walking",
                                     "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type',
-                           inline=True)],
-            style=dict(width='30%')),
+                           inline=True)], style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
             html.Div(id="est-time")], style=dict(width='30%')),
@@ -251,7 +249,7 @@ app.layout = html.Div([
     dash.Input('reset-btn', 'n_clicks'),
     prevent_initial_call=True
 )
-def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
+def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     """Update app"""
     if dash.ctx.triggered_id == "reset-btn":
         return {}
@@ -279,7 +277,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(reset_clicks, submit_clicks, stored_data):
+def ui_update(_, __, stored_data):
     """Update the UI"""
     triggered = dash.ctx.triggered_id
     if triggered == "reset-btn":
@@ -311,7 +309,8 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         path_payload = {
             "Wait For Delay to End": {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time() + predicted_delay)} min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
+                "eta": f"{round(no_delay.total_time() + predicted_delay)} "
+                       f"min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
                 "instructions": no_delay.print_instruction(main.graph)
             },
             'Alternate Route: No Walking': {
