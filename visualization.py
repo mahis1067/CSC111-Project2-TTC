@@ -20,12 +20,13 @@ import main
 import plotly.graph_objects as go
 from dash import Dash, html, dcc
 from graph import TTCGraph, Path
+import decision_tree
 
 app = Dash(__name__)
 
 
 def get_all_edges(vertices: set) -> tuple:
-    """Get all the edges in graph."""
+    """Get all the edges in a graph."""
 
     edge_sub = {"lats": [], "lons": []}
     edge_lrt = {"lats": [], "lons": []}
@@ -37,12 +38,12 @@ def get_all_edges(vertices: set) -> tuple:
             for x in n[1]:
                 if x.edge_type == 'subway':
                     # Start coord
-                    edge_sub["lats"].append(v.visual_lat * scale_lat)
-                    edge_sub["lons"].append(v.visual_lon * scale_lon)
+                    edge_sub["lats"].append(v.visual_lat*scale_lat)
+                    edge_sub["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_sub["lats"].append(n[0].visual_lat * scale_lat)
-                    edge_sub["lons"].append(n[0].visual_lon * scale_lon)
+                    edge_sub["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_sub["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_sub["lats"].append(None)
@@ -50,12 +51,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'lrt':
                     # Start coord
-                    edge_lrt["lats"].append(v.visual_lat * scale_lat)
-                    edge_lrt["lons"].append(v.visual_lon * scale_lon)
+                    edge_lrt["lats"].append(v.visual_lat*scale_lat)
+                    edge_lrt["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_lrt["lats"].append(n[0].visual_lat * scale_lat)
-                    edge_lrt["lons"].append(n[0].visual_lon * scale_lon)
+                    edge_lrt["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_lrt["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_lrt["lats"].append(None)
@@ -63,12 +64,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'streetcar':
                     # Start coord
-                    edge_st["lats"].append(v.visual_lat * scale_lat)
-                    edge_st["lons"].append(v.visual_lon * scale_lon)
+                    edge_st["lats"].append(v.visual_lat*scale_lat)
+                    edge_st["lons"].append(v.visual_lon*scale_lon)
 
                     # End coord
-                    edge_st["lats"].append(n[0].visual_lat * scale_lat)
-                    edge_st["lons"].append(n[0].visual_lon * scale_lon)
+                    edge_st["lats"].append(n[0].visual_lat*scale_lat)
+                    edge_st["lons"].append(n[0].visual_lon*scale_lon)
 
                     # Break
                     edge_st["lats"].append(None)
@@ -112,8 +113,8 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
 
     # Draw all the stations
     fig.add_trace(go.Scatter(
-        x=[v.visual_lat * 15 for v in vertices],
-        y=[v.visual_lon * -15 for v in vertices],
+        x=[v.visual_lat*15 for v in vertices],
+        y=[v.visual_lon*-15 for v in vertices],
         mode='markers',
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
@@ -182,8 +183,8 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
 
     # Highlight the starting and ending station
     fig.add_trace(go.Scatter(
-        x=[v.visual_lat * 15 for v in stations],
-        y=[v.visual_lon * -15 for v in stations],
+        x=[v.visual_lat*15 for v in stations],
+        y=[v.visual_lon*-15 for v in stations],
         mode='markers',
         marker=dict(size=15, color='white', line=dict(width=4, color='red')),
         text=[v.name for v in stations],
@@ -194,6 +195,7 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     return fig
 
 
+# Main body of the GUI
 figure1 = visualize_graph(main.graph)
 station = main.graph.get_all_vertex_obj()
 
@@ -240,16 +242,15 @@ app.layout = html.Div([
             dcc.RadioItems(options=["Wait For Delay to End",
                                     "Alternate Route: No Walking",
                                     "Alternate Route: With Walking",
-                                    "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type',
-                           inline=True)], style=dict(width='30%')),
+                                    "Alternate Route: Only Walking"],
+                           value="Wait For Delay to End", id='path-type', inline=True)], style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
             html.Div(id="est-time")], style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Path Instructions:']),
-            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})],
-            style=dict(width='40%'))],
-             id="hidden", style={'display': 'none'}),
+            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})], style=dict(width='40%'))],
+        id="hidden", style={'display': 'none'}),
     html.Div(id="display-area", children=[
         dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)])
 ])
@@ -267,8 +268,8 @@ app.layout = html.Div([
     dash.Input('reset-btn', 'n_clicks'),
     prevent_initial_call=True
 )
-def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
-    """Update app"""
+def storing_data(start, end, start_dl, end_dl, weather, line, tpe, reset):
+    """Storing user inputs."""
     if dash.ctx.triggered_id == "reset-btn":
         return {}
     data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
@@ -293,8 +294,8 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(_, __, stored_data):
-    """Update the UI"""
+def app_update(reset_clicks, submit_clicks, stored_data):
+    """Update the GUI when a button is clicked."""
     triggered = dash.ctx.triggered_id
     if triggered == "reset-btn":
         return ({},
@@ -316,22 +317,28 @@ def ui_update(_, __, stored_data):
         weather = stored_data['weather']
         tpe = stored_data['type']
 
-        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line, weather, tpe)
+        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line)
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]
         reroute_onlywalk = temp[3]
-        predicted_delay = temp[4]
         no_delay_fig = highlight_path(figure1, no_delay, main.graph)
         reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
         reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
         reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.graph)
 
+        # rows = decision_tree.load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+        # rows += decision_tree.load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+        # tree = decision_tree.build_tree(rows, ["category", "rush_hour_category", "station"])
+        #
+        # prediction = decision_tree.predict(tree, {"category": "weather",
+        #                                                 "rush_hour_category": main.get_current_hour_category(),
+        #                                                 "station": main.graph.get_vertex_name(start_dl)})
+
         path_payload = {
-            "Wait For Delay to End": {
+            'Wait For Delay to End': {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time() + predicted_delay)} "
-                       f"min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
+                "eta": f"{round(no_delay.total_time())} min" if no_delay.steps else "No path found",
                 "instructions": no_delay.print_instruction(main.graph)
             },
             'Alternate Route: No Walking': {
