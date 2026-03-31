@@ -141,29 +141,46 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     """Update the figure to highlight path."""
 
     fig = go.Figure(fig1)
-    fig.update_traces(hoverinfo='skip')
     if not path.steps:
         return fig
 
+    # Getting the edges in the path
     stations = [graph.get_vertex_obj(path.steps[0].from_id), graph.get_vertex_obj(path.steps[-1].to_id)]
     edge = {"lats": [], "lons": []}
+    walk = {"lats": [], "lons": []}
     for step in path.steps:
         start_station = graph.get_vertex_obj(step.from_id)
         end_station = graph.get_vertex_obj(step.to_id)
-        edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
-        edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
+        if step.edge_type == "walking":
+            walk["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
+            walk["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
+        else:
+            edge["lats"].extend([start_station.visual_lat * 15, end_station.visual_lat * 15, None])
+            edge["lons"].extend([start_station.visual_lon * -15, end_station.visual_lon * -15, None])
 
+    # Highlighting the path
     fig.add_trace(go.Scatter(
         x=edge["lats"],
         y=edge["lons"],
         mode='markers+lines',
         marker=dict(size=15, color='red'),
         line=dict(width=9, color='red'),
-        text=f"Estimated time: {round(path.total_time())} min",
-        hoverinfo='text',
+        hoverinfo='skip',
         name="Path"
     ))
 
+    # Highlight the walking portion with a different colour
+    fig.add_trace(go.Scatter(
+        x=walk["lats"],
+        y=walk["lons"],
+        mode='markers+lines',
+        marker=dict(size=15, color='purple'),
+        line=dict(width=9, color='purple'),
+        hoverinfo='skip',
+        name="Path"
+    ))
+
+    # Highlight the starting and ending station
     fig.add_trace(go.Scatter(
         x=[v.visual_lat * 15 for v in stations],
         y=[v.visual_lon * -15 for v in stations],
