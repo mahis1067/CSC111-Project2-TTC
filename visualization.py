@@ -270,6 +270,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
+    # dash.Output('path-type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
     dash.Input('submit-btn', 'n_clicks'),
     dash.State('input-data', 'data'),
@@ -282,13 +283,13 @@ def ui_update(_, __, stored_data):
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
                 {'display': 'none'},
-                None, None, None, None, None, None, None, "Wait For Delay to End")
+                None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
-        if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
-            stored_data['end-dl'] = None
-            return ({}, dash.no_update, {'display': 'none'},
-                    dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
-                    dash.no_update, dash.no_update, "Wait For Delay to End")
+        # if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
+        #     stored_data['end-dl'] = None
+        #     return ({}, dash.no_update, {'display': 'none'},
+        #             dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+        #             dash.no_update, dash.no_update, "Wait For Delay to End")
         start = stored_data['start']
         end = stored_data['end']
         start_dl = stored_data['start-dl']
@@ -336,7 +337,7 @@ def ui_update(_, __, stored_data):
                 [dcc.Graph(id="graph", style={'height': '90vh'},
                            figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
                 dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
-                dash.no_update, dash.no_update, "Wait For Delay to End")
+                dash.no_update, dash.no_update)
     else:
         raise dash.exceptions.PreventUpdate
 
