@@ -22,6 +22,7 @@ import clean_data
 import random #testing
 from decision_tree import build_tree, predict
 from clean_data import load_data
+import visualization
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -354,19 +355,3 @@ def testing2() -> None:
 
             print("======================================================")
 
-testing2()
-
-#     # print("NORMAL PATH")
-#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
-#     # print(f"Lines used: {normal_path.lines_used()}")
-#     # print(f"Number of transfers: {normal_path.num_transfers()}")
-#     # print(f"Total time: {normal_path.total_time()}")
-#     #
-#     # print("-------------")
-#     # print("WALKING PATH")
-#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
-#     # print(f"Lines used: {walk_path.lines_used()}")
-#     # print(f"Number of transfers: {walk_path.num_transfers()}")
-#     # print(f"Total time: {walk_path.total_time()}")
-#     # print(f"Start walking from: {walk_path.walk_from_id}")
-#     # print(f"Walking time: {walk_path.walk_time}")

@@ -155,45 +155,6 @@ class Path:
                 count += 1
         return count
 
-    # def print_instruction(self, graph: TTCGraph) -> None:
-    #     """
-    #     Print the user instructions for the given path.
-    #     If the edge type is walking, print a step specifying the start walking
-    #     If the path is start, print starting at ___
-    #     If the user gets of a subway or switches line, its specified in instructions aswell
-    #     """
-    #     if not self.steps:
-    #         print("No path found")
-    #         return
-    #
-    #     prev_line = None
-    #     prev_step = None
-    #     just_finished_walking = False
-    #
-    #     for i in range(len(self.steps)):
-    #         s = self.steps[i]
-    #         current_line = s.line
-    #
-    #         if s.edge_type == "walking":
-    #             print(f"Walk from {graph.get_vertex_name(s.from_id)} to {graph.get_vertex_name(s.to_id)}")
-    #             just_finished_walking = True
-    #             continue
-    #
-    #         if prev_step is None or just_finished_walking:
-    #             phrase = "Starting at" if not just_finished_walking else "At"
-    #             print(f"{phrase} {graph.get_vertex_name(s.from_id)}, take Line {s.line} {s.edge_type} {s.direction}")
-    #             just_finished_walking = False
-    #
-    #         elif current_line != prev_line:
-    #             print(f"Keep going until {graph.get_vertex_name(prev_step.to_id)}")
-    #             print(f"Transfer at {graph.get_vertex_name(s.from_id)} to Line {s.line} {s.edge_type} {s.direction}")
-    #
-    #         prev_line = current_line
-    #         prev_step = s
-    #
-    #     if prev_step is not None and prev_step.edge_type != "walking":
-    #         print(f"Keep going until {graph.get_vertex_name(self.steps[-1].to_id)}")
-
     def print_instruction(self, graph: TTCGraph) -> str:
         """
         Returns a string of directions for this path.
@@ -252,7 +213,6 @@ class Path:
             instructions.append(f"Stay on until {graph.get_vertex_name(last_to_id)}")
 
         return "\n".join(instructions)
-
 
 
 class _Vertex:
@@ -345,6 +305,9 @@ class TTCGraph:
         return {i for i in self._vertices.values()}
 
     def get_vertex_coordinates(self, id) -> tuple[float, float]:
+        """
+        Return the coordinates of the given vertex
+        """
         v = self._vertices[id]
         return (v.lat, v.lon)
 
@@ -558,37 +521,6 @@ class TTCGraph:
 
         steps.reverse()
         return Path(steps)
-
-    # def reconstruct_path_walk(self, prev: dict[int, tuple[int, str, str | None, float, str | None]], start: int,
-    #                           end: int,
-    #                           all_times: dict[int, float], walk_speed: float = 5.0) -> Path:
-    #
-    #     """Reconstruct a route and stop early if walking to destination is faster. Returns as a Path
-    #     """
-    #     if start == end:
-    #         return Path([])
-    #
-    #     base_path = self.reconstruct_path(prev, start, end)
-    #
-    #     if base_path is None:
-    #         return self.making_walking_path(start, end, walk_speed)
-    #
-    #     if not base_path.steps:
-    #         return base_path
-    #
-    #     new_path = []
-    #     for step in base_path.steps:
-    #         new_path.append(step)
-    #
-    #         walk_time = (self.get_distance(step.to_id, end) / walk_speed) * 60
-    #         remaining_time = all_times[end] - all_times[step.to_id]
-    #
-    #         if walk_time < remaining_time:
-    #             new_path.append(Step(from_id=step.to_id, to_id=end, direction=None, edge_type="walking",
-    #                                  line=None, time=walk_time))
-    #             return Path(steps=new_path, walk_from_id=step.to_id, walk_to_id=end, walk_time=0.0)
-    #
-    #     return Path(steps=new_path)
 
     def making_walking_path(self, start_id: int, end_id: int, walk_speed: float = 5.0) -> Path:
         """
