@@ -270,7 +270,6 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.Output('weather', 'value'),
     dash.Output('line', 'value'),
     dash.Output('type', 'value'),
-    dash.Output('path-type', 'value'),
     dash.Input('reset-btn', 'n_clicks'),
     dash.Input('submit-btn', 'n_clicks'),
     dash.State('input-data', 'data'),
