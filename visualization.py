@@ -194,6 +194,7 @@ app.layout = html.Div([
             html.Label(['To: '], style={'font-weight': 'bold'}),
             dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
+    html.Div(children=["Input 2 different stations:"]),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Delay from: '], style={'font-weight': 'bold'}),
