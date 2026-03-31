@@ -83,7 +83,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
 
 def generate_path(graph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, line: str) -> tuple:
+                  start_dl: int, end_dl: int, line: str | int | None) -> tuple:
     """Generate the paths using the user inputs."""
 
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
@@ -91,37 +91,36 @@ def generate_path(graph: TTCGraph, start: int, end: int,
 
     rush_hour = get_current_hour_category()
 
-    if rush_hour:
+    if rush_hour == "evening_rush" or rush_hour == "morning_rush":
         speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
     else:
         speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
 
-    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line}
+    line_str = str(line) if line is not None else None
+    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
 
     # no delay path
     _, prev_NoDelay = graph.find_shortest_path_all(start, set(), speeds, False, set())
     NoDelay_path = graph.reconstruct_path(prev_NoDelay, start, end)
 
-    _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
-    Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
+    avoid_edges = set()
+    delayed_line = {line_str} if line_str is not None else set()
 
-    avoid_edges = Delay_path.get_edges_tuples()
+    if line_str is not None:
+        _, prev_Delay = graph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
+        Delay_path = graph.reconstruct_path(prev_Delay, start_dl, end_dl)
+        avoid_edges = Delay_path.get_edges_tuples()
 
-    _, prev_RerouteDelay = graph.find_shortest_path_all(start, {line}, speeds, False, avoid_edges)
+    _, prev_RerouteDelay = graph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     Reroute_NoWalk_path = graph.reconstruct_path(prev_RerouteDelay, start, end)
 
-    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, {line}, speeds, True, avoid_edges)
+    _, prev_RerouteDelay_withWalk = graph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
     return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
 
-def get_all_path_times(NoDelay_path: Path,
-                       Reroute_NoWalk_path: Path,
-                       Reroute_withWalk_path: Path,
-                       Reroute_onlyWalk_path: Path,
-                       weather: str, tpe: str, ):
-    ...
+
 
 
 def testing() -> None:
@@ -231,13 +230,6 @@ def testing() -> None:
 
     print("======================================================")
 
-
-
-# while True:
-#     con = input("Next?")
-#     testing()
-#
-#
 graph = TTCGraph()
 add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
@@ -252,7 +244,13 @@ def testing2() -> None:
     for i in range(5001, 5011):
         print(f"{i} : {graph.get_neighbours_names(i)}")
 
-    speeds = {"subway": 30.0-10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
+    rush_hour = get_current_hour_category()
+    if rush_hour:
+        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
+    else:
+        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
+
+
 
     while True:
         start = int(input("Start of the shortest route found: "))
@@ -355,8 +353,6 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
-#
-# #
 #     # print("NORMAL PATH")
 #     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
 #     # print(f"Lines used: {normal_path.lines_used()}")
