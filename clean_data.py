@@ -22,7 +22,7 @@ from datetime import datetime
 
 def load_data(file_name: str, transportation: str) -> list[list]:
     """
-    Calls a helper function to load data, based on the file type, where transpotation
+    Loads data from csv file, where transpotation
     is the type of public transport the user is on (subway or lrt)
     """
     if file_name[-4:] == ".csv":
