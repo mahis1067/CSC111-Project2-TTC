@@ -17,7 +17,6 @@ This file is Copyright (c) Mahi Shah, Iman Imran, Jasmine Bui
 import math
 
 from clean_data import load_data
-from dataclasses import dataclass
 
 # Based on the format of the rows returned by load_data
 feature_indexes = {
@@ -56,30 +55,30 @@ class DecisionNode:
         self.size = 0
 
 
-def average_delay(rows: list[list]) -> float:
+def average_delay(rows_data: list[list]) -> float:
     """
     Returns the average delay time for the given rows
     """
     total = 0
     total_weight = 0
-    for row in rows:
+    for row in rows_data:
         total += row[5] * row[6]  # delay * weight
         total_weight += row[6]
     return total / total_weight
 
 
-def sse(rows: list[list]) -> float:
+def sse(rows_data: list[list]) -> float:
     """
     Returns the sum of squared error for the given rows
     """
-    avg = average_delay(rows)
+    avg = average_delay(rows_data)
     total_so_far = 0
-    for row in rows:
+    for row in rows_data:
         total_so_far += row[6] * (row[5] - avg) ** 2
     return total_so_far
 
 
-def best_feature(rows: list[list], features: list[str]) -> str:
+def best_feature(rows_data: list[list], features: list[str]) -> str:
     """
     Return the feature that results in the lowest total SSE when splitting the data (delays
     as similar as possible)
@@ -92,7 +91,7 @@ def best_feature(rows: list[list], features: list[str]) -> str:
         i = feature_indexes[feature]
 
         groups = {}
-        for row in rows:
+        for row in rows_data:
             key = row[i]
             if key not in groups:
                 groups[key] = []
@@ -109,15 +108,15 @@ def best_feature(rows: list[list], features: list[str]) -> str:
     return best
 
 
-def build_tree(rows: list[list], features: list[str],
+def build_tree(rows_data: list[list], features: list[str],
                min_size: int = 20, max_depth: int = 4, depth: int = 0) -> DecisionNode:
     """
     Recursively builds a DecisionTree from the data in rows, and features
     """
 
-    if len(rows) < min_size or depth == max_depth or features == []:
-        leaf = DecisionNode(value=round(average_delay(rows), 2))
-        leaf.size = len(rows)
+    if len(rows_data) < min_size or depth == max_depth or features == []:
+        leaf = DecisionNode(value=round(average_delay(rows_data), 2))
+        leaf.size = len(rows_data)
         return leaf
 
     if depth == 0:
@@ -161,7 +160,7 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     Falls back to weighted average if value not found.
     """
     if node.value is not None:
-        return node.value
+        return node.value * weather_multiplier[weather]
 
     feature = node.feature
     value = data[feature]
@@ -173,6 +172,7 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     weighted_sum = 0
     for child in node.children.values():
         weighted_sum += (child.size / total) * predict(child, data, weather)
+
     return weighted_sum * weather_multiplier[weather]
 
 
@@ -185,11 +185,8 @@ if __name__ == "__main__":
 
     # test a prediction
     sample = {
-        "category": "weather",
-        "rush_hour_category": "afternoon",
+        "category": "medical",
+        "rush_hour_category": "night",
         "station": "ST GEORGE STATION"
     }
-    print("Predicted delay:", predict(tree, sample, "snow"), "min")
-
-
-
+    print("Predicted delay:", predict(tree, sample, "clear"), "min")
