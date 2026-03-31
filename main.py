@@ -363,6 +363,20 @@ def testing2() -> None:
                 print(f"Total Time:                              {round(wait_and_ride_time)} min")
 
             print("======================================================")
+#     # print("NORMAL PATH")
+#     # print(f"Stops: {[i.to_id for i in normal_path.steps]}")
+#     # print(f"Lines used: {normal_path.lines_used()}")
+#     # print(f"Number of transfers: {normal_path.num_transfers()}")
+#     # print(f"Total time: {normal_path.total_time()}")
+#     #
+#     # print("-------------")
+#     # print("WALKING PATH")
+#     # print(f"Stops: {[i.to_id for i in walk_path.steps]}")
+#     # print(f"Lines used: {walk_path.lines_used()}")
+#     # print(f"Number of transfers: {walk_path.num_transfers()}")
+#     # print(f"Total time: {walk_path.total_time()}")
+#     # print(f"Start walking from: {walk_path.walk_from_id}")
+#     # print(f"Walking time: {walk_path.walk_time}")
 
 
 graph = TTCGraph()
@@ -371,6 +385,7 @@ add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/s
 
 
 if __name__ == "__main__":
+<<<<<<< HEAD
 
     visualization.app.run()
 
@@ -380,3 +395,6 @@ if __name__ == "__main__":
         'max-line-length': 120,
         'disable': ['static_type_checker']
     })
+=======
+    visualization.app.run(port=8021)
+>>>>>>> 916aa6b68af81ccf059b2f72c124da82a14508cc
