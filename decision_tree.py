@@ -115,8 +115,8 @@ def build_tree(rows_data: list[list], features: list[str],
     """
 
     if len(rows_data) < min_size or depth == max_depth or features == []:
-        leaf = DecisionNode(value=round(average_delay(rows), 2))
-        leaf.size = len(rows)
+        leaf = DecisionNode(value=round(average_delay(rows_data), 2))
+        leaf.size = len(rows_data)
         return leaf
 
     if depth == 0:
@@ -125,26 +125,26 @@ def build_tree(rows_data: list[list], features: list[str],
     else:
         available_features = features
 
-    feature = best_feature(rows, available_features)
+    feature = best_feature(rows_data, available_features)
     i = feature_indexes[feature]
 
     # build the groups based on best feature
     groups = {}
-    for row in rows:
+    for row in rows_data:
         key = row[i]
         if key not in groups:
             groups[key] = []
         groups[key].append(row)
 
-        # only split by station if every group has enough data (as according to min_size)
+    # only split by station if every group has enough data (as according to min_size)
     if feature == "station":
         if any(len(g) < min_size for g in groups.values()):
             other_features = [f for f in features if f != "station"]
-            return build_tree(rows, other_features, min_size, max_depth, depth)
+            return build_tree(rows_data, other_features, min_size, max_depth, depth)
 
     # create node
     node = DecisionNode(feature=feature)
-    node.size = len(rows)
+    node.size = len(rows_data)
     other_features = [f for f in features if f != feature]
 
     for key in groups:

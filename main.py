@@ -117,7 +117,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     reroute_onlywalk_path = ttcgraph.making_walking_path(start, end, speeds["walking"])
 
     # predicted delay
-    if tpe == "subway":
+    if line in {"Line 1", "Line 2", "Line 4"}:
         rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
         rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
     else:
@@ -131,8 +131,6 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
         "station": ttcgraph.get_vertex_name(start_dl)
     }
     predicted_delay = predict(tree, sample, weather)
-    print(predicted_delay)
-    print(weather)
 
     return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
 
