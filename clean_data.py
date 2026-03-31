@@ -201,3 +201,19 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}
+
+
+# def split_data(rows: list[list], train_ratio: float = 0.8) -> tuple[list, list]:
+#     """
+#     Shuffles the rows and splits them to create a training and test dataset.
+#     By default, the ratio of training to test rows are 80% to 20%
+#     """
+#
+#     data_copy = rows.copy()
+#     random.shuffle(data_copy)
+#     split_index = int(len(data_copy) * train_ratio)
+#     training = data_copy[:split_index]
+#     testing = data_copy[split_index:]
+#     return training, testing
+
+
