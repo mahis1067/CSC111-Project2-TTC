@@ -78,36 +78,6 @@ def get_all_edges(vertices: set) -> tuple:
 
     return edge_sub, edge_lrt, edge_st
 
-
-# def get_path(vertices: dict, path: Path) -> tuple:
-#     """Get the edges used in a path and the starting and ending station."""
-#
-#     start_end = []
-#     edge = {"lats": [], "lons": []}
-#     for i in range(len(path.steps)):
-#         s = vertices[path.steps[i].from_id]
-#         e = vertices[path.steps[i].to_id]
-#
-#         if i == 0:
-#             start_end.append(s)
-#         elif i == len(path.steps) - 1:
-#             start_end.append(e)
-#
-#         # Start coord
-#         edge["lats"].append(s.lat)
-#         edge["lons"].append(s.lon)
-#
-#         # End coord
-#         edge["lats"].append(e.lat)
-#         edge["lons"].append(e.lon)
-#
-#         # Break
-#         edge["lats"].append(None)
-#         edge["lons"].append(None)
-#
-#     return start_end, edge
-
-
 def visualize_graph(graph: TTCGraph) -> go.Figure:
     """Use plotly to visualize the TTC network, proportitionally to a station's longtitude and
     lattitude."""
@@ -337,14 +307,6 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
         reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
         reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.graph)
-
-        # rows = decision_tree.load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
-        # rows += decision_tree.load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
-        # tree = decision_tree.build_tree(rows, ["category", "rush_hour_category", "station"])
-        #
-        # prediction = decision_tree.predict(tree, {"category": "weather",
-        #                                                 "rush_hour_category": main.get_current_hour_category(),
-        #                                                 "station": main.graph.get_vertex_name(start_dl)})
 
         path_payload = {
             "Wait For Delay to End": {

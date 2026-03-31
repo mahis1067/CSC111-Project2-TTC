@@ -17,7 +17,6 @@ This file is Copyright (c) Mahi Shah, Iman Imran, Jasmine Bui
 import math
 
 from clean_data import load_data
-from dataclasses import dataclass
 
 # Based on the format of the rows returned by load_data
 feature_indexes = {
