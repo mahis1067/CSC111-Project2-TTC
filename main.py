@@ -92,9 +92,9 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     rush_hour = get_current_hour_category()
 
     if rush_hour == "evening_rush" or rush_hour == "morning_rush":
-        speeds = {"subway": 20, "lrt": 10, "streetcar": 12, "walking": 5}
+        speeds = {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
     else:
-        speeds = {"subway": 20, "lrt": 15, "streetcar": 15, "walking": 5}
+        speeds = {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
 
     line_str = str(line) if line is not None else None
     non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
