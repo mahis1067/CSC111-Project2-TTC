@@ -83,7 +83,7 @@ def add_all_edges(graph: TTCGraph, subway_file: str, lrt_file: str, streetcar_fi
 
 
 def generate_path(graph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, line: str | int | None) -> tuple:
+                  start_dl: int, end_dl: int, line: str | int | None, weather: str, tpe: str) -> tuple:
     """Generate the paths using the user inputs."""
 
     add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
@@ -118,8 +118,25 @@ def generate_path(graph: TTCGraph, start: int, end: int,
     Reroute_withWalk_path = graph.reconstruct_path(prev_RerouteDelay_withWalk, start, end)
     Reroute_onlyWalk_path = graph.making_walking_path(start, end, speeds["walking"])
 
-    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path
+    # predicted delay
+    if tpe == "subway":
+        rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
+        rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
+    else:
+        rows = load_data("delay_data/lrt_data/lrt_data.csv", "lrt")
+        rows += load_data("delay_data/lrt_data/generated_lrt_data.csv", "lrt")
 
+    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
+    sample = {
+        "category": tpe,
+        "rush_hour_category": rush_hour,
+        "station": graph.get_vertex_name(start_dl)
+    }
+    predicted_delay = predict(tree, sample, weather)
+    print(predicted_delay)
+    print(weather)
+
+    return NoDelay_path, Reroute_NoWalk_path, Reroute_withWalk_path, Reroute_onlyWalk_path, predicted_delay
 
 
 

@@ -39,12 +39,12 @@ def get_all_edges(vertices: set) -> tuple:
             for x in n[1]:
                 if x.edge_type == 'subway':
                     # Start coord
-                    edge_sub["lats"].append(v.visual_lat*scale_lat)
-                    edge_sub["lons"].append(v.visual_lon*scale_lon)
+                    edge_sub["lats"].append(v.visual_lat * scale_lat)
+                    edge_sub["lons"].append(v.visual_lon * scale_lon)
 
                     # End coord
-                    edge_sub["lats"].append(n[0].visual_lat*scale_lat)
-                    edge_sub["lons"].append(n[0].visual_lon*scale_lon)
+                    edge_sub["lats"].append(n[0].visual_lat * scale_lat)
+                    edge_sub["lons"].append(n[0].visual_lon * scale_lon)
 
                     # Break
                     edge_sub["lats"].append(None)
@@ -52,12 +52,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'lrt':
                     # Start coord
-                    edge_lrt["lats"].append(v.visual_lat*scale_lat)
-                    edge_lrt["lons"].append(v.visual_lon*scale_lon)
+                    edge_lrt["lats"].append(v.visual_lat * scale_lat)
+                    edge_lrt["lons"].append(v.visual_lon * scale_lon)
 
                     # End coord
-                    edge_lrt["lats"].append(n[0].visual_lat*scale_lat)
-                    edge_lrt["lons"].append(n[0].visual_lon*scale_lon)
+                    edge_lrt["lats"].append(n[0].visual_lat * scale_lat)
+                    edge_lrt["lons"].append(n[0].visual_lon * scale_lon)
 
                     # Break
                     edge_lrt["lats"].append(None)
@@ -65,12 +65,12 @@ def get_all_edges(vertices: set) -> tuple:
 
                 elif x.edge_type == 'streetcar':
                     # Start coord
-                    edge_st["lats"].append(v.visual_lat*scale_lat)
-                    edge_st["lons"].append(v.visual_lon*scale_lon)
+                    edge_st["lats"].append(v.visual_lat * scale_lat)
+                    edge_st["lons"].append(v.visual_lon * scale_lon)
 
                     # End coord
-                    edge_st["lats"].append(n[0].visual_lat*scale_lat)
-                    edge_st["lons"].append(n[0].visual_lon*scale_lon)
+                    edge_st["lats"].append(n[0].visual_lat * scale_lat)
+                    edge_st["lons"].append(n[0].visual_lon * scale_lon)
 
                     # Break
                     edge_st["lats"].append(None)
@@ -143,8 +143,8 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
 
     # Draw all the stations
     fig.add_trace(go.Scatter(
-        x=[v.visual_lat*15 for v in vertices],
-        y=[v.visual_lon*-15 for v in vertices],
+        x=[v.visual_lat * 15 for v in vertices],
+        y=[v.visual_lon * -15 for v in vertices],
         mode='markers',
         marker=dict(size=12, color='white', line=dict(width=2, color='black')),
         text=[v.name for v in vertices],
@@ -196,8 +196,8 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     ))
 
     fig.add_trace(go.Scatter(
-        x=[v.visual_lat*15 for v in stations],
-        y=[v.visual_lon*-15 for v in stations],
+        x=[v.visual_lat * 15 for v in stations],
+        y=[v.visual_lon * -15 for v in stations],
         mode='markers',
         marker=dict(size=15, color='white', line=dict(width=4, color='red')),
         text=[v.name for v in stations],
@@ -251,17 +251,19 @@ app.layout = html.Div([
         html.Div(children=[
             html.Label(['Path Type:']),
             dcc.RadioItems(options=["Wait For Delay to End",
-        "Alternate Route: No Walking",
-        "Alternate Route: With Walking",
-        "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type', inline=True)],
+                                    "Alternate Route: No Walking",
+                                    "Alternate Route: With Walking",
+                                    "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type',
+                           inline=True)],
             style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Estimated Time:']),
             html.Div(id="est-time")], style=dict(width='30%')),
         html.Div(children=[
             html.Label(['Path Instructions:']),
-            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})], style=dict(width='40%'))],
-        id="hidden", style={'display': 'none'}),
+            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})],
+            style=dict(width='40%'))],
+             id="hidden", style={'display': 'none'}),
     html.Div(id="display-area", children=[
         dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)])
 ])
@@ -325,11 +327,12 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         weather = stored_data['weather']
         tpe = stored_data['type']
 
-        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line)
+        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line, weather, tpe)
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]
         reroute_onlywalk = temp[3]
+        predicted_delay = temp[4]
         no_delay_fig = highlight_path(figure1, no_delay, main.graph)
         reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
         reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
@@ -344,9 +347,9 @@ def ui_update(reset_clicks, submit_clicks, stored_data):
         #                                                 "station": main.graph.get_vertex_name(start_dl)})
 
         path_payload = {
-            'Wait For Delay to End': {
+            "Wait For Delay to End": {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time())} min" if no_delay.steps else "No path found",
+                "eta": f"{round(no_delay.total_time() + predicted_delay)} min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
                 "instructions": no_delay.print_instruction(main.graph)
             },
             'Alternate Route: No Walking': {
