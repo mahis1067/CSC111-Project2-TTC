@@ -22,6 +22,7 @@ from decision_tree import build_tree, predict
 from clean_data import load_data
 import visualization
 
+GRAPH = None
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -110,7 +111,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     _, prev_reroutedelay = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     reroute_nowalk_path = ttcgraph.reconstruct_path(prev_reroutedelay, start, end)
 
-    _, prev_reroutedelay_withwalk = graph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
+    _, prev_reroutedelay_withwalk = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     reroute_withwalk_path = ttcgraph.reconstruct_path(prev_reroutedelay_withwalk, start, end)
     reroute_onlywalk_path = ttcgraph.making_walking_path(start, end, speeds["walking"])
 
@@ -131,20 +132,21 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
 
     return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
 
-def main() -> None:
-    graph = TTCGraph()
-    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+def get_graph() -> TTCGraph:
+    """Returns the global graph, initializing it if necessary."""
+    global GRAPH
+    if GRAPH is None:
+        GRAPH = TTCGraph()
+        add_all_vertices(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+        add_all_edges(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    return GRAPH
 
-graph = TTCGraph()
-add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 if __name__ == "__main__":
-    import python_ta
-
-    python_ta.check_all(config={
-        'max-line-length': 120,
-        'disable': ['static_type_checker']
-    })
-    # visualization.app.run(port=8064)
+    # import python_ta
+    #
+    # python_ta.check_all(config={
+    #     'max-line-length': 120,
+    #     'disable': ['static_type_checker']
+    # })
+    visualization.app.run(port=8072)
