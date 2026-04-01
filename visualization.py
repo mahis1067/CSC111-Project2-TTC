@@ -23,11 +23,23 @@ from graph import TTCGraph, Path
 
 app = Dash(__name__)
 
+SUBWAY_LINE_COLOURS = {
+    "1": "rgb(248, 195, 0)",    # Yellow
+    "2": "rgb(0, 146, 63)",     # Green
+    "4": "rgb(162, 26, 104)",   # Purple-pink
+    "5": "rgb(231, 120, 23)",   # Orange
+    "6": "rgb(150, 149, 148)",  # Grey
+}
+
 
 def get_all_edges(vertices: set) -> tuple:
     """Get all the edges in graph."""
 
-    edge_sub = {"lats": [], "lons": []}
+    edge_sub = {"1": {"lats": [], "lons": []},
+                "2": {"lats": [], "lons": []},
+                "4": {"lats": [], "lons": []},
+                "5": {"lats": [], "lons": []},
+                "6": {"lats": [], "lons": []}}
     edge_lrt = {"lats": [], "lons": []}
     edge_st = {"lats": [], "lons": []}
     scale_lat = 15
@@ -35,31 +47,40 @@ def get_all_edges(vertices: set) -> tuple:
     for v in vertices:
         for n in v.neighbours.values():
             for x in n[1]:
-                if x.edge_type == 'subway':
+                if x.edge_type == 'subway' and x.line in edge_sub:
                     # Start coord
-                    edge_sub["lats"].append(v.visual_lat * scale_lat)
-                    edge_sub["lons"].append(v.visual_lon * scale_lon)
+                    edge_sub[x.line]["lats"].append(v.visual_lat * scale_lat)
+                    edge_sub[x.line]["lons"].append(v.visual_lon * scale_lon)
 
                     # End coord
-                    edge_sub["lats"].append(n[0].visual_lat * scale_lat)
-                    edge_sub["lons"].append(n[0].visual_lon * scale_lon)
+                    edge_sub[x.line]["lats"].append(n[0].visual_lat * scale_lat)
+                    edge_sub[x.line]["lons"].append(n[0].visual_lon * scale_lon)
 
                     # Break
-                    edge_sub["lats"].append(None)
-                    edge_sub["lons"].append(None)
+                    edge_sub[x.line]["lats"].append(None)
+                    edge_sub[x.line]["lons"].append(None)
 
                 elif x.edge_type == 'lrt':
-                    # Start coord
-                    edge_lrt["lats"].append(v.visual_lat * scale_lat)
-                    edge_lrt["lons"].append(v.visual_lon * scale_lon)
+                    # Lines 5 and 6 are LRT but have their own official colours
+                    if x.line in edge_sub:
+                        edge_sub[x.line]["lats"].append(v.visual_lat * scale_lat)
+                        edge_sub[x.line]["lons"].append(v.visual_lon * scale_lon)
+                        edge_sub[x.line]["lats"].append(n[0].visual_lat * scale_lat)
+                        edge_sub[x.line]["lons"].append(n[0].visual_lon * scale_lon)
+                        edge_sub[x.line]["lats"].append(None)
+                        edge_sub[x.line]["lons"].append(None)
+                    else:
+                        # Start coord
+                        edge_lrt["lats"].append(v.visual_lat * scale_lat)
+                        edge_lrt["lons"].append(v.visual_lon * scale_lon)
 
-                    # End coord
-                    edge_lrt["lats"].append(n[0].visual_lat * scale_lat)
-                    edge_lrt["lons"].append(n[0].visual_lon * scale_lon)
+                        # End coord
+                        edge_lrt["lats"].append(n[0].visual_lat * scale_lat)
+                        edge_lrt["lons"].append(n[0].visual_lon * scale_lon)
 
-                    # Break
-                    edge_lrt["lats"].append(None)
-                    edge_lrt["lons"].append(None)
+                        # Break
+                        edge_lrt["lats"].append(None)
+                        edge_lrt["lons"].append(None)
 
                 elif x.edge_type == 'streetcar':
                     # Start coord
@@ -76,7 +97,6 @@ def get_all_edges(vertices: set) -> tuple:
 
     return edge_sub, edge_lrt, edge_st
 
-
 def visualize_graph(graph: TTCGraph) -> go.Figure:
     """Use plotly to visualize the TTC network, proportitionally to a station's longtitude and
     lattitude."""
@@ -84,30 +104,36 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
     vertices = graph.get_all_vertex_obj()
     edge_sub, edge_lrt, edge_st = get_all_edges(vertices)
 
-    # Draw all the edges
-    fig = go.Figure(go.Scatter(
-        x=edge_sub["lats"],
-        y=edge_sub["lons"],
-        mode='lines',
-        line=dict(width=8, color='blue'),
-        hoverinfo='none',
-        name="Subway Lines"
-    ))
+    fig = go.Figure()
+
+    # Draw one trace per subway line, each with its own colour
+    line_labels = {"1": "Line 1 Yonge–University", "2": "Line 2 Bloor–Danforth",
+                   "4": "Line 4 Sheppard", "5": "Line 5 Eglinton", "6": "Line 6 Finch West"}
+    for line_num, colour in SUBWAY_LINE_COLOURS.items():
+        fig.add_trace(go.Scatter(
+            x=edge_sub[line_num]["lats"],
+            y=edge_sub[line_num]["lons"],
+            mode='lines',
+            line=dict(width=8, color=colour),
+            hoverinfo='none',
+            name=line_labels[line_num]
+        ))
+
     fig.add_trace(go.Scatter(
         x=edge_lrt["lats"],
         y=edge_lrt["lons"],
         mode='lines',
         line=dict(width=8, color='green'),
         hoverinfo='none',
-        name="LRT Lines"
+        name="LRT"
     ))
     fig.add_trace(go.Scatter(
         x=edge_st["lats"],
         y=edge_st["lons"],
         mode='lines',
-        line=dict(width=2, color='gray'),
+        line=dict(width=2, color='rgb(218, 37, 29)'),  # TTC official surface red
         hoverinfo='none',
-        name="Streetcar Lines"
+        name="Streetcar Lines (501–512)"
     ))
 
     # Draw all the stations
@@ -119,16 +145,31 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         text=[v.name for v in vertices],
         customdata=[v.vertex_id for v in vertices],
         hoverinfo="text",
-        name='Stations'
+        name="Station",
+        showlegend=True
     ))
 
+    # Add the legend
     fig.update_layout(
         yaxis=dict(
             scaleanchor="x",
             scaleratio=0.65,
         ),
         plot_bgcolor='white',
-        showlegend=False
+        showlegend=True,
+        legend=dict(
+            title=dict(text="<b>TTC Lines</b>", font=dict(size=13)),
+            bgcolor="rgba(255,255,255,0.9)",
+            bordercolor="rgba(0,0,0,0.2)",
+            borderwidth=1,
+            x=0.01,
+            y=0.99,
+            xanchor="left",
+            yanchor="top",
+            font=dict(size=12),
+            itemsizing="constant",
+            tracegroupgap=4,
+        )
     )
 
     fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
@@ -200,7 +241,6 @@ station = main.graph.get_all_vertex_obj()
 app.layout = html.Div([
     dcc.Store("figure-data", data={}),
     dcc.Store("input-data", data={}),
-    html.Button("Reset", id="reset-btn"),
     html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
     html.Div(className='row', children=[
         html.Div(children=[
@@ -211,7 +251,7 @@ app.layout = html.Div([
             html.Label(['To: '], style={'font-weight': 'bold'}),
             dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(children=["Input 2 different stations:"]),
+    html.Div(id='delay-error', style={'color': 'red', 'font-size': '15px', 'margin': '2px 0 4px 0'}),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Delay from: '], style={'font-weight': 'bold'}),
@@ -233,7 +273,10 @@ app.layout = html.Div([
             html.Label(['Delay Type:']),
             dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
                          id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
-    html.Button("Submit", id="submit-btn"),
+    html.Div(children=[
+        html.Button("Submit", id="submit-btn"),
+        html.Button("Reset", id="reset-btn", style={'margin-left': '8px'})
+    ]),
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
@@ -359,6 +402,20 @@ def ui_update(_, __, stored_data):
     else:
         raise dash.exceptions.PreventUpdate
 
+
+@app.callback(
+    dash.Output('delay-error', 'children'),
+    dash.Output('end-dl', 'value'),
+    dash.Input('start-dl', 'value'),
+    dash.Input('end-dl', 'value'),
+    prevent_initial_call=True
+)
+
+def validate_delay_stations(start_dl, end_dl):
+    """Show an error and clear end-dl if the user picks the same station for both delay inputs."""
+    if start_dl is not None and end_dl is not None and start_dl == end_dl:
+        return "Delay 'from' and 'to' must be different stations.", None
+    return "", dash.no_update
 
 @app.callback(
     dash.Output('graph', 'figure'),

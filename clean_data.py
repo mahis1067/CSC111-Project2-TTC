@@ -197,7 +197,7 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         if key not in totals:
             totals[key] = 0
             counts[key] = 0
-        totals[key] += row[4]  # min_delay
+        totals[key] += row[5]  # min_delay
         counts[key] += 1
 
     return {key: round(totals[key] / counts[key], 2) for key in totals}

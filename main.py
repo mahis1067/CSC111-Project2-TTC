@@ -116,8 +116,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     reroute_withwalk_path = ttcgraph.reconstruct_path(prev_reroutedelay_withwalk, start, end)
     reroute_onlywalk_path = ttcgraph.making_walking_path(start, end, speeds["walking"])
 
-    # predicted delay
-    if line in {"Line 1", "Line 2", "Line 4"}:
+    if line in {"1", "2", "4"}:
         rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
         rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
     else:
@@ -374,4 +373,4 @@ if __name__ == "__main__":
     #     'max-line-length': 120,
     #     'disable': ['static_type_checker']
     # })
-    visualization.app.run(port=8021)
+    visualization.app.run(port=8064)
