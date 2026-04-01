@@ -22,7 +22,7 @@ from decision_tree import build_tree, predict
 from clean_data import load_data
 import visualization
 
-graph = TTCGraph()
+GRAPH = TTCGraph()
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -136,9 +136,11 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
 def main() -> None:
     """
     """
-    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-    add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_vertices(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
+def get_graph() -> TTCGraph:
+    return GRAPH
 
 if __name__ == "__main__":
     import python_ta
