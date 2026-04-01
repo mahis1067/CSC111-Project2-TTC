@@ -18,11 +18,11 @@ from graph import TTCGraph
 from datetime import datetime
 import json
 import clean_data
-import random
 from decision_tree import build_tree, predict
 from clean_data import load_data
 import visualization
 
+GRAPH = TTCGraph()
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -47,7 +47,6 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
 
 
 def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
-
     """
     Adds all edges to a TTCgraph from three json files for subways, lrts and streetcars
     """
@@ -70,7 +69,7 @@ def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar
 
                     for item in stops:
                         if isinstance(item, list):
-                            expanded_stops.extend(range(item[0], item[1]+1))
+                            expanded_stops.extend(range(item[0], item[1] + 1))
                         else:
                             expanded_stops.append(item)
 
@@ -112,7 +111,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     _, prev_reroutedelay = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     reroute_nowalk_path = ttcgraph.reconstruct_path(prev_reroutedelay, start, end)
 
-    _, prev_reroutedelay_withwalk = graph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
+    _, prev_reroutedelay_withwalk = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     reroute_withwalk_path = ttcgraph.reconstruct_path(prev_reroutedelay_withwalk, start, end)
     reroute_onlywalk_path = ttcgraph.making_walking_path(start, end, speeds["walking"])
 
@@ -134,243 +133,20 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
 
 
-def testing() -> None:
-
-    ttcgraph = TTCGraph()
-    add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-    add_all_edges(ttcgraph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-
-    tpe = random.choice(["subway", "lrt"])
-
-    if tpe == "subway":
-        rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
-        rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
-    else:
-        rows = load_data("delay_data/lrt_data/lrt_data.csv", "lrt")
-        rows += load_data("delay_data/lrt_data/generated_lrt_data.csv", "lrt")
-
-    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
-
-    all_ids = sorted(v.vertex_id for v in ttcgraph.get_all_vertex_obj())
-    all_edge_lines = set()
-    for vertex_id in all_ids:
-        current_vertex = ttcgraph.get_vertex_obj(vertex_id)
-        for _, (_, edges) in current_vertex.neighbours.items():
-            all_edge_lines.update(edge.line for edge in edges if edge.line is not None)
-
-    start = random.choice(all_ids)
-    destination = random.choice([i for i in all_ids if i != start])
-    avoid_line = set(random.sample(list(all_edge_lines), k=random.randint(0, min(4, len(all_edge_lines)))))
-    avoid_edge: set[tuple[int, int, str | None]] = set()
-
-    for _ in range(random.randint(0, 8)):
-        from_id = random.choice(all_ids)
-        neighbour_ids = list(ttcgraph.get_vertex_obj(from_id).neighbours.keys())
-        if not neighbour_ids:
-            continue
-        to_id = random.choice(neighbour_ids)
-        candidate_edges = ttcgraph.get_vertex_obj(from_id).neighbours[to_id][1]
-        if not candidate_edges:
-            continue
-        delayed_edge = random.choice(candidate_edges)
-        avoid_edge.add((from_id, to_id, delayed_edge.line))
-
-    speeds = {"subway": 30.0 - 10, "lrt": 20.0, "streetcar": 10.0, "walking": 5.0}
-
-    print(f"Start: {ttcgraph.get_vertex_name(start)}")
-    print(f"Destination: {ttcgraph.get_vertex_name(destination)}")
-    print(f"Avoid specific edges: {avoid_edge}")
-    print(f"Avoid: {avoid_line}")
-
-    _, prev_no_walk = ttcgraph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
-                                                      avoid_edges=avoid_edge)
-    print("NORMAL PATH NO WALKING")
-    normal_path = ttcgraph.reconstruct_path(prev_no_walk, start, destination)
-    if not normal_path.steps:
-        print("No route is available that only uses the subway.")
-    else:
-        print(normal_path.print_instruction(ttcgraph))
-        print(f"Total Time: {round(normal_path.total_time())} min")
-
-    print("======================================================")
-
-    _, prev_with_walk = ttcgraph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
-                                                        avoid_edges=avoid_edge)
-    print("PATH WITH WALKING")
-    smart_path = ttcgraph.reconstruct_path(prev_with_walk, start, destination)
-    print(smart_path.print_instruction(ttcgraph))
-    print(f"Total Time: {round(smart_path.total_time())} min")
-
-    print("======================================================")
-
-    only_walk_path = ttcgraph.making_walking_path(start, destination, speeds["walking"])
-    print("PATH ONLY WALKING")
-    print(only_walk_path.print_instruction(ttcgraph))
-    print(f"Total Time: {round(only_walk_path.total_time())} min")
-
-    print("======================================================")
-
-    # wait for the delay to clear path
-    _, prev_no_delay = ttcgraph.find_shortest_path_all(start, set(), speeds, allow_bypass=False)
-    no_delay_path = ttcgraph.reconstruct_path(prev_no_delay, start, destination)
-
-    rush_hour = get_current_hour_category()
-    category = random.choice(["mechanical", "police", "trespasser", "alarm", "security", "weather", "medical",
-                              "operational", "other"])
-    weather = random.choice(["clear", "rain", "snow"])
-
-    data = {
-        "category": category,
-        "rush_hour_category": rush_hour,
-        "station": ttcgraph.get_vertex_name(start)
-    }
-
-    predicted_delay = predict(tree, data, weather)
-    wait_clear_time = predicted_delay + no_delay_path.total_time()
-
-    print("WAIT FOR DELAY TO CLEAR AND THEN TAKE NORMAL ROUTE")
-    print(f"type={category}, transport={tpe}, weather={weather})")
-    if not no_delay_path.steps:
-        print("No route found.")
-
-    else:
-        print(no_delay_path.print_instruction(ttcgraph))
-        start_name = ttcgraph.get_vertex_name(start)
-        print(f"Waiting for {category} delay at {start_name} to clear: {round(predicted_delay)} min")
-        print(f"Total Expected Time: {round(wait_clear_time)} min")
-
-    print("======================================================")
-
-
-def testing2() -> None:
-    for i in range(71):
-        print(f"{graph.get_vertex_name(i)}: {graph.get_neighbours_names(i)}")
-
-    for i in range(110):
-        print(f"{i} : {graph.get_neighbours_names(i)}")
-
-    for i in range(5001, 5011):
-        print(f"{i} : {graph.get_neighbours_names(i)}")
-
-    rush_hour = get_current_hour_category()
-    if rush_hour:
-        speeds = {"subway": 20, "lrt": 5, "streetcar": 5, "walking": 5}
-    else:
-        speeds = {"subway": 30, "lrt": 10, "streetcar": 10, "walking": 5}
-
-    while True:
-        start = int(input("Start of the shortest route found: "))
-        destination = int(input("Destination: "))
-
-        avoid_line = set()
-        avoid_edge = set()
-        v = None
-
-        while v != "STOP":
-            v = input("Enter delayed edge start station id (or STOP): ")
-            if v != "STOP":
-                from_id = int(v)
-                to_id = int(input("Enter delayed edge end station id: "))
-                line = input("Enter affected line on that edge: ")
-                edge_obj = graph.get_edge_obj(from_id, to_id, line)
-                if edge_obj is None:
-                    print("That edge does not exist. Skipping.")
-                else:
-                    avoid_edge.add((from_id, to_id, line))
-
-        v = None
-        while v != "STOP":
-            v = input("Enter line to avoid (Enter STOP to stop): ")
-            if v != "STOP":
-                avoid_line.add(v)
-
-            print("\n--- Delay Prediction Details ---")
-            category = input("Enter delay type (e.g., mechanical, police, medical): ").lower()
-            weather = input("Enter weather (clear, rain, snow): ").lower()
-            rush_hour = get_current_hour_category()
-
-            _, prev_no_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=False,
-                                                           avoid_edges=avoid_edge)
-            print("NORMAL PATH NO WALKING")
-            normal_path = graph.reconstruct_path(prev_no_walk, start, destination)
-            if not normal_path.steps:
-                print("No route is available that only uses the subway.")
-            else:
-                print(normal_path.print_instruction(graph))
-                print(f"Total Time: {round(normal_path.total_time())} min")
-
-            print("======================================================")
-
-            _, prev_with_walk = graph.find_shortest_path_all(start, avoid_line, speeds, allow_bypass=True,
-                                                             avoid_edges=avoid_edge)
-            print("PATH WITH WALKING")
-            smart_path = graph.reconstruct_path(prev_with_walk, start, destination)
-            print(smart_path.print_instruction(graph))
-            print(f"Total Time: {round(smart_path.total_time())} min")
-
-            print("======================================================")
-
-            only_walk_path = graph.making_walking_path(start, destination, speeds["walking"])
-            print("PATH ONLY WALKING")
-            print(only_walk_path.print_instruction(graph))
-            print(f"Total Time: {round(only_walk_path.total_time())} min")
-
-            print("======================================================")
-
-            if avoid_edge:
-                delay_station_id = next(iter(avoid_edge))[0]
-                delay_station_name = graph.get_vertex_name(delay_station_id)
-            else:
-                delay_station_id = start
-                delay_station_name = graph.get_vertex_name(start)
-
-            tpe = input("Enter transport type (subway, lrt): ").lower()
-
-            if tpe == "subway":
-                rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
-                rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
-            else:
-                rows = load_data("delay_data/lrt_data/lrt_data.csv", "lrt")
-                rows += load_data("delay_data/lrt_data/generated_lrt_data.csv", "lrt")
-
-            tree = build_tree(rows, ["category", "rush_hour_category", "station"])
-
-            _, prev_no_delay = graph.find_shortest_path_all(start, set(), speeds, allow_bypass=False)
-            no_delay_path = graph.reconstruct_path(prev_no_delay, start, destination)
-            path_to_delay = graph.reconstruct_path(prev_no_delay, start, delay_station_id)
-            time_to_delay_station = path_to_delay.total_time()
-
-            data = {
-                "category": category,
-                "rush_hour_category": rush_hour,
-                "station": delay_station_name
-            }
-            predicted_delay = predict(tree, data, weather)
-            wait_and_ride_time = time_to_delay_station + predicted_delay + (
-                        no_delay_path.total_time() - time_to_delay_station)
-
-            print("WAIT FOR DELAY TO CLEAR, THEN TAKE NORMAL ROUTE")
-            if not no_delay_path.steps:
-                print("No route found. (delay clear)")
-            else:
-                print(no_delay_path.print_instruction(graph))
-                print(f"Wait at {delay_station_name} for delay to clear:  {round(predicted_delay)} min")
-
-                print(f"Total Time:                              {round(wait_and_ride_time)} min")
-
-            print("======================================================")
-
-
-graph = TTCGraph()
-add_all_vertices(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-add_all_edges(graph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+def main() -> None:
+    """
+    """
+    add_all_vertices(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(GRAPH, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
 
 
 if __name__ == "__main__":
-    # import python_ta
-    #
-    # python_ta.check_all(config={
-    #     'max-line-length': 120,
-    #     'disable': ['static_type_checker']
-    # })
-    visualization.app.run(port=8064)
+    import python_ta
+
+    python_ta.check_all(config={
+        'extra-imports': [],  # the names (strs) of imported modules
+        'allowed-io': [],  # the names (strs) of functions that call print/open/input
+        'max-line-length': 120
+    })
+    # main()
+    # visualization.app.run(port=8064)

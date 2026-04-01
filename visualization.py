@@ -235,8 +235,8 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     return fig
 
 
-figure1 = visualize_graph(main.graph)
-station = main.graph.get_all_vertex_obj()
+figure1 = visualize_graph(main.GRAPH)
+station = main.GRAPH.get_all_vertex_obj()
 
 app.layout = html.Div([
     dcc.Store("figure-data", data={}),
@@ -359,38 +359,38 @@ def ui_update(_, __, stored_data):
         weather = stored_data['weather']
         tpe = stored_data['type']
 
-        temp = main.generate_path(main.graph, start, end, start_dl, end_dl, line, weather, tpe)
+        temp = main.generate_path(main.GRAPH, start, end, start_dl, end_dl, line, weather, tpe)
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]
         reroute_onlywalk = temp[3]
         predicted_delay = temp[4]
-        no_delay_fig = highlight_path(figure1, no_delay, main.graph)
-        reroute_transit_fig = highlight_path(figure1, reroute_transit, main.graph)
-        reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.graph)
-        reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.graph)
+        no_delay_fig = highlight_path(figure1, no_delay, main.GRAPH)
+        reroute_transit_fig = highlight_path(figure1, reroute_transit, main.GRAPH)
+        reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.GRAPH)
+        reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.GRAPH)
 
         path_payload = {
             "Wait For Delay to End": {
                 "figure": no_delay_fig.to_plotly_json(),
                 "eta": f"{round(no_delay.total_time() + predicted_delay)} "
                        f"min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
-                "instructions": no_delay.print_instruction(main.graph)
+                "instructions": no_delay.print_instruction(main.GRAPH)
             },
             'Alternate Route: No Walking': {
                 "figure": reroute_transit_fig.to_plotly_json(),
                 "eta": f"{round(reroute_transit.total_time())} min" if reroute_transit.steps else "No path found",
-                "instructions": reroute_transit.print_instruction(main.graph)
+                "instructions": reroute_transit.print_instruction(main.GRAPH)
             },
             'Alternate Route: With Walking': {
                 "figure": reroute_withwalk_fig.to_plotly_json(),
                 "eta": f"{round(reroute_withwalk.total_time())} min" if reroute_withwalk.steps else "No path found",
-                "instructions": reroute_withwalk.print_instruction(main.graph)
+                "instructions": reroute_withwalk.print_instruction(main.GRAPH)
             },
             'Alternate Route: Only Walking': {
                 "figure": reroute_onlywalk_fig.to_plotly_json(),
                 "eta": f"{round(reroute_onlywalk.total_time())} min" if reroute_onlywalk.steps else "No path found",
-                "instructions": reroute_onlywalk.print_instruction(main.graph)
+                "instructions": reroute_onlywalk.print_instruction(main.GRAPH)
             }
         }
 
