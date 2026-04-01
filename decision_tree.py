@@ -16,16 +16,14 @@ This file is Copyright (c) Mahi Shah, Iman Imran, Jasmine Bui
 """
 import math
 
-from clean_data import load_data
-
 # Based on the format of the rows returned by load_data
-feature_indexes = {
+FEATURE_INDEXES = {
     "station": 0,
     "category": 2,
     "rush_hour_category": 3
 }
 
-weather_multiplier = {
+WEATHER_MULTIPLIER = {
     "clear": 1.0,
     "rain": 1.2,
     "snow": 1.5,
@@ -37,7 +35,7 @@ class DecisionNode:
     A node in the DecisionTree
 
      Instance Attributes:
-     - feature: feature thatg the node splits on (None if it's a leaf)
+     - feature: feature that the node splits on (None if it's a leaf)
      - children: dictionary mapping feature values to child DecisionNodes
      - value: the predicted delay time if the leaf is a node, or None otherwise
      - size: number of rows used to build this node
@@ -47,6 +45,11 @@ class DecisionNode:
      - self.value is None or self.value >= 0
      - self.size >= 0
     """
+
+    feature: str | None
+    children: dict
+    value: float | None
+    size: int
 
     def __init__(self, feature: str = None, value: float = None) -> None:
         self.feature = feature
@@ -88,7 +91,7 @@ def best_feature(rows_data: list[list], features: list[str]) -> str:
     best = None
 
     for feature in features:
-        i = feature_indexes[feature]
+        i = FEATURE_INDEXES[feature]
 
         groups = {}
         for row in rows_data:
@@ -97,7 +100,7 @@ def best_feature(rows_data: list[list], features: list[str]) -> str:
                 groups[key] = []
             groups[key].append(row)
 
-        score_so_far = 0
+        score_so_far = 0.0
         for key in groups:
             score_so_far += sse(groups[key])
 
@@ -126,7 +129,7 @@ def build_tree(rows_data: list[list], features: list[str],
         available_features = features
 
     feature = best_feature(rows_data, available_features)
-    i = feature_indexes[feature]
+    i = FEATURE_INDEXES[feature]
 
     # build the groups based on best feature
     groups = {}
@@ -137,10 +140,9 @@ def build_tree(rows_data: list[list], features: list[str],
         groups[key].append(row)
 
     # only split by station if every group has enough data (as according to min_size)
-    if feature == "station":
-        if any(len(g) < min_size for g in groups.values()):
-            other_features = [f for f in features if f != "station"]
-            return build_tree(rows_data, other_features, min_size, max_depth, depth)
+    if feature == "station" and any(len(g) < min_size for g in groups.values()):
+        other_features = [f for f in features if f != "station"]
+        return build_tree(rows_data, other_features, min_size, max_depth, depth)
 
     # create node
     node = DecisionNode(feature=feature)
@@ -160,7 +162,7 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     Falls back to weighted average if value not found.
     """
     if node.value is not None:
-        return node.value * weather_multiplier[weather]
+        return node.value * WEATHER_MULTIPLIER[weather]
 
     feature = node.feature
     value = data[feature]
@@ -168,25 +170,19 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
     if value in node.children:
         return predict(node.children[value], data, weather)
 
-    total = sum(child.size for child in node.children.values())
+    total = sum(c.size for c in node.children.values())
     weighted_sum = 0
     for child in node.children.values():
         weighted_sum += (child.size / total) * predict(child, data, weather)
 
-    return weighted_sum * weather_multiplier[weather]
+    return weighted_sum * WEATHER_MULTIPLIER[weather]
 
 
 if __name__ == "__main__":
-    print("")
-    # Test the code
-    rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
-    rows += load_data("delay_data/subway_data/subway_data_2024.xlsx", "subway")
-    tree = build_tree(rows, ["category", "rush_hour_category", "station"])
+    import python_ta
 
-    # test a prediction
-    sample = {
-        "category": "medical",
-        "rush_hour_category": "night",
-        "station": "ST GEORGE STATION"
-    }
-    print("Predicted delay:", predict(tree, sample, "clear"), "min")
+    python_ta.check_all(config={
+        'extra-imports': [],  # the names (strs) of imported modules
+        'allowed-io': [],  # the names (strs) of functions that call print/open/input
+        'max-line-length': 120
+    })

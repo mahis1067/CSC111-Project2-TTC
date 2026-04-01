@@ -16,8 +16,8 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
 import csv
-import openpyxl
 from datetime import datetime
+import openpyxl
 
 
 def load_data(file_name: str, transportation: str) -> list[list]:
@@ -128,7 +128,7 @@ def get_rush_hour_category(time: str) -> str:
         return "night"
 
 
-def get_weight(date_str) -> float:
+def get_weight(date_str: str | datetime) -> float:
     """
     Returns a weight based on how recent the date is.
     More recent dates get higher weight.
@@ -200,4 +200,17 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         totals[key] += row[5]  # min_delay
         counts[key] += 1
 
-    return {key: round(totals[key] / counts[key], 2) for key in totals}
+    return {
+        category_key: round(totals[category_key] / counts[category_key], 2)
+        for category_key in totals
+    }
+
+
+if __name__ == "__main__":
+    import python_ta
+
+    python_ta.check_all(config={
+        'extra-imports': [],  # the names (strs) of imported modules
+        'allowed-io': [],  # the names (strs) of functions that call print/open/input
+        'max-line-length': 120
+    })
