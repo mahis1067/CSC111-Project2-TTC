@@ -1,4 +1,4 @@
-"""
+"""""
 CSC111 Winter 2026 Project 2: Visualizaiton
 
 Instructions (READ THIS FIRST!)
@@ -325,6 +325,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _) -> Any:
     dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('hidden', 'style'),
+    dash.Output('path-type', 'options'),
     dash.Output('path-type', 'value'),
     dash.Output('start', 'value'),
     dash.Output('end', 'value'),
@@ -344,13 +345,13 @@ def ui_update(_, __, stored_data) -> Any:
     if triggered == "reset-btn":
         return ({},
                 [dcc.Graph(id="graph", style={'height': '90vh'}, figure=FIGURE)],
-                {'display': 'none'}, "Wait For Delay to End",
+                {'display': 'none'}, dash.no_update, "Wait For Delay to End",
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
         if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
             stored_data['end-dl'] = None
             return ({}, [dcc.Graph(id="graph", style={'height': '90vh'}, figure=FIGURE)],
-                    {'display': 'none'}, "Wait For Delay to End",
+                    {'display': 'none'}, dash.no_update, "Wait For Delay to End",
                     dash.no_update, dash.no_update, dash.no_update, None, dash.no_update,
                     dash.no_update, dash.no_update)
         start = stored_data['start']
@@ -372,11 +373,25 @@ def ui_update(_, __, stored_data) -> Any:
         reroute_withwalk_fig = highlight_path(FIGURE, reroute_withwalk, main.get_graph())
         reroute_onlywalk_fig = highlight_path(FIGURE, reroute_onlywalk, main.get_graph())
 
+        delay_entered = start_dl is not None
+        delay_affects_route = predicted_delay > 0
+
+        if no_delay.steps:
+            if delay_entered and not delay_affects_route:
+                wait_for_delay_eta = (f"{round(no_delay.total_time())} min "
+                                      f"(Reported delay does not affect your route)")
+            elif delay_affects_route:
+                wait_for_delay_eta = (f"{round(no_delay.total_time() + predicted_delay)} "
+                                      f"min (~{round(predicted_delay)} min delay wait)")
+            else:
+                wait_for_delay_eta = f"{round(no_delay.total_time())} min"
+        else:
+            wait_for_delay_eta = "No path found"
+
         path_payload = {
             "Wait For Delay to End": {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time() + predicted_delay)} "
-                       f"min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
+                "eta": wait_for_delay_eta,
                 "instructions": no_delay.print_instruction(main.get_graph())
             },
             'Alternate Route: No Walking': {
@@ -396,11 +411,23 @@ def ui_update(_, __, stored_data) -> Any:
             }
         }
 
+        # hides "With Walking" if it's the same route as "No Walking"
+        nowalk_steps = [(s.from_id, s.to_id, s.line) for s in reroute_transit.steps]
+        withwalk_steps = [(s.from_id, s.to_id, s.line) for s in reroute_withwalk.steps]
+        all_options = ["Wait For Delay to End",
+                       "Alternate Route: No Walking",
+                       "Alternate Route: With Walking",
+                       "Alternate Route: Only Walking"]
+        if nowalk_steps == withwalk_steps:
+            radio_options = [o for o in all_options if o != "Alternate Route: With Walking"]
+        else:
+            radio_options = all_options
+
         return (path_payload,
                 [dcc.Graph(id="graph", style={'height': '90vh'},
                            figure=path_payload['Wait For Delay to End']["figure"])], {'display': 'flex'},
-                dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
-                dash.no_update, dash.no_update)
+                radio_options, dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update,
+                dash.no_update, dash.no_update, dash.no_update)
     else:
         raise dash.exceptions.PreventUpdate
 

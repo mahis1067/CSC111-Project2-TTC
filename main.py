@@ -24,6 +24,7 @@ import visualization
 
 GRAPH = None
 
+
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
     current_time = datetime.now().strftime("%H:%M")
@@ -130,7 +131,12 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     }
     predicted_delay = predict(tree, sample, weather)
 
+    station_ids_on_route = {step.from_id for step in nodelay_path.steps} | {step.to_id for step in nodelay_path.steps}
+    if start_dl not in station_ids_on_route:
+        predicted_delay = 0
+
     return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
+
 
 def get_graph() -> TTCGraph:
     """Returns the global graph, initializing it if necessary."""
