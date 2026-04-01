@@ -87,9 +87,7 @@ class Path:
     walk_time: float = 0.0
 
     def get_vertex_in_path(self, graph: TTCGraph) -> list[_Vertex]:
-        # ids = []
-        # for s in self.steps:
-        #     ids += [graph.get_vertex_obj(s.from_id)]
+        """Getting the starting and ending station in a path."""
 
         return [graph.get_vertex_obj(self.steps[0].from_id),
                 graph.get_vertex_obj(self.steps[-1].to_id)]
@@ -105,6 +103,7 @@ class Path:
         return edges
 
     def get_edge_latlon(self, graph: TTCGraph) -> dict[str, list[float]]:
+        """Getting the longtitudes and latitudes of the stations in a path."""
         lat = []
         lon = []
 
@@ -411,8 +410,8 @@ class TTCGraph:
                                avoid_lines: set[str],
                                speeds: dict[str, float],
                                allow_bypass: bool = True,
-                               avoid_edges: set[tuple[int, int, str | None]] | None = None) -> tuple[dict[int, float],
-                                    dict[int, tuple[int, str, str | None, float, str | None]]]:
+                               avoid_edges: set[tuple[int, int, str | None]] | None = None) \
+            -> tuple[dict[int, float], dict[int, tuple[int, str, str | None, float, str | None]]]:
 
         """
         Finds the shortest path from start to all other vertices.
@@ -478,7 +477,7 @@ class TTCGraph:
                 if allow_bypass and best_edge is None:
                     station_pair = (min(current_vertex, neighbour_id), max(current_vertex, neighbour_id))
                     walk_time = WALKING_TIMES.get(station_pair, (
-                                self.get_distance(current_vertex, neighbour_id) / speeds.get("walking", 5.0)) * 60)
+                            self.get_distance(current_vertex, neighbour_id) / speeds.get("walking", 5.0)) * 60)
                     if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
                         all_times[neighbour_id] = all_times[current_vertex] + walk_time
                         path[neighbour_id] = (current_vertex, "walking", None, walk_time, None)

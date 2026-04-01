@@ -15,13 +15,14 @@ and the TA that marks this project.
 This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
-import dash
-import main
 import plotly.graph_objects as go
 from dash import Dash, html, dcc
+from typing import Any
+import dash
+import main
 from graph import TTCGraph, Path
 
-app = Dash(__name__)
+APP = Dash(__name__)
 
 SUBWAY_LINE_COLOURS = {
     "1": "rgb(248, 195, 0)",    # Yellow
@@ -97,9 +98,9 @@ def get_all_edges(vertices: set) -> tuple:
 
     return edge_sub, edge_lrt, edge_st
 
+
 def visualize_graph(graph: TTCGraph) -> go.Figure:
-    """Use plotly to visualize the TTC network, proportitionally to a station's longtitude and
-    lattitude."""
+    """Visualize the TTC network.."""
 
     vertices = graph.get_all_vertex_obj()
     edge_sub, edge_lrt, edge_st = get_all_edges(vertices)
@@ -114,7 +115,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             x=edge_sub[line_num]["lats"],
             y=edge_sub[line_num]["lons"],
             mode='lines',
-            line=dict(width=8, color=colour),
+            line={'width': 8, 'color': colour},
             hoverinfo='none',
             name=line_labels[line_num]
         ))
@@ -123,7 +124,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         x=edge_lrt["lats"],
         y=edge_lrt["lons"],
         mode='lines',
-        line=dict(width=8, color='green'),
+        line={'width': 8, 'color': 'green'},
         hoverinfo='none',
         name="LRT"
     ))
@@ -131,7 +132,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         x=edge_st["lats"],
         y=edge_st["lons"],
         mode='lines',
-        line=dict(width=2, color='rgb(218, 37, 29)'),  # TTC official surface red
+        line={'width': 2, 'color': 'rgb(218, 37, 29)'},  # TTC official surface red
         hoverinfo='none',
         name="Streetcar Lines (501–512)"
     ))
@@ -141,7 +142,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
         x=[v.visual_lat * 15 for v in vertices],
         y=[v.visual_lon * -15 for v in vertices],
         mode='markers',
-        marker=dict(size=12, color='white', line=dict(width=2, color='black')),
+        marker={'size': 12, 'color': 'white', 'line': {'width': 2, 'color': 'black'}},
         text=[v.name for v in vertices],
         customdata=[v.vertex_id for v in vertices],
         hoverinfo="text",
@@ -151,25 +152,24 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
 
     # Add the legend
     fig.update_layout(
-        yaxis=dict(
-            scaleanchor="x",
-            scaleratio=0.65,
-        ),
+        yaxis={
+            'scaleanchor': "x",
+            'scaleratio': 0.65,
+        },
         plot_bgcolor='white',
         showlegend=True,
-        legend=dict(
-            title=dict(text="<b>TTC Lines</b>", font=dict(size=13)),
-            bgcolor="rgba(255,255,255,0.9)",
-            bordercolor="rgba(0,0,0,0.2)",
-            borderwidth=1,
-            x=0.01,
-            y=0.99,
-            xanchor="left",
-            yanchor="top",
-            font=dict(size=12),
-            itemsizing="constant",
-            tracegroupgap=4,
-        )
+        legend={
+            'title': {'text': "<b>TTC Lines</b>", 'font': {'size': 13}},
+            'bgcolor': "rgba(255,255,255,0.9)",
+            'bordercolor': "rgba(0,0,0,0.2)",
+            'borderwidth': 1,
+            'x': 0.01,
+            'y': 0.99,
+            'xanchor': "left",
+            'yanchor': "top",
+            'font': {'size': 12},
+            'itemsizing': "constant",
+            'tracegroupgap': 4}
     )
 
     fig.update_xaxes(showgrid=False, zeroline=False, visible=False)
@@ -204,8 +204,8 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
         x=edge["lats"],
         y=edge["lons"],
         mode='markers+lines',
-        marker=dict(size=15, color='red'),
-        line=dict(width=9, color='red'),
+        marker={'size': 15, 'color': 'red'},
+        line={'width': 9, 'color': 'red'},
         hoverinfo='skip',
         name="Path"
     ))
@@ -215,8 +215,8 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
         x=walk["lats"],
         y=walk["lons"],
         mode='markers+lines',
-        marker=dict(size=15, color='purple'),
-        line=dict(width=9, color='purple'),
+        marker={'size': 15, 'color': 'purple'},
+        line={'width': 9, 'color': 'purple'},
         hoverinfo='skip',
         name="Path"
     ))
@@ -226,7 +226,7 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
         x=[v.visual_lat * 15 for v in stations],
         y=[v.visual_lon * -15 for v in stations],
         mode='markers',
-        marker=dict(size=15, color='white', line=dict(width=4, color='red')),
+        marker={'size': 15, 'color': 'white', 'line': {'width': 4, 'color': 'red'}},
         text=[v.name for v in stations],
         hoverinfo="text",
         name='Stations'
@@ -235,70 +235,72 @@ def highlight_path(fig1: go.Figure, path: Path, graph: TTCGraph) -> go.Figure:
     return fig
 
 
-figure1 = visualize_graph(main.get_graph())
-station = main.get_graph().get_all_vertex_obj()
-
-app.layout = html.Div([
-    dcc.Store("figure-data", data={}),
-    dcc.Store("input-data", data={}),
-    html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
-    html.Div(className='row', children=[
-        html.Div(children=[
-            html.Label(['From: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
-                         id='start')], style=dict(width='50%')),
-        html.Div(children=[
-            html.Label(['To: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
-                         id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(id='delay-error', style={'color': 'red', 'font-size': '15px', 'margin': '2px 0 4px 0'}),
-    html.Div(className='row', children=[
-        html.Div(children=[
-            html.Label(['Delay from: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
-                         id='start-dl')], style=dict(width='50%')),
-        html.Div(children=[
-            html.Label(['To: '], style={'font-weight': 'bold'}),
-            dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
-                         id='end-dl')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(className='row', children=[
-        html.Div(children=[
-            html.Label(['Weather:']),
-            dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style=dict(width='33.33%')),
-        html.Div(children=[
-            html.Label(['Delay Line:']),
-            dcc.Dropdown(options={1: "Line 1", 2: "Line 2", 4: "Line 4", 5: "Line 5", 6: "Line 6"}, id="line")],
-            style=dict(width='33.33%')),
-        html.Div(children=[
-            html.Label(['Delay Type:']),
-            dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
-                         id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
-    html.Div(children=[
-        html.Button("Submit", id="submit-btn"),
-        html.Button("Reset", id="reset-btn", style={'margin-left': '8px'})
-    ]),
-    html.Div(className="row", children=[
-        html.Div(children=[
-            html.Label(['Path Type:']),
-            dcc.RadioItems(options=["Wait For Delay to End",
-                                    "Alternate Route: No Walking",
-                                    "Alternate Route: With Walking",
-                                    "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type',
-                           inline=True)], style=dict(width='30%')),
-        html.Div(children=[
-            html.Label(['Estimated Time:']),
-            html.Div(id="est-time")], style=dict(width='30%')),
-        html.Div(children=[
-            html.Label(['Path Instructions:']),
-            html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})],
-            style=dict(width='40%'))],
-             id="hidden", style={'display': 'none'}),
-    html.Div(id="display-area", children=[
-        dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)])
-])
+FIGURE = visualize_graph(main.get_graph())
+STATION = main.get_graph().get_all_vertex_obj()
 
 
-@app.callback(
+def initialize_app() -> None:
+    """Initialize the app's layout."""
+    APP.layout = html.Div([
+        dcc.Store("figure-data", data={}),
+        dcc.Store("input-data", data={}),
+        html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
+        html.Div(className='row', children=[
+            html.Div(children=[
+                html.Label(['From: '], style={'font-weight': 'bold'}),
+                dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in STATION],
+                             id='start')], style={'width': '50%'}),
+            html.Div(children=[
+                html.Label(['To: '], style={'font-weight': 'bold'}),
+                dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in STATION],
+                             id='end')], style={'width': '50%'})], style={'display': 'flex'}),
+        html.Div(id='delay-error', style={'color': 'red', 'font-size': '15px', 'margin': '2px 0 4px 0'}),
+        html.Div(className='row', children=[
+            html.Div(children=[
+                html.Label(['Delay from: '], style={'font-weight': 'bold'}),
+                dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in STATION],
+                             id='start-dl')], style={'width': '50%'}),
+            html.Div(children=[
+                html.Label(['To: '], style={'font-weight': 'bold'}),
+                dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in STATION],
+                             id='end-dl')], style={'width': '50%'})], style={'display': 'flex'}),
+        html.Div(className='row', children=[
+            html.Div(children=[
+                html.Label(['Weather:']),
+                dcc.Dropdown(options=["clear", "rain", "snow"], id="weather")], style={'width': '33.33%'}),
+            html.Div(children=[
+                html.Label(['Delay Line:']),
+                dcc.Dropdown(options={1: "Line 1", 2: "Line 2", 4: "Line 4", 5: "Line 5", 6: "Line 6"}, id="line")],
+                style={'width': '33.33%'}),
+            html.Div(children=[
+                html.Label(['Delay Type:']),
+                dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
+                             id="type")], style={'width': '33.33%'})], style={'display': 'flex'}),
+        html.Div(children=[
+            html.Button("Submit", id="submit-btn"),
+            html.Button("Reset", id="reset-btn", style={'margin-left': '8px'})
+        ]),
+        html.Div(className="row", children=[
+            html.Div(children=[
+                html.Label(['Path Type:']),
+                dcc.RadioItems(options=["Wait For Delay to End",
+                                        "Alternate Route: No Walking",
+                                        "Alternate Route: With Walking",
+                                        "Alternate Route: Only Walking"], value="Wait For Delay to End", id='path-type',
+                               inline=True)], style={'width': '30%'}),
+            html.Div(children=[
+                html.Label(['Estimated Time:']),
+                html.Div(id="est-time")], style={'width': '30%'}),
+            html.Div(children=[
+                html.Label(['Path Instructions:']),
+                html.Pre(id="path-instructions", style={'whiteSpace': 'pre-wrap', 'margin': '0'})],
+                style={'width': '40%'})], id="hidden", style={'display': 'none'}),
+        html.Div(id="display-area", children=[
+            dcc.Graph(id="graph", style={'height': '90vh'}, figure=FIGURE)])
+    ])
+
+
+@APP.callback(
     dash.Output('input-data', 'data'),
     dash.Input('start', 'value'),
     dash.Input('end', 'value'),
@@ -310,8 +312,8 @@ app.layout = html.Div([
     dash.Input('reset-btn', 'n_clicks'),
     prevent_initial_call=True
 )
-def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
-    """Update app"""
+def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _) -> Any:
+    """Storing user inputs."""
     if dash.ctx.triggered_id == "reset-btn":
         return {}
     data = {'start': start, 'end': end, 'start-dl': start_dl, 'end-dl': end_dl, 'weather': weather, 'line': line,
@@ -319,7 +321,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     return data
 
 
-@app.callback(
+@APP.callback(
     dash.Output('figure-data', 'data'),
     dash.Output('display-area', 'children'),
     dash.Output('hidden', 'style'),
@@ -336,18 +338,18 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _):
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(_, __, stored_data):
-    """Update the UI"""
+def ui_update(_, __, stored_data) -> Any:
+    """Update the UI."""
     triggered = dash.ctx.triggered_id
     if triggered == "reset-btn":
         return ({},
-                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
+                [dcc.Graph(id="graph", style={'height': '90vh'}, figure=FIGURE)],
                 {'display': 'none'}, "Wait For Delay to End",
                 None, None, None, None, None, None, None)
     elif triggered == "submit-btn":
         if stored_data['start-dl'] == stored_data['end-dl'] and not stored_data['start-dl'] is None:
             stored_data['end-dl'] = None
-            return ({}, [dcc.Graph(id="graph", style={'height': '90vh'}, figure=figure1)],
+            return ({}, [dcc.Graph(id="graph", style={'height': '90vh'}, figure=FIGURE)],
                     {'display': 'none'}, "Wait For Delay to End",
                     dash.no_update, dash.no_update, dash.no_update, None, dash.no_update,
                     dash.no_update, dash.no_update)
@@ -365,10 +367,10 @@ def ui_update(_, __, stored_data):
         reroute_withwalk = temp[2]
         reroute_onlywalk = temp[3]
         predicted_delay = temp[4]
-        no_delay_fig = highlight_path(figure1, no_delay, main.get_graph())
-        reroute_transit_fig = highlight_path(figure1, reroute_transit, main.get_graph())
-        reroute_withwalk_fig = highlight_path(figure1, reroute_withwalk, main.get_graph())
-        reroute_onlywalk_fig = highlight_path(figure1, reroute_onlywalk, main.get_graph())
+        no_delay_fig = highlight_path(FIGURE, no_delay, main.get_graph())
+        reroute_transit_fig = highlight_path(FIGURE, reroute_transit, main.get_graph())
+        reroute_withwalk_fig = highlight_path(FIGURE, reroute_withwalk, main.get_graph())
+        reroute_onlywalk_fig = highlight_path(FIGURE, reroute_onlywalk, main.get_graph())
 
         path_payload = {
             "Wait For Delay to End": {
@@ -403,21 +405,21 @@ def ui_update(_, __, stored_data):
         raise dash.exceptions.PreventUpdate
 
 
-@app.callback(
+@APP.callback(
     dash.Output('delay-error', 'children'),
-    dash.Output('end-dl', 'value'),
+    dash.Output('end-dl', 'value', allow_duplicate=True),
     dash.Input('start-dl', 'value'),
     dash.Input('end-dl', 'value'),
     prevent_initial_call=True
 )
-
-def validate_delay_stations(start_dl, end_dl):
+def validate_delay_stations(start_dl, end_dl) -> Any:
     """Show an error and clear end-dl if the user picks the same station for both delay inputs."""
     if start_dl is not None and end_dl is not None and start_dl == end_dl:
         return "Delay 'from' and 'to' must be different stations.", None
     return "", dash.no_update
 
-@app.callback(
+
+@APP.callback(
     dash.Output('graph', 'figure'),
     dash.Output('est-time', 'children'),
     dash.Output('path-instructions', 'children'),
@@ -425,7 +427,7 @@ def validate_delay_stations(start_dl, end_dl):
     dash.Input('figure-data', 'data'),
     prevent_initial_call=True
 )
-def toggle_path(path_type, figure_data):
+def toggle_path(path_type, figure_data) -> Any:
     """Update the map when the path selection changes."""
     if not figure_data or path_type not in figure_data:
         raise dash.exceptions.PreventUpdate
@@ -433,3 +435,12 @@ def toggle_path(path_type, figure_data):
     return (figure_data[path_type]["figure"],
             figure_data[path_type]["eta"],
             figure_data[path_type]["instructions"])
+
+
+if __name__ == "__main__":
+    import python_ta
+
+    python_ta.check_all(config={
+        'max-line-length': 120,
+        'disable': ['static_type_checker']
+    })
