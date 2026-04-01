@@ -1,18 +1,12 @@
 # For handling data
-csv
-json
 datetime
 openpyxl
-
-# For making decision tree
-math
 
 # For making graph
 future
 typing
 haversine
 dataclasses
-json
 
 # For getting time
 datetime
@@ -21,7 +15,6 @@ datetime
 hypothesis
 pytest
 python-ta
-random
 
 # For visualization
 dash
