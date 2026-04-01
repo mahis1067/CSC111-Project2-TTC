@@ -14,16 +14,15 @@ and the TA that marks this project.
 
 This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
+from graph import TTCGraph
 from datetime import datetime
 import json
-from graph import TTCGraph
 import clean_data
-from clean_data import load_data
 from decision_tree import build_tree, predict
-
+from clean_data import load_data
+import visualization
 
 GRAPH = None
-
 
 def get_current_hour_category() -> str:
     """Return whether it is in rush hour."""
@@ -90,7 +89,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
 
     rush_hour = get_current_hour_category()
 
-    if rush_hour in {"evening_rush", "morning_rush"}:
+    if rush_hour == "evening_rush" or rush_hour == "morning_rush":
         speeds = {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
     else:
         speeds = {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
@@ -133,7 +132,6 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
 
     return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
 
-
 def get_graph() -> TTCGraph:
     """Returns the global graph, initializing it if necessary."""
     global GRAPH
@@ -145,9 +143,8 @@ def get_graph() -> TTCGraph:
 
 
 if __name__ == "__main__":
-    import python_ta
-    import visualization
-
+    # import python_ta
+    #
     # python_ta.check_all(config={
     #     'max-line-length': 120,
     #     'disable': ['static_type_checker']
