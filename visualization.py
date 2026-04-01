@@ -372,11 +372,25 @@ def ui_update(_, __, stored_data) -> Any:
         reroute_withwalk_fig = highlight_path(FIGURE, reroute_withwalk, main.get_graph())
         reroute_onlywalk_fig = highlight_path(FIGURE, reroute_onlywalk, main.get_graph())
 
+        delay_entered = start_dl is not None
+        delay_affects_route = predicted_delay > 0
+
+        if no_delay.steps:
+            if delay_entered and not delay_affects_route:
+                wait_for_delay_eta = (f"{round(no_delay.total_time())} min "
+                                      f"(Reported delay does not affect your route)")
+            elif delay_affects_route:
+                wait_for_delay_eta = (f"{round(no_delay.total_time() + predicted_delay)} "
+                                      f"min (~{round(predicted_delay)} min delay wait)")
+            else:
+                wait_for_delay_eta = f"{round(no_delay.total_time())} min"
+        else:
+            wait_for_delay_eta = "No path found"
+
         path_payload = {
             "Wait For Delay to End": {
                 "figure": no_delay_fig.to_plotly_json(),
-                "eta": f"{round(no_delay.total_time() + predicted_delay)} "
-                       f"min (~{round(predicted_delay)} min delay wait)" if no_delay.steps else "No path found",
+                "eta": wait_for_delay_eta,
                 "instructions": no_delay.print_instruction(main.get_graph())
             },
             'Alternate Route: No Walking': {
