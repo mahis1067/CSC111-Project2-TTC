@@ -155,7 +155,7 @@ def visualize_graph(graph: TTCGraph) -> go.Figure:
             scaleanchor="x",
             scaleratio=0.65,
         ),
-        plot_bgcolor='black',
+        plot_bgcolor='white',
         showlegend=True,
         legend=dict(
             title=dict(text="<b>TTC Lines</b>", font=dict(size=13)),
@@ -241,7 +241,6 @@ station = main.graph.get_all_vertex_obj()
 app.layout = html.Div([
     dcc.Store("figure-data", data={}),
     dcc.Store("input-data", data={}),
-    html.Button("Reset", id="reset-btn"),
     html.H1(children="TTC Delay Predictor", style={'text-align': 'center'}),
     html.Div(className='row', children=[
         html.Div(children=[
@@ -252,7 +251,7 @@ app.layout = html.Div([
             html.Label(['To: '], style={'font-weight': 'bold'}),
             dcc.Dropdown(options=[{'label': s.name, 'value': s.vertex_id} for s in station],
                          id='end')], style=dict(width='50%'))], style=dict(display='flex')),
-    html.Div(children=["Input 2 different stations:"]),
+    html.Div(id='delay-error', style={'color': 'red', 'font-size': '15px', 'margin': '2px 0 4px 0'}),
     html.Div(className='row', children=[
         html.Div(children=[
             html.Label(['Delay from: '], style={'font-weight': 'bold'}),
@@ -274,7 +273,10 @@ app.layout = html.Div([
             html.Label(['Delay Type:']),
             dcc.Dropdown(options=["mechanical", "alarm", "security", "weather", "medical", "operational", "other"],
                          id="type")], style=dict(width='33.33%'))], style=dict(display='flex')),
-    html.Button("Submit", id="submit-btn"),
+    html.Div(children=[
+        html.Button("Submit", id="submit-btn"),
+        html.Button("Reset", id="reset-btn", style={'margin-left': '8px'})
+    ]),
     html.Div(className="row", children=[
         html.Div(children=[
             html.Label(['Path Type:']),
@@ -400,6 +402,20 @@ def ui_update(_, __, stored_data):
     else:
         raise dash.exceptions.PreventUpdate
 
+
+@app.callback(
+    dash.Output('delay-error', 'children'),
+    dash.Output('end-dl', 'value'),
+    dash.Input('start-dl', 'value'),
+    dash.Input('end-dl', 'value'),
+    prevent_initial_call=True
+)
+
+def validate_delay_stations(start_dl, end_dl):
+    """Show an error and clear end-dl if the user picks the same station for both delay inputs."""
+    if start_dl is not None and end_dl is not None and start_dl == end_dl:
+        return "Delay 'from' and 'to' must be different stations.", None
+    return "", dash.no_update
 
 @app.callback(
     dash.Output('graph', 'figure'),
