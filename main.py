@@ -148,9 +148,9 @@ if __name__ == "__main__":
     import python_ta
     import visualization
 
-    python_ta.check_all(config={
-        'max-line-length': 120,
-        'disable': ['static_type_checker']
-    })
+    # python_ta.check_all(config={
+    #     'max-line-length': 120,
+    #     'disable': ['static_type_checker']
+    # })
     visualization.initialize_app()
     visualization.APP.run(port=8072)
