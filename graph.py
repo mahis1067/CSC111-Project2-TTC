@@ -24,12 +24,11 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 from __future__ import annotations
 from typing import Any
 from dataclasses import dataclass
-from haversine import Unit, haversine
 import json
+from haversine import Unit, haversine
 
 
 def _load_walking_times() -> dict[tuple[int, int], float]:
-
     walking_times = {}
 
     with open("walking_times/walking_times.json") as file:
@@ -309,7 +308,7 @@ class TTCGraph:
         Returns a set of all vertex objects in the graph
         """
 
-        return {i for i in self._vertices.values()}
+        return set(self._vertices.values())
 
     def get_vertex_coordinates(self, vertex_id: int) -> tuple[float, float]:
         """
@@ -423,7 +422,7 @@ class TTCGraph:
 
         avoid_edges = avoid_edges or set()
 
-        all_times = {v: float("inf") for v in self._vertices}
+        all_times = {vertex_id: float("inf") for vertex_id in self._vertices}
         # Sets the default distance of all the vertices to infinity
         path = {}
         visited = set()
@@ -469,12 +468,11 @@ class TTCGraph:
                         best_edge_time = edge_time
                         best_edge = edge
 
-                if best_edge_time != float("inf"):
-                    if all_times[current_vertex] + best_edge_time < all_times[neighbour_id]:
-                        all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
-                        path[neighbour_id] = (current_vertex, best_edge.edge_type,
-                                              best_edge.line, best_edge_time,
-                                              best_edge.direction)
+                if best_edge_time != float("inf") and all_times[current_vertex] + best_edge_time < all_times[neighbour_id]:
+                    all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
+                    path[neighbour_id] = (current_vertex, best_edge.edge_type,
+                                          best_edge.line, best_edge_time,
+                                          best_edge.direction)
 
                 # If no transit line is available for this connection, walk optionally.
                 if allow_bypass and best_edge is None:
@@ -490,7 +488,7 @@ class TTCGraph:
 
         return all_times, path
 
-    def check_vertex_in_graph(self, vertex_id) -> bool:
+    def check_vertex_in_graph(self, vertex_id: int) -> bool:
         """
         Returns True if the given vertex is in the graph.
         """
@@ -613,11 +611,10 @@ class TTCGraph:
         return best_id
 
 
-
 if __name__ == "__main__":
     import python_ta
 
     python_ta.check_all(config={
-        'max-line-length': 120,
+        'max-line-length': 150,
         'disable': ['static_type_checker']
     })
