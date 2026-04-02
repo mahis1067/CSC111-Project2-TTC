@@ -46,6 +46,34 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
                                     vertex_group['visual_lat']))
 
 
+def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str):
+
+    expanded_stops = []
+
+    for item in stops:
+        if isinstance(item, list):
+            expanded_stops.extend(range(item[0], item[1] + 1))
+        else:
+            expanded_stops.append(item)
+
+    for i in range(len(expanded_stops) - 1):
+        a = expanded_stops[i]
+        b = expanded_stops[i + 1]
+
+        ttcgraph.add_edge(a, b, transit_type, line)
+
+
+def _load_add_edge(transit_type: str, file: str, ttcgraph: TTCGraph) -> None:
+
+    with open(file, "r") as s:
+        data = json.load(s)
+
+        for edge_group in data.get('edges', []):
+            for line, stops in edge_group.items():
+
+                _expand(stops, transit_type, ttcgraph, line)
+
+
 def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
     """
     Adds all edges to a TTCgraph from three json files for subways, lrts and streetcars
@@ -59,25 +87,7 @@ def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar
         else:
             transit_type = "streetcar"
 
-        with open(file, "r") as s:
-            data = json.load(s)
-
-            for edge_group in data.get('edges', []):
-                for line, stops in edge_group.items():
-
-                    expanded_stops = []
-
-                    for item in stops:
-                        if isinstance(item, list):
-                            expanded_stops.extend(range(item[0], item[1] + 1))
-                        else:
-                            expanded_stops.append(item)
-
-                    for i in range(len(expanded_stops) - 1):
-                        a = expanded_stops[i]
-                        b = expanded_stops[i + 1]
-
-                        ttcgraph.add_edge(a, b, transit_type, line)
+        _load_add_edge(transit_type, file, ttcgraph)
 
 
 def initialize_graph(ttcgraph: TTCGraph) -> None:
