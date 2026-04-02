@@ -454,10 +454,8 @@ class TTCGraph:
                 best_edge_time = float("inf")
                 best_edge = None
                 for edge in edges:
-                    blocked_by_edge_delay = (
-                            (current_vertex, neighbour_id, edge.line) in avoid_edges
-                            or (neighbour_id, current_vertex, edge.line) in avoid_edges
-                    )
+                    blocked_by_edge_delay = ((current_vertex, neighbour_id, edge.line) in avoid_edges
+                                             or (neighbour_id, current_vertex, edge.line) in avoid_edges)
 
                     if edge.line in avoid_lines or blocked_by_edge_delay:
                         continue
@@ -468,18 +466,18 @@ class TTCGraph:
                         best_edge_time = edge_time
                         best_edge = edge
 
-                if (best_edge_time != float("inf") and
-                        all_times[current_vertex] + best_edge_time < all_times[neighbour_id]):
+                if (best_edge_time != float("inf")
+                        and all_times[current_vertex] + best_edge_time < all_times[neighbour_id]):
                     all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
-                    path[neighbour_id] = (current_vertex, best_edge.edge_type,
-                                          best_edge.line, best_edge_time,
+                    path[neighbour_id] = (current_vertex, best_edge.edge_type, best_edge.line, best_edge_time,
                                           best_edge.direction)
 
                 # If no transit line is available for this connection, walk optionally.
                 if allow_bypass and best_edge is None:
                     station_pair = (min(current_vertex, neighbour_id), max(current_vertex, neighbour_id))
-                    walk_time = self._walking_times.get(station_pair, (
-                            self.get_distance(current_vertex, neighbour_id) / speeds.get("walking", 5.0)) * 60)
+                    walk_time = self._walking_times.get(station_pair,
+                                                        (self.get_distance(current_vertex, neighbour_id)
+                                                         / speeds.get("walking", 5.0)) * 60)
                     if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
                         all_times[neighbour_id] = all_times[current_vertex] + walk_time
                         path[neighbour_id] = (current_vertex, "walking", None, walk_time, None)
@@ -616,6 +614,11 @@ if __name__ == "__main__":
     import python_ta
 
     python_ta.check_all(config={
-        'max-line-length': 150,
-        'disable': ['static_type_checker']
+        'max-line-length': 120,
+        'disable': ['static_type_checker'],
+        'extra-imports': ['json', 'haversine'],
+        'allowed-io': ['_load_walking_times'],
+        'max-nested-blocks': 5,
+        'max-locals': 26,
+        'max-args': 8,
     })

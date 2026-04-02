@@ -465,11 +465,15 @@ def toggle_path(path_type: str | None, figure_data: dict | None) -> Any:
 
 
 if __name__ == "__main__":
-    # import python_ta
-    #
-    # python_ta.check_all(config={
-    #     'max-line-length': 120,
-    #     'disable': ['static_type_checker']
-    # })
+    import python_ta
+
+    python_ta.check_all(config={
+        'max-line-length': 120,
+        'disable': ['static_type_checker'],
+        'extra-imports': ['dash', 'main', 'graph', 'plotly.graph_objects'],
+        'max-nested-blocks': 5,
+        'max-locals': 26,
+        'max-args': 8,
+    })
     import doctest
     doctest.testmod()

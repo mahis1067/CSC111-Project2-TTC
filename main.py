@@ -50,8 +50,8 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
                                     vertex_group['visual_lat']))
 
 
-def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str):
-
+def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str) -> None:
+    """Helper function for add_all_edges()."""
     expanded_stops = []
 
     for item in stops:
@@ -68,7 +68,7 @@ def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str):
 
 
 def _load_add_edge(transit_type: str, file: str, ttcgraph: TTCGraph) -> None:
-
+    """Helper function for all_all_edges()."""
     with open(file, "r") as s:
         data = json.load(s)
 
@@ -248,7 +248,11 @@ if __name__ == "__main__":
 
     python_ta.check_all(config={
         'max-line-length': 120,
-        'disable': ['static_type_checker']
+        'disable': ['static_type_checker'],
+        'extra-imports': ['json', 'datetime', 'graph', 'clean_data', 'decision_tree', 'visualization'],
+        'allowed-io': ['_load_add_edge', 'add_all_vertices'],
+        'max-nested-blocks': 5,
+        'max-locals': 26,
     })
     import visualization
     visualization.initialize_app()
