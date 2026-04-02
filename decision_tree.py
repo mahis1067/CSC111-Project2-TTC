@@ -60,7 +60,16 @@ class DecisionNode:
 
 def average_delay(rows_data: list[list]) -> float:
     """
-    Returns the average delay time for the given rows
+    Returns the weighted average delay time for the given rows, where each row's delay
+    is weighted by its recency weight.
+    Preconditions:
+     - len(rows_data) > 0
+     - all(row[6] > 0 for row in rows_data)
+
+    >>> rows = [["A", "WILSON", "operational", "morning_rush", "subway", 10, 1.0],
+    ...         ["A", "WILSON", "operational", "morning_rush", "subway", 20, 1.0]]
+    >>> average_delay(rows)
+    15.0
     """
     total = 0
     total_weight = 0
@@ -73,6 +82,10 @@ def average_delay(rows_data: list[list]) -> float:
 def sse(rows_data: list[list]) -> float:
     """
     Returns the sum of squared error for the given rows
+
+    Preconditions:
+     - len(rows_data) > 0
+     - all(row[6] > 0 for row in rows_data)
     """
     avg = average_delay(rows_data)
     total_so_far = 0
@@ -83,8 +96,14 @@ def sse(rows_data: list[list]) -> float:
 
 def best_feature(rows_data: list[list], features: list[str]) -> str:
     """
-    Return the feature that results in the lowest total SSE when splitting the data (delays
-    as similar as possible)
+    Returns the feature from features that results in the lowest total weighted SSE
+    when the rows are split by that feature.
+
+     Preconditions:
+     - len(rows_data) > 0
+     - len(features) > 0
+     - all(f in FEATURE_INDEXES for f in features)
+
     """
 
     lowest = math.inf
@@ -158,8 +177,20 @@ def build_tree(rows_data: list[list], features: list[str],
 
 
 def predict(node: DecisionNode, data: dict, weather: str) -> float:
-    """ Predict the delay time by traversing the tree.
-    Falls back to weighted average if value not found.
+    """
+    Predicts the expected delay time in minutes by traversing the decision tree using
+    the given input data. If the input value is not found in the current node's children,
+    falls back to a weighted average of all children's predictions.
+
+    Preconditions:
+     - node is not None
+     - all(key in data for key in FEATURE_INDEXES if key != 'station')
+     - weather in WEATHER_MULTIPLIER
+
+    >>> leaf = DecisionNode(value=10.0)
+    >>> leaf.size = 5
+    >>> predict(leaf, {}, "clear")
+    10.0
     """
     if node.value is not None:
         return node.value * WEATHER_MULTIPLIER[weather]
@@ -179,10 +210,13 @@ def predict(node: DecisionNode, data: dict, weather: str) -> float:
 
 
 if __name__ == "__main__":
-    import python_ta
+    import doctest
+    doctest.testmod()
 
-    python_ta.check_all(config={
-        'extra-imports': [],  # the names (strs) of imported modules
-        'allowed-io': [],  # the names (strs) of functions that call print/open/input
-        'max-line-length': 120
-    })
+    # import python_ta
+    #
+    # python_ta.check_all(config={
+    #     'extra-imports': [],  # the names (strs) of imported modules
+    #     'allowed-io': [],  # the names (strs) of functions that call print/open/input
+    #     'max-line-length': 120
+    # })
