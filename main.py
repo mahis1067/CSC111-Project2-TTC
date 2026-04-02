@@ -25,14 +25,18 @@ GRAPH = None
 
 
 def get_current_hour_category() -> str:
-    """Return whether it is in rush hour."""
+    """Returns the rush hour category for the current time of day.
+    Uses the current time and classifies it as
+    one of: 'morning_rush', 'afternoon', 'evening_rush', or 'night'."""
     current_time = datetime.now().strftime("%H:%M")
     return clean_data.get_rush_hour_category(current_time)
 
 
 def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
     """
-    Adds all vertices to a TTCGraph from three json files for subways, lrts and streetcars
+    Adds all vertices to a TTCGraph from three JSON files for subways, LRTs, and streetcars.
+    Each vertex represents a station or stop, and is stored with its name, location coordinates,
+    and visual coordinates.
     """
 
     for file in [subway_file, lrt_file, streetcar_file]:
@@ -48,7 +52,8 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
 
 def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
     """
-    Adds all edges to a TTCgraph from three json files for subways, lrts and streetcars
+    Adds all edges to a TTCGraph from three JSON files for subways, LRTs, and streetcars.
+    Each edge represents a direct connection between two adjacent stations on a given line.
     """
 
     for file in [subway_file, lrt_file, streetcar_file]:
@@ -81,6 +86,10 @@ def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar
 
 
 def initialize_graph(ttcgraph: TTCGraph) -> None:
+    """
+    Initializes the given TTCGraph by adding all vertices and edges from the
+    subway, LRT, and streetcar JSON files.
+    """
     add_all_vertices(ttcgraph, "names/subway_names.json",
                      "names/lrt_names.json", "names/streetcar_names.json")
     add_all_edges(ttcgraph, "names/subway_names.json",
@@ -88,15 +97,25 @@ def initialize_graph(ttcgraph: TTCGraph) -> None:
 
 
 def get_speeds(rush_hour: str) -> dict[str, int]:
+    """
+    Returns a dictionary mapping each transit type to its average speed in km/h,
+    adjusted based on whether it is currently rush hour. During rush hour, speeds
+    are reduced to reflect higher congestion and more frequent stops
+    """
     if rush_hour in ["evening_rush", "morning_rush"]:
-        return {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
+        return {"subway": 15, "lrt": 10, "streetcar": 8, "walking": 5}
     else:
         return {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
 
 
 def generate_nodelay_path(ttcgraph: TTCGraph, start: int, end: int, speeds: dict) -> Path:
     """
-    Returns a path considering no delay
+    Returns the shortest path from start to end assuming no delays, using Dijkstra's
+    algorithm. This path represents the route the user would take if they waited for
+    the delay to end and service resumed normally.
+
+    Preconditions:
+     - start and end are valid vertex IDs in ttcgraph
     """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, set())
     return ttcgraph.reconstruct_path(prev, start, end)
@@ -105,7 +124,13 @@ def generate_nodelay_path(ttcgraph: TTCGraph, start: int, end: int, speeds: dict
 def generate_delay_path(ttcgraph: TTCGraph, start_dl: int, end_dl: int,
                         line: str | None, speeds: dict) -> set:
     """
-    Returns the edges of all steps in the path of the delay
+    Returns a set of edge tuples representing the edges affected by the delay on the
+    given line between start_dl and end_dl. These edges will be avoided when generating
+    alternate reroute paths. Returns an empty set if no line is specified.
+
+    Preconditions:
+     - start_dl and end_dl are valid vertex IDs in ttcgraph
+     - line is None or line in {'1', '2', '4', '5', '6'}
     """
     if line is None:
         return set()
@@ -120,7 +145,11 @@ def generate_delay_path(ttcgraph: TTCGraph, start_dl: int, end_dl: int,
 
 def generate_reroute_nowalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
     """
-    Returns the transit only path, no walking
+    Returns the shortest alternate path from start to end that avoids the delayed edges,
+    using only public transit and no walking.
+
+    Preconditions:
+     - start and end are valid vertex IDs in ttcgraph
     """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     return ttcgraph.reconstruct_path(prev, start, end)
@@ -128,7 +157,11 @@ def generate_reroute_nowalk(ttcgraph: TTCGraph, start: int, end: int, speeds: di
 
 def generate_reroute_withwalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
     """
-    Returns the path for both walking and transit
+    Returns the shortest alternate path from start to end that avoids the delayed edges,
+    allowing the user to walk between stations where necessary.
+
+    Preconditions:
+     - start and end are valid vertex IDs in ttcgraph
     """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     return ttcgraph.reconstruct_path(prev, start, end)
@@ -136,14 +169,20 @@ def generate_reroute_withwalk(ttcgraph: TTCGraph, start: int, end: int, speeds: 
 
 def generate_walk_only(ttcgraph: TTCGraph, start: int, end: int, walking_speed: int) -> Path:
     """
-    Returns the path walk only route
+    Returns a path consisting entirely of walking from start to end, with no
+    use of public transit.
+    Preconditions:
+     - start and end are valid vertex IDs in ttcgraph
+     - walking_speed > 0
     """
     return ttcgraph.making_walking_path(start, end, walking_speed)
 
 
 def generate_path(ttcgraph: TTCGraph, start_end: tuple[int, int],
                   start_end_dl: tuple[int, int], delay_info: tuple[str | int, str, str]) -> tuple:
-    """Generate the paths using the user inputs."""
+
+    """Generates all four route options for the user given their start, destination, delay
+    location, and delay information."""
 
     start, end = start_end
     start_dl, end_dl = start_end_dl
