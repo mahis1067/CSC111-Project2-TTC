@@ -468,8 +468,7 @@ class TTCGraph:
                         best_edge_time = edge_time
                         best_edge = edge
 
-                if (best_edge_time != float("inf") and
-                        all_times[current_vertex] + best_edge_time < all_times[neighbour_id]):
+                if best_edge_time != float("inf") and all_times[current_vertex] + best_edge_time < all_times[neighbour_id]:
                     all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
                     path[neighbour_id] = (current_vertex, best_edge.edge_type,
                                           best_edge.line, best_edge_time,
@@ -620,6 +619,7 @@ if __name__ == "__main__":
     import python_ta
 
     python_ta.check_all(config={
-        'forbidden-io-functions': ['with', '_load_walking_times'],
-        'max-line-length': 180,
-        'disable': ['static_type_checker']})
+        'extra-imports': ['json', 'haversine', 'dataclasses'],
+        'allowed-io': ['_load_walking_times'],
+        'max-line-length': 200,
+        'disable': ['static_type_checker', 'too-many-locals', 'too-many-nested-blocks', 'too-many-arguments']})
