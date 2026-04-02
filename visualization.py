@@ -311,7 +311,8 @@ def initialize_app() -> None:
     dash.Input('reset-btn', 'n_clicks'),
     prevent_initial_call=True
 )
-def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _) -> Any:
+def storing_data(start: int | None, end: int | None, start_dl: int | None, end_dl: int | None,
+                 weather: str | None, line: str | None, tpe: str | None, _: int) -> dict:
     """Storing user inputs."""
     if dash.ctx.triggered_id == "reset-btn":
         return {}
@@ -338,7 +339,7 @@ def storing_data(start, end, start_dl, end_dl, weather, line, tpe, _) -> Any:
     dash.State('input-data', 'data'),
     prevent_initial_call=True
 )
-def ui_update(_, __, stored_data) -> Any:
+def ui_update(_: int, __: int, stored_data: dict | None) -> Any:
     """Update the UI."""
     triggered = dash.ctx.triggered_id
     if triggered == "reset-btn":
@@ -438,7 +439,7 @@ def ui_update(_, __, stored_data) -> Any:
     dash.Input('end-dl', 'value'),
     prevent_initial_call=True
 )
-def validate_delay_stations(start_dl, end_dl) -> Any:
+def validate_delay_stations(start_dl: int | None, end_dl: int | None) -> Any:
     """Show an error and clear end-dl if the user picks the same station for both delay inputs."""
     if start_dl is not None and end_dl is not None and start_dl == end_dl:
         return "Delay 'from' and 'to' must be different stations.", None
@@ -453,7 +454,7 @@ def validate_delay_stations(start_dl, end_dl) -> Any:
     dash.Input('figure-data', 'data'),
     prevent_initial_call=True
 )
-def toggle_path(path_type, figure_data) -> Any:
+def toggle_path(path_type: str | None, figure_data: dict | None) -> Any:
     """Update the map when the path selection changes."""
     if not figure_data or path_type not in figure_data:
         raise dash.exceptions.PreventUpdate
@@ -461,3 +462,12 @@ def toggle_path(path_type, figure_data) -> Any:
     return (figure_data[path_type]["figure"],
             figure_data[path_type]["eta"],
             figure_data[path_type]["instructions"])
+
+
+if __name__ == "__main__":
+    import python_ta
+
+    python_ta.check_all(config={
+        'max-line-length': 120,
+        'disable': ['static_type_checker']
+    })
