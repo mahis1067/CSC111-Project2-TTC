@@ -95,12 +95,18 @@ def get_speeds(rush_hour: str) -> dict[str, int]:
 
 
 def generate_nodelay_path(ttcgraph: TTCGraph, start: int, end: int, speeds: dict) -> Path:
+    """
+    Returns a path considering no delay
+    """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, set())
     return ttcgraph.reconstruct_path(prev, start, end)
 
 
 def generate_delay_path(ttcgraph: TTCGraph, start_dl: int, end_dl: int,
                         line: str | None, speeds: dict) -> set:
+    """
+    Returns the edges of all steps in the path of the delay
+    """
     if line is None:
         return set()
 
@@ -113,16 +119,25 @@ def generate_delay_path(ttcgraph: TTCGraph, start_dl: int, end_dl: int,
 
 
 def generate_reroute_nowalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
+    """
+    Returns the transit only path, no walking
+    """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
     return ttcgraph.reconstruct_path(prev, start, end)
 
 
 def generate_reroute_withwalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
+    """
+    Returns the path for both walking and transit
+    """
     _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
     return ttcgraph.reconstruct_path(prev, start, end)
 
 
 def generate_walk_only(ttcgraph: TTCGraph, start: int, end: int, walking_speed: int) -> Path:
+    """
+    Returns the path walk only route
+    """
     return ttcgraph.making_walking_path(start, end, walking_speed)
 
 
