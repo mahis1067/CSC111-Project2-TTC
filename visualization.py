@@ -361,7 +361,7 @@ def ui_update(_, __, stored_data) -> Any:
         weather = stored_data['weather']
         tpe = stored_data['type']
 
-        temp = main.generate_path(main.get_graph(), start, end, start_dl, end_dl, line, weather, tpe)
+        temp = main.generate_path(main.get_graph(), (start, end), (start_dl, end_dl), (line, weather, tpe))
         no_delay = temp[0]
         reroute_transit = temp[1]
         reroute_withwalk = temp[2]

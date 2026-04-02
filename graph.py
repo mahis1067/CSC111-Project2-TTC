@@ -23,17 +23,22 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 
 from __future__ import annotations
 from typing import Any
-from haversine import Unit
 from dataclasses import dataclass
-import haversine as hs
+from haversine import Unit, haversine
 import json
 
-WALKING_TIMES = {}
-with open("walking_times/walking_times.json") as file:
-    data = json.load(file)
-    for key, value in data.items():
-        start, stop = key.split("_")
-        WALKING_TIMES[(int(start), int(stop))] = value
+
+def _load_walking_times() -> dict[tuple[int, int], float]:
+
+    walking_times = {}
+
+    with open("walking_times/walking_times.json") as file:
+        data = json.load(file)
+        for key, value in data.items():
+            start, stop = key.split("_")
+            walking_times[(int(start), int(stop))] = value
+
+    return walking_times
 
 
 @dataclass
@@ -240,15 +245,14 @@ class _Vertex:
     visual_lon: float
     neighbours: dict[int, tuple[_Vertex, list[_Edge]]]
 
-    def __init__(self, vertex_id: int, name: str, lat: float = 0.0, lon: float = 0.0, visual_lat: float = 0.0,
-                 visual_lon: float = 0.0) -> None:
+    def __init__(self, vertex_id: int, name: str, coord: tuple, visual_coord: tuple) -> None:
         self.vertex_id = vertex_id
         self.name = name
-        self.lat = lat
-        self.lon = lon
+        self.lat = coord[0]
+        self.lon = coord[1]
         self.neighbours = {}
-        self.visual_lon = visual_lon
-        self.visual_lat = visual_lat
+        self.visual_lon = visual_coord[0]
+        self.visual_lat = visual_coord[1]
 
 
 class _Edge:
@@ -288,9 +292,11 @@ class TTCGraph:
     #         Maps item to _Vertex object.
 
     _vertices: dict[int, _Vertex]
+    _walking_times: dict[tuple[int, int], float]
 
     def __init__(self) -> None:
         self._vertices = {}
+        self._walking_times = _load_walking_times()
 
     def get_vertex_obj(self, vertex_id: int) -> _Vertex:
         """
@@ -305,14 +311,14 @@ class TTCGraph:
 
         return {i for i in self._vertices.values()}
 
-    def get_vertex_coordinates(self, vertex_id) -> tuple[float, float]:
+    def get_vertex_coordinates(self, vertex_id: int) -> tuple[float, float]:
         """
         Return the coordinates of the given vertex
         """
         v = self._vertices[vertex_id]
         return v.lat, v.lon
 
-    def get_vertex_name(self, vertex_id) -> str:
+    def get_vertex_name(self, vertex_id: int) -> str:
         """
         Returns the name of the vertex from given id
         """
@@ -321,17 +327,14 @@ class TTCGraph:
             return "no vertex"
         return self._vertices[vertex_id].name
 
-    def add_vertex(self, vertex_id: int,
-                   name: str,
-                   lat: float,
-                   lon: float,
-                   visual_lat: float,
-                   visual_lon: float) -> None:
+    def add_vertex(self, vertex_id: int, name: str,
+                   coord: tuple[float, float],
+                   visual_coord: tuple[float, float]) -> None:
         """
         Add a vertex with the given item to this graph.
         The new vertex is not adjacent to any other vertices.
         """
-        self._vertices[vertex_id] = _Vertex(vertex_id, name, lat, lon, visual_lat, visual_lon)
+        self._vertices[vertex_id] = _Vertex(vertex_id, name, coord, visual_coord)
 
     def get_distance(self, id1: int, id2: int) -> float:
         """
@@ -340,7 +343,7 @@ class TTCGraph:
 
         v1 = self._vertices[id1]
         v2 = self._vertices[id2]
-        return hs.haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
+        return haversine((v1.lat, v1.lon), (v2.lat, v2.lon), unit=Unit.KILOMETERS)
 
     def add_edge(self, id1: Any, id2: Any, edge_type: str, line: str) -> None:
         """Add an edge between the two vertices with the given items in this graph. Include direction,
@@ -476,7 +479,7 @@ class TTCGraph:
                 # If no transit line is available for this connection, walk optionally.
                 if allow_bypass and best_edge is None:
                     station_pair = (min(current_vertex, neighbour_id), max(current_vertex, neighbour_id))
-                    walk_time = WALKING_TIMES.get(station_pair, (
+                    walk_time = self._walking_times.get(station_pair, (
                             self.get_distance(current_vertex, neighbour_id) / speeds.get("walking", 5.0)) * 60)
                     if all_times[current_vertex] + walk_time < all_times[neighbour_id]:
                         all_times[neighbour_id] = all_times[current_vertex] + walk_time
@@ -532,7 +535,7 @@ class TTCGraph:
             return Path([])
 
         walking_graph: dict[int, dict[int, float]] = {}
-        for (v1, v2), t in WALKING_TIMES.items():
+        for (v1, v2), t in self._walking_times.items():
 
             # make sure v1 has a dictionary entry
             if v1 not in walking_graph:
@@ -565,7 +568,7 @@ class TTCGraph:
             current = end_id
             while current != start_id:
                 previous = prev[current]
-                t = WALKING_TIMES.get((min(previous, current), max(previous, current)), 0)
+                t = self._walking_times.get((min(previous, current), max(previous, current)), 0)
                 steps.append(Step(from_id=previous, to_id=current, direction=None,
                                   edge_type="walking", line=None, time=t))
                 current = previous
@@ -585,9 +588,9 @@ class TTCGraph:
         Returns None if no such neighbour exists.
 
         >>> g = TTCGraph()
-        >>> g.add_vertex(1, 'Wilson', 43.7327, -79.4702)
-        >>> g.add_vertex(2, 'Yorkdale', 43.7247, -79.4609)
-        >>> g.add_vertex(3, 'Lawrence West', 43.7160, -79.4754)
+        >>> g.add_vertex(1, 'Wilson', (43.7327, -79.4702), (0,0))
+        >>> g.add_vertex(2, 'Yorkdale', (43.7247, -79.4609), (0,0))
+        >>> g.add_vertex(3, 'Lawrence West', (43.7160, -79.4754), (0,0))
         >>> g.add_edge(1, 2, 'subway', '1')
         >>> g.add_edge(2, 3, 'subway', '1')
         >>> g.get_nearest_non_avoided(2, {3: {'1'}})
@@ -608,3 +611,13 @@ class TTCGraph:
                         best_id = neighbour_id
 
         return best_id
+
+
+
+if __name__ == "__main__":
+    import python_ta
+
+    python_ta.check_all(config={
+        'max-line-length': 120,
+        'disable': ['static_type_checker']
+    })

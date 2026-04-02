@@ -16,7 +16,7 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 import json
 from datetime import datetime
-from graph import TTCGraph
+from graph import TTCGraph, Path
 import clean_data
 from decision_tree import build_tree, predict
 from clean_data import load_data
@@ -40,10 +40,10 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
             data = json.load(s)
 
             for vertex_group in data.get('vertices', []):
-                ttcgraph.add_vertex(vertex_group['id'], vertex_group['name'], vertex_group['lat'],
-                                    vertex_group['lon'],
-                                    vertex_group['visual_lat'],
-                                    vertex_group['visual_lon'])
+                ttcgraph.add_vertex(vertex_group['id'], vertex_group['name'], (vertex_group['lat'],
+                                    vertex_group['lon']),
+                                    (vertex_group['visual_lon'],
+                                    vertex_group['visual_lat']))
 
 
 def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar_file: str) -> None:
@@ -80,40 +80,72 @@ def add_all_edges(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, streetcar
                         ttcgraph.add_edge(a, b, transit_type, line)
 
 
-def generate_path(ttcgraph: TTCGraph, start: int, end: int,
-                  start_dl: int, end_dl: int, line: str | int | None, weather: str, tpe: str) -> tuple:
+def initialize_graph(ttcgraph: TTCGraph) -> None:
+    add_all_vertices(ttcgraph, "names/subway_names.json",
+                     "names/lrt_names.json", "names/streetcar_names.json")
+    add_all_edges(ttcgraph, "names/subway_names.json",
+                  "names/lrt_names.json", "names/streetcar_names.json")
+
+
+def get_speeds(rush_hour: str) -> dict[str, int]:
+    if rush_hour in ["evening_rush", "morning_rush"]:
+        return {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
+    else:
+        return {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
+
+
+def generate_nodelay_path(ttcgraph: TTCGraph, start: int, end: int, speeds: dict) -> Path:
+    _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, set())
+    return ttcgraph.reconstruct_path(prev, start, end)
+
+
+def generate_delay_path(ttcgraph: TTCGraph, start_dl: int, end_dl: int,
+                        line: str | None, speeds: dict) -> set:
+    if line is None:
+        return set()
+
+    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != str(line)}
+
+    _, prev = ttcgraph.find_shortest_path_all(start_dl, non_delay_lines,
+                                              speeds, False, set())
+    delay_path = ttcgraph.reconstruct_path(prev, start_dl, end_dl)
+    return delay_path.get_edges_tuples()
+
+
+def generate_reroute_nowalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
+    _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
+    return ttcgraph.reconstruct_path(prev, start, end)
+
+
+def generate_reroute_withwalk(ttcgraph: TTCGraph, start: int, end: int, speeds: dict, avoid_edges: set) -> Path:
+    _, prev = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
+    return ttcgraph.reconstruct_path(prev, start, end)
+
+
+def generate_walk_only(ttcgraph: TTCGraph, start: int, end: int, walking_speed: int) -> Path:
+    return ttcgraph.making_walking_path(start, end, walking_speed)
+
+
+def generate_path(ttcgraph: TTCGraph, start_end: tuple[int, int],
+                  start_end_dl: tuple[int, int], delay_info: tuple[str | int, str, str]) -> tuple:
     """Generate the paths using the user inputs."""
 
-    add_all_vertices(ttcgraph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
-    add_all_edges(ttcgraph, "names/subway_names.json", "names/lrt_names.json", "names/streetcar_names.json")
+    start, end = start_end
+    start_dl, end_dl = start_end_dl
+    line, weather, tpe = delay_info
+
+    initialize_graph(ttcgraph)
 
     rush_hour = get_current_hour_category()
+    speeds = get_speeds(rush_hour)
 
-    if rush_hour == "evening_rush" or rush_hour == "morning_rush":
-        speeds = {"subway": 20, "lrt": 10, "streetcar": 8, "walking": 5}
-    else:
-        speeds = {"subway": 20, "lrt": 15, "streetcar": 10, "walking": 5}
+    # Paths
+    nodelay_path = generate_nodelay_path(ttcgraph, start, end, speeds)
+    avoid_edges = generate_delay_path(ttcgraph, start_dl, end_dl, line, speeds)
 
-    line_str = str(line) if line is not None else None
-    non_delay_lines = {i for i in ["1", "2", "4", "5", "6"] if i != line_str} if line_str else set()
-
-    # no delay path
-    _, prev_nodelay = ttcgraph.find_shortest_path_all(start, set(), speeds, False, set())
-    nodelay_path = ttcgraph.reconstruct_path(prev_nodelay, start, end)
-
-    avoid_edges = set()
-
-    if line_str is not None:
-        _, prev_delay = ttcgraph.find_shortest_path_all(start_dl, non_delay_lines, speeds, False, set())
-        delay_path = ttcgraph.reconstruct_path(prev_delay, start_dl, end_dl)
-        avoid_edges = delay_path.get_edges_tuples()
-
-    _, prev_reroutedelay = ttcgraph.find_shortest_path_all(start, set(), speeds, False, avoid_edges)
-    reroute_nowalk_path = ttcgraph.reconstruct_path(prev_reroutedelay, start, end)
-
-    _, prev_reroutedelay_withwalk = ttcgraph.find_shortest_path_all(start, set(), speeds, True, avoid_edges)
-    reroute_withwalk_path = ttcgraph.reconstruct_path(prev_reroutedelay_withwalk, start, end)
-    reroute_onlywalk_path = ttcgraph.making_walking_path(start, end, speeds["walking"])
+    reroute_nowalk = generate_reroute_nowalk(ttcgraph, start, end, speeds, avoid_edges)
+    reroute_withwalk = generate_reroute_withwalk(ttcgraph, start, end, speeds, avoid_edges)
+    walk_only = generate_walk_only(ttcgraph, start, end, speeds["walking"])
 
     if line in {"1", "2", "4"}:
         rows = load_data("delay_data/subway_data/subway_data_2025.csv", "subway")
@@ -134,7 +166,7 @@ def generate_path(ttcgraph: TTCGraph, start: int, end: int,
     if start_dl not in station_ids_on_route:
         predicted_delay = 0
 
-    return nodelay_path, reroute_nowalk_path, reroute_withwalk_path, reroute_onlywalk_path, predicted_delay
+    return nodelay_path, reroute_nowalk, reroute_withwalk, walk_only, predicted_delay
 
 
 def get_graph() -> TTCGraph:
@@ -148,12 +180,12 @@ def get_graph() -> TTCGraph:
 
 
 if __name__ == "__main__":
-    # import python_ta
-    #
-    # python_ta.check_all(config={
-    #     'max-line-length': 120,
-    #     'disable': ['static_type_checker']
-    # })
+    import python_ta
+
+    python_ta.check_all(config={
+        'max-line-length': 120,
+        'disable': ['static_type_checker']
+    })
     import visualization
     visualization.initialize_app()
     visualization.APP.run(port=8072)
