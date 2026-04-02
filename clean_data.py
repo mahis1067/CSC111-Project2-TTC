@@ -16,8 +16,8 @@ This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
 
 import csv
-import openpyxl
 from datetime import datetime
+import openpyxl
 
 
 def load_data(file_name: str, transportation: str) -> list[list]:
@@ -128,7 +128,7 @@ def get_rush_hour_category(time: str) -> str:
         return "night"
 
 
-def get_weight(date_str) -> float:
+def get_weight(date_str: str | datetime) -> float:
     """
     Returns a weight based on how recent the date is.
     More recent dates get higher weight.
@@ -197,23 +197,20 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
         if key not in totals:
             totals[key] = 0
             counts[key] = 0
-        totals[key] += row[4]  # min_delay
+        totals[key] += row[5]  # min_delay
         counts[key] += 1
 
-    return {key: round(totals[key] / counts[key], 2) for key in totals}
+    return {
+        category_key: round(totals[category_key] / counts[category_key], 2)
+        for category_key in totals
+    }
 
 
-# def split_data(rows: list[list], train_ratio: float = 0.8) -> tuple[list, list]:
-#     """
-#     Shuffles the rows and splits them to create a training and test dataset.
-#     By default, the ratio of training to test rows are 80% to 20%
-#     """
-#
-#     data_copy = rows.copy()
-#     random.shuffle(data_copy)
-#     split_index = int(len(data_copy) * train_ratio)
-#     training = data_copy[:split_index]
-#     testing = data_copy[split_index:]
-#     return training, testing
+if __name__ == "__main__":
+    import python_ta
 
-
+    python_ta.check_all(config={
+        'extra-imports': [],  # the names (strs) of imported modules
+        'allowed-io': [],  # the names (strs) of functions that call print/open/input
+        'max-line-length': 120
+    })
