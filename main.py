@@ -50,7 +50,7 @@ def add_all_vertices(ttcgraph: TTCGraph, subway_file: str, lrt_file: str, street
                                     vertex_group['visual_lat']))
 
 
-def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str):
+def _expand(stops: list, transit_type: str, ttcgraph: TTCGraph, line: str) -> None:
 
     expanded_stops = []
 
