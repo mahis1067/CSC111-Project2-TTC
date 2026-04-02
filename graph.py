@@ -468,7 +468,8 @@ class TTCGraph:
                         best_edge_time = edge_time
                         best_edge = edge
 
-                if best_edge_time != float("inf") and all_times[current_vertex] + best_edge_time < all_times[neighbour_id]:
+                if (best_edge_time != float("inf") and
+                        all_times[current_vertex] + best_edge_time < all_times[neighbour_id]):
                     all_times[neighbour_id] = all_times[current_vertex] + best_edge_time
                     path[neighbour_id] = (current_vertex, best_edge.edge_type,
                                           best_edge.line, best_edge_time,
