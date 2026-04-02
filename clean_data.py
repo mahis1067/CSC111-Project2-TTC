@@ -207,6 +207,10 @@ def calculate_average(rows: list[list]) -> dict[tuple, float]:
 
 
 if __name__ == "__main__":
+
+    import doctest
+    doctest.testmod()
+
     import python_ta
 
     python_ta.check_all(config={
