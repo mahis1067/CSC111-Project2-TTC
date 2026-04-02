@@ -248,7 +248,8 @@ if __name__ == "__main__":
 
     python_ta.check_all(config={
         'max-line-length': 120,
-        'disable': ['static_type_checker']
+        'disable': ['static_type_checker'],
+        'forbidden-io-functions': ['with', 'add_all_vertices'],
     })
     import visualization
     visualization.initialize_app()

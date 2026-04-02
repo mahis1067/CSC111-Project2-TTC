@@ -617,5 +617,6 @@ if __name__ == "__main__":
 
     python_ta.check_all(config={
         'max-line-length': 150,
-        'disable': ['static_type_checker']
+        'disable': ['static_type_checker'],
+        'forbidden-io-functions': ['with', '_load_walking_times']
     })
