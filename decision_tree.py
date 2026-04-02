@@ -213,10 +213,10 @@ if __name__ == "__main__":
     import doctest
     doctest.testmod()
 
-    # import python_ta
-    #
-    # python_ta.check_all(config={
-    #     'extra-imports': [],  # the names (strs) of imported modules
-    #     'allowed-io': [],  # the names (strs) of functions that call print/open/input
-    #     'max-line-length': 120
-    # })
+    import python_ta
+
+    python_ta.check_all(config={
+        'extra-imports': ['math'],
+        'allowed-io': [],
+        'max-line-length': 120
+    })
