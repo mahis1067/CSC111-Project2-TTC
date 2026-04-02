@@ -1,12 +1,8 @@
 # For handling data
-datetime
 openpyxl
 
 # For making graph
-future
-typing
 haversine
-dataclasses
 
 # For testing the code checking
 python-ta
