@@ -463,3 +463,13 @@ def toggle_path(path_type: str | None, figure_data: dict | None) -> Any:
             figure_data[path_type]["eta"],
             figure_data[path_type]["instructions"])
 
+
+if __name__ == "__main__":
+    # import python_ta
+    #
+    # python_ta.check_all(config={
+    #     'max-line-length': 120,
+    #     'disable': ['static_type_checker']
+    # })
+    import doctest
+    doctest.testmod()
