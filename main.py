@@ -14,13 +14,12 @@ and the TA that marks this project.
 
 This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
-from graph import TTCGraph
-from datetime import datetime
 import json
+from datetime import datetime
+from graph import TTCGraph
 import clean_data
 from decision_tree import build_tree, predict
 from clean_data import load_data
-import visualization
 
 GRAPH = None
 
@@ -155,5 +154,6 @@ if __name__ == "__main__":
     #     'max-line-length': 120,
     #     'disable': ['static_type_checker']
     # })
+    import visualization
     visualization.initialize_app()
     visualization.APP.run(port=8072)

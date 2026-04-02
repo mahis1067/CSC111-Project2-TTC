@@ -8,17 +8,11 @@ typing
 haversine
 dataclasses
 
-# For getting time
-datetime
-
 # For testing the code checking
-hypothesis
-pytest
 python-ta
 
 # For visualization
 dash
 plotly
-typing
 
 

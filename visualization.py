@@ -14,10 +14,9 @@ and the TA that marks this project.
 
 This file is Copyright (c) Mahi Shah, Iman Imran, and Jasmine Bui
 """
-
+from typing import Any
 import plotly.graph_objects as go
 from dash import Dash, html, dcc
-from typing import Any
 import dash
 import main
 from graph import TTCGraph, Path
@@ -462,12 +461,3 @@ def toggle_path(path_type, figure_data) -> Any:
     return (figure_data[path_type]["figure"],
             figure_data[path_type]["eta"],
             figure_data[path_type]["instructions"])
-
-
-if __name__ == "__main__":
-    import python_ta
-
-    python_ta.check_all(config={
-        'max-line-length': 120,
-        'disable': ['static_type_checker']
-    })
